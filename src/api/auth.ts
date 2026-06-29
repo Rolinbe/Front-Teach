@@ -1,13 +1,85 @@
+// src/api/auth.ts
 const API_URL = import.meta.env.VITE_API_URL;
 
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    public statusCode?: number
+  ) {
+    super(message);
+    this.name = "AuthError";
+  }
+}
+
+function mapRole(backendRole: string): "apprenant" | "mentor" | "admin" {
+  switch (backendRole) {
+    case "ADMIN": return "admin";
+    case "MENTOR":
+    case "FORMATEUR": return "mentor";
+    case "ABONNE":
+    case "PREMIUM":
+    case "VIP":
+    default: return "apprenant";
+  }
+}
+
 export async function login(email: string, password: string) {
-  const response = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-    credentials: 'include'
-  })
-  console.log(response)
-  const data = await response.json()
-  return data;
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      credentials: "include",
+    });
+  } catch {
+    throw new AuthError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new AuthError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new AuthError(data?.error || "Email ou mot de passe incorrect.", response.status);
+  }
+
+  // Normaliser le rôle avant de retourner
+  data.data.user.role = mapRole(data.data.user.role);
+
+  return data as {
+    success: true;
+    message: string;
+    data: {
+      user: {
+        id: string;
+        email: string;
+        role: "apprenant" | "mentor" | "admin";
+        statut: string;
+        volet: string | null;
+        nom: string;
+        prenom: string;
+      };
+      accessToken: string;
+      refreshToken: string;
+      sessionId: string;
+    };
+  };
+}
+
+export async function logout(revokeAll = false) {
+  try {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ revokeAll }),
+      credentials: "include",
+    });
+  } catch {
+    // Continuer même si le serveur est injoignable
+  }
+  localStorage.removeItem("teach_user");
 }

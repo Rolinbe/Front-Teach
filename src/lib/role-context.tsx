@@ -1,36 +1,75 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import type { Role } from "./mock/data";
+
+interface User {
+  id: string;
+  email: string;
+  role: Role;
+  nom: string;
+  prenom: string;
+  volet: string | null;
+  statut: string;
+}
 
 interface RoleCtx {
   role: Role;
-  setRole: (r: Role) => void;
+  user: User | null;
+  setUser: (u: User) => void;
+  clearUser: () => void;
   userName: string;
+  authError: string | null;
+  setAuthError: (error: string | null) => void;
 }
 
 const Ctx = createContext<RoleCtx | null>(null);
 
-const NAMES: Record<Role, string> = {
-  apprenant: "Aïcha Diallo",
-  mentor: "Sékou Camara",
-  admin: "Admin Teach",
-};
-
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const [role, setRoleState] = useState<Role>("apprenant");
+  const [user, setUserState] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
 
+  // Lecture du localStorage uniquement côté client, après le premier render
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("teach_role") : null;
-    if (saved === "apprenant" || saved === "mentor" || saved === "admin") {
-      setRoleState(saved);
+    try {
+      const saved = localStorage.getItem("teach_user");
+      if (saved) setUserState(JSON.parse(saved));
+    } catch (err) {
+      console.warn("Impossible de restaurer la session :", err);
     }
   }, []);
 
-  const setRole = (r: Role) => {
-    setRoleState(r);
-    if (typeof window !== "undefined") localStorage.setItem("teach_role", r);
+  const setUser = (u: User) => {
+    try {
+      setUserState(u);
+      localStorage.setItem("teach_user", JSON.stringify(u));
+      setAuthError(null); // efface une éventuelle erreur précédente
+    } catch (err) {
+      console.error("Erreur lors de la sauvegarde de l'utilisateur :", err);
+      setAuthError("Erreur technique, veuillez réessayer.");
+      // On peut aussi lever l'erreur pour que l'appelant la traite
+      throw err;
+    }
   };
 
-  return <Ctx.Provider value={{ role, setRole, userName: NAMES[role] }}>{children}</Ctx.Provider>;
+  const clearUser = () => {
+    try {
+      setUserState(null);
+      localStorage.removeItem("teach_user");
+      setAuthError(null);
+    } catch (err) {
+      console.error("Erreur lors de la suppression de l'utilisateur :", err);
+      setAuthError("Erreur lors de la déconnexion.");
+      throw err;
+    }
+  };
+
+  const role: Role = user?.role ?? "apprenant";
+  const userName = user ? `${user.prenom} ${user.nom}` : "Invité";
+
+  return (
+    <Ctx.Provider value={{ role, user, setUser, clearUser, userName, authError, setAuthError }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useRole() {

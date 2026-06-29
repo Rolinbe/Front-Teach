@@ -3,19 +3,11 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useRole } from "@/lib/role-context";
-import type { Role } from "@/lib/mock/data";
 import { Link } from "@tanstack/react-router";
+import { useRole } from "@/lib/role-context"
 
 export function AppHeader() {
-  const { role, setRole, userName } = useRole();
+  const { userName } = useRole();
 
   const initials = userName
     .split(" ")
@@ -31,7 +23,7 @@ export function AppHeader() {
         <Input placeholder="Rechercher une formation, un module…" className="pl-8" />
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Select value={role} onValueChange={(v) => setRole(v as Role)}>
+        {/* <Select value={role} onValueChange={(v) => setRole(v as Role)}>
           <SelectTrigger className="h-9 w-[140px] text-xs">
             <SelectValue />
           </SelectTrigger>
@@ -40,7 +32,7 @@ export function AppHeader() {
             <SelectItem value="mentor">Mentor</SelectItem>
             <SelectItem value="admin">Admin</SelectItem>
           </SelectContent>
-        </Select>
+        </Select> */}
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">
             <Bell className="h-4 w-4" />

@@ -1,31 +1,16 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard,
-  BookOpen,
-  TrendingUp,
-  Calendar,
-  MessageCircle,
-  Bell,
-  User,
-  Users,
-  ClipboardList,
-  FileText,
-  CreditCard,
-  BarChart3,
-  GraduationCap,
+  LayoutDashboard, BookOpen, TrendingUp, Calendar, MessageCircle,
+  Bell, User, Users, ClipboardList, FileText, CreditCard, BarChart3,
+  GraduationCap, LogOut,
 } from "lucide-react";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
+  SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useRole } from "@/lib/role-context";
+import { logout } from "@/api/auth";
 
 const itemsApprenant = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
@@ -54,15 +39,21 @@ const itemsAdmin = [
 ];
 
 export function AppSidebar() {
-  const { role } = useRole();
+  const { role, clearUser } = useRole();
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const items = role === "admin" ? itemsAdmin : role === "mentor" ? itemsMentor : itemsApprenant;
   const isActive = (url: string) =>
     url === "/app/dashboard" ? pathname === url : pathname.startsWith(url);
-
   const sectionLabel =
     role === "admin" ? "Administration" : role === "mentor" ? "Espace mentor" : "Mon espace";
+
+  const handleLogout = async () => {
+    await logout();
+    clearUser();
+    navigate({ to: "/login" });
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -77,6 +68,7 @@ export function AppSidebar() {
           </div>
         </Link>
       </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>{sectionLabel}</SidebarGroupLabel>
@@ -96,6 +88,20 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Se déconnecter</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
