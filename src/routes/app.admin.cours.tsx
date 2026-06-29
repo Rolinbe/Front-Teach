@@ -1,0 +1,852 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  Plus,
+  Loader2,
+  AlertCircle,
+  ChevronRight,
+  BookOpen,
+  FileVideo,
+  FileText,
+  FileAudio,
+  Presentation,
+  ClipboardList,
+  Dumbbell,
+  Layers,
+  Clock,
+  Eye,
+  Lock,
+  Unlock,
+  Gift,
+} from "lucide-react";
+import { toast } from "sonner";
+import { useState, useEffect, useCallback } from "react";
+import {
+  listFormationsSummary,
+  listModules,
+  listCoursByModule,
+  getCoursDetail,
+  createCours,
+  createSupport,
+  type FormationSummary,
+  type Module,
+  type Cours,
+  type Support,
+} from "@/api/cours";
+
+// ─────────────────────────────────────────────
+// ROUTE
+// ─────────────────────────────────────────────
+
+export const Route = createFileRoute("/app/admin/cours")({
+  head: () => ({ meta: [{ title: "Cours & Supports — Admin Teach" }] }),
+  component: AdminCours,
+});
+
+// ─────────────────────────────────────────────
+// CONFIG UI
+// ─────────────────────────────────────────────
+
+const TYPE_COURS_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+  THEORIQUE: { label: "Théorique",  icon: <BookOpen className="h-3.5 w-3.5" />,     color: "bg-blue-50 text-blue-700 border-blue-200" },
+  PRATIQUE:  { label: "Pratique",   icon: <Dumbbell className="h-3.5 w-3.5" />,     color: "bg-violet-50 text-violet-700 border-violet-200" },
+  QUIZ:      { label: "Quiz",       icon: <ClipboardList className="h-3.5 w-3.5" />, color: "bg-amber-50 text-amber-700 border-amber-200" },
+  PROJET:    { label: "Projet",     icon: <Layers className="h-3.5 w-3.5" />,       color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+};
+
+const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+  VIDEO:             { label: "Vidéo",    icon: <FileVideo className="h-4 w-4" />,    color: "text-blue-600" },
+  PDF:               { label: "PDF",      icon: <FileText className="h-4 w-4" />,     color: "text-red-600" },
+  AUDIO:             { label: "Audio",    icon: <FileAudio className="h-4 w-4" />,    color: "text-purple-600" },
+  SLIDES:            { label: "Slides",   icon: <Presentation className="h-4 w-4" />, color: "text-orange-600" },
+  TEXTE:             { label: "Texte",    icon: <FileText className="h-4 w-4" />,     color: "text-slate-600" },
+  EXERCICE_PRATIQUE: { label: "Exercice", icon: <Dumbbell className="h-4 w-4" />,    color: "text-emerald-600" },
+};
+
+const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
+  FREE:    { label: "Gratuit", icon: <Gift className="h-3 w-3" />, color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  PREMIUM: { label: "Premium", icon: <Lock className="h-3 w-3" />, color: "bg-amber-50 text-amber-700 border-amber-200" },
+  VIP:     { label: "VIP",     icon: <Lock className="h-3 w-3" />, color: "bg-purple-50 text-purple-700 border-purple-200" },
+};
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+
+function formatDuree(minutes: number) {
+  if (!minutes) return "—";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h${m > 0 ? m : ""}` : `${m}min`;
+}
+
+function formatSecondes(s: number | null) {
+  if (!s) return null;
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, "0")}`;
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Créer un cours
+// ─────────────────────────────────────────────
+
+interface CreateCoursDialogProps {
+  moduleId: string;
+  moduleTitre: string;
+  onCreated: () => void;
+}
+
+function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    resume: "",
+    ordre: "",
+    dureeMinutes: "",
+    typeCours: "THEORIQUE",
+    estGratuit: false,
+  });
+
+  const reset = () =>
+    setForm({ titre: "", description: "", resume: "", ordre: "", dureeMinutes: "", typeCours: "THEORIQUE", estGratuit: false });
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3)       { toast.error("Titre trop court (min. 3 caractères)"); return; }
+    if (!form.ordre || Number(form.ordre) < 1) { toast.error("L'ordre doit être ≥ 1"); return; }
+    if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) { toast.error("Durée invalide"); return; }
+
+    setSubmitting(true);
+    try {
+      await createCours({
+        moduleId,
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        resume: form.resume.trim() || null,
+        ordre: Number(form.ordre),
+        dureeMinutes: Number(form.dureeMinutes),
+        typeCours: form.typeCours,
+        estGratuit: form.estGratuit,
+      });
+      toast.success("Cours créé avec succès");
+      setOpen(false);
+      reset();
+      onCreated();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de la création");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" className="gap-1.5 h-8">
+          <Plus className="h-3.5 w-3.5" /> Ajouter un cours
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nouveau cours</DialogTitle>
+          <DialogDescription>
+            Dans le module : <span className="font-medium text-foreground">{moduleTitre}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Titre <span className="text-destructive">*</span></Label>
+            <Input
+              placeholder="Ex. : Introduction à Node.js"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label>Ordre <span className="text-destructive">*</span></Label>
+              <Input type="number" min={1} placeholder="1" value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Durée (min) <span className="text-destructive">*</span></Label>
+              <Input type="number" min={1} max={180} placeholder="15" value={form.dureeMinutes}
+                onChange={(e) => setForm((f) => ({ ...f, dureeMinutes: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Type <span className="text-destructive">*</span></Label>
+              <Select value={form.typeCours} onValueChange={(v) => setForm((f) => ({ ...f, typeCours: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="THEORIQUE">Théorique</SelectItem>
+                  <SelectItem value="PRATIQUE">Pratique</SelectItem>
+                  <SelectItem value="QUIZ">Quiz</SelectItem>
+                  <SelectItem value="PROJET">Projet</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span></Label>
+            <Input placeholder="Aperçu court du cours" value={form.resume}
+              onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea rows={3} placeholder="Description détaillée..." value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="estGratuit"
+              checked={form.estGratuit}
+              onChange={(e) => setForm((f) => ({ ...f, estGratuit: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label htmlFor="estGratuit" className="cursor-pointer font-normal">
+              Cours gratuit (accessible sans abonnement)
+            </Label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Créer le cours
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Ajouter un support
+// ─────────────────────────────────────────────
+
+interface CreateSupportDialogProps {
+  coursId: string;
+  coursTitre: string;
+  onCreated: () => void;
+}
+
+function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    type: "VIDEO",
+    ordre: "",
+    accessLevel: "FREE",
+    dureeSecondes: "",
+  });
+
+  const reset = () => {
+    setFile(null);
+    setForm({ titre: "", description: "", type: "VIDEO", ordre: "", accessLevel: "FREE", dureeSecondes: "" });
+  };
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3)          { toast.error("Titre trop court (min. 3 caractères)"); return; }
+    if (!form.ordre || Number(form.ordre) < 1) { toast.error("L'ordre doit être ≥ 1"); return; }
+    if (!file)                                 { toast.error("Un fichier est requis"); return; }
+
+    setSubmitting(true);
+    try {
+      // TODO : remplacer par un vrai upload Cloudinary et récupérer l'URL signée
+      const urlFichier = `https://res.cloudinary.com/demo/upload/${file.name}`;
+
+      await createSupport({
+        coursId,
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        type: form.type,
+        urlFichier,
+        ordre: Number(form.ordre),
+        accessLevel: form.accessLevel,
+        dureeSecondes: form.dureeSecondes ? Number(form.dureeSecondes) : null,
+      });
+      toast.success("Support ajouté avec succès");
+      setOpen(false);
+      reset();
+      onCreated();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de l'ajout");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const needsDuree = form.type === "VIDEO" || form.type === "AUDIO";
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" className="gap-1.5 h-7 text-xs">
+          <Plus className="h-3 w-3" /> Support
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Nouveau support</DialogTitle>
+          <DialogDescription>
+            Pour le cours : <span className="font-medium text-foreground">{coursTitre}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Titre <span className="text-destructive">*</span></Label>
+            <Input placeholder="Ex. : Vidéo d'introduction" value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))} />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label>Type <span className="text-destructive">*</span></Label>
+              <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="VIDEO">Vidéo</SelectItem>
+                  <SelectItem value="PDF">PDF</SelectItem>
+                  <SelectItem value="AUDIO">Audio</SelectItem>
+                  <SelectItem value="SLIDES">Slides</SelectItem>
+                  <SelectItem value="TEXTE">Texte</SelectItem>
+                  <SelectItem value="EXERCICE_PRATIQUE">Exercice</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Ordre <span className="text-destructive">*</span></Label>
+              <Input type="number" min={1} placeholder="1" value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Accès</Label>
+              <Select value={form.accessLevel} onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FREE">Gratuit</SelectItem>
+                  <SelectItem value="PREMIUM">Premium</SelectItem>
+                  <SelectItem value="VIP">VIP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {needsDuree && (
+            <div className="space-y-1.5">
+              <Label>
+                Durée (secondes)
+                {form.type === "VIDEO" && <span className="text-destructive"> *</span>}
+              </Label>
+              <Input type="number" min={1} placeholder="Ex. : 600 pour 10 minutes"
+                value={form.dureeSecondes}
+                onChange={(e) => setForm((f) => ({ ...f, dureeSecondes: e.target.value }))} />
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea rows={2} placeholder="Description optionnelle..." value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Fichier <span className="text-destructive">*</span></Label>
+            <div
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
+                ${file
+                  ? "border-primary bg-primary/5"
+                  : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/30"
+                }`}
+              onClick={() => document.getElementById(`file-input-${coursId}`)?.click()}
+            >
+              <input
+                id={`file-input-${coursId}`}
+                type="file"
+                className="hidden"
+                accept={
+                  form.type === "VIDEO"  ? "video/*" :
+                  form.type === "PDF"    ? "application/pdf" :
+                  form.type === "AUDIO"  ? "audio/*" :
+                  form.type === "SLIDES" ? ".ppt,.pptx" :
+                  "*/*"
+                }
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+              {file ? (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-primary truncate">{file.name}</p>
+                  <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} Mo</p>
+                  <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Cliquer pour choisir un fichier</p>
+                  <p className="text-xs text-muted-foreground/60">Upload Cloudinary à brancher</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Ajouter
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// COMPOSANT : Carte support
+// ─────────────────────────────────────────────
+
+function SupportCard({ support }: { support: Support }) {
+  const cfg = TYPE_SUPPORT_CONFIG[support.type] ?? {
+    label: support.type,
+    icon: <FileText className="h-4 w-4" />,
+    color: "text-slate-600",
+  };
+  const accessCfg = ACCESS_LEVEL_CONFIG[support.accessLevel] ?? {
+    label: support.accessLevel,
+    icon: null,
+    color: "",
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-md border bg-muted/20 px-3 py-2">
+      <span className={`shrink-0 ${cfg.color}`}>{cfg.icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium truncate">{support.titre}</p>
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-xs text-muted-foreground">{cfg.label}</span>
+          {support.dureeSecondes && (
+            <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+              <Clock className="h-2.5 w-2.5" />{formatSecondes(support.dureeSecondes)}
+            </span>
+          )}
+          {support.tailleMo && (
+            <span className="text-xs text-muted-foreground">{support.tailleMo.toFixed(1)} Mo</span>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0">
+        {support.isStreamable && (
+          <span title="Streamable" className="text-muted-foreground">
+            <Eye className="h-3.5 w-3.5" />
+          </span>
+        )}
+        {support.isOfflineAllowed ? (
+          <span title="Disponible hors ligne" className="text-muted-foreground">
+            <Unlock className="h-3.5 w-3.5" />
+          </span>
+        ) : (
+          <span title="Non disponible hors ligne" className="text-muted-foreground/40">
+            <Lock className="h-3.5 w-3.5" />
+          </span>
+        )}
+        <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
+          {accessCfg.icon}{accessCfg.label}
+        </Badge>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// COMPOSANT : Cours d'un module (avec supports lazy)
+// ─────────────────────────────────────────────
+
+interface ModuleCoursProps {
+  module: Module;
+}
+
+function ModuleCours({ module }: ModuleCoursProps) {
+  const [cours, setCours] = useState<Cours[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [expandedCoursId, setExpandedCoursId] = useState<string | null>(null);
+  const [supportsMap, setSupportsMap] = useState<Record<string, Support[]>>({});
+  const [loadingSupportsId, setLoadingSupportsId] = useState<string | null>(null);
+
+  const fetchCours = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await listCoursByModule(module.id);
+      setCours(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [module.id]);
+
+  useEffect(() => { fetchCours(); }, [fetchCours]);
+
+  const fetchSupports = useCallback(async (coursId: string) => {
+    if (supportsMap[coursId] !== undefined) return; // déjà en cache
+    setLoadingSupportsId(coursId);
+    try {
+      const detail = await getCoursDetail(coursId);
+      setSupportsMap((prev) => ({ ...prev, [coursId]: detail.supports ?? [] }));
+    } catch {
+      setSupportsMap((prev) => ({ ...prev, [coursId]: [] }));
+    } finally {
+      setLoadingSupportsId(null);
+    }
+  }, [supportsMap]);
+
+  const handleToggleCours = (coursId: string) => {
+    if (expandedCoursId === coursId) {
+      setExpandedCoursId(null);
+    } else {
+      setExpandedCoursId(coursId);
+      fetchSupports(coursId);
+    }
+  };
+
+  const handleSupportCreated = (coursId: string) => {
+    // Invalide le cache pour ce cours et recharge
+    setSupportsMap((prev) => {
+      const next = { ...prev };
+      delete next[coursId];
+      return next;
+    });
+    // Déclenche le rechargement si le cours est toujours ouvert
+    if (expandedCoursId === coursId) {
+      fetchSupports(coursId);
+    }
+  };
+
+  if (loading) return (
+    <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+      <Loader2 className="h-4 w-4 animate-spin" /> Chargement des cours...
+    </div>
+  );
+
+  if (error) return (
+    <div className="flex items-center gap-2 py-3 text-sm text-destructive">
+      <AlertCircle className="h-4 w-4" /> {error}
+    </div>
+  );
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between py-1">
+        <p className="text-xs text-muted-foreground">{cours.length} cours</p>
+        <CreateCoursDialog moduleId={module.id} moduleTitre={module.titre} onCreated={fetchCours} />
+      </div>
+
+      {cours.length === 0 ? (
+        <div className="rounded-md border border-dashed py-6 text-center">
+          <p className="text-sm text-muted-foreground">Aucun cours dans ce module.</p>
+          <p className="text-xs text-muted-foreground mt-1">Ajoutez un premier cours ci-dessus.</p>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {[...cours]
+            .sort((a, b) => a.ordre - b.ordre)
+            .map((c) => {
+              const typeCfg = TYPE_COURS_CONFIG[c.typeCours] ?? { label: c.typeCours, icon: null, color: "" };
+              const isExpanded = expandedCoursId === c.id;
+              const supports = supportsMap[c.id];
+
+              return (
+                <div key={c.id} className="rounded-md border bg-card overflow-hidden">
+                  {/* ── Ligne cours ── */}
+                  <button
+                    onClick={() => handleToggleCours(c.id)}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-muted/40 transition-colors text-left"
+                  >
+                    <span className="text-xs tabular-nums text-muted-foreground w-5 shrink-0 text-right">
+                      {c.ordre}.
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="text-sm font-medium truncate block">{c.titre}</span>
+                      {c.resume && (
+                        <span className="text-xs text-muted-foreground truncate block">{c.resume}</span>
+                      )}
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {c.estGratuit && (
+                        <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1">
+                          <Gift className="h-2.5 w-2.5" /> Gratuit
+                        </Badge>
+                      )}
+                      <Badge variant="outline" className={`text-xs gap-1 ${typeCfg.color}`}>
+                        {typeCfg.icon}{typeCfg.label}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="h-3 w-3" />{formatDuree(c.dureeMinutes)}
+                      </span>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Eye className="h-3 w-3" />{c.vueCount}
+                      </span>
+                      <ChevronRight
+                        className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                      />
+                    </div>
+                  </button>
+
+                  {/* ── Panneau supports ── */}
+                  {isExpanded && (
+                    <div className="border-t bg-muted/10 px-3 py-3 space-y-2">
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                          Supports
+                        </p>
+                        <CreateSupportDialog
+                          coursId={c.id}
+                          coursTitre={c.titre}
+                          onCreated={() => handleSupportCreated(c.id)}
+                        />
+                      </div>
+
+                      {loadingSupportsId === c.id ? (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement...
+                        </div>
+                      ) : supports && supports.length > 0 ? (
+                        <div className="space-y-1.5">
+                          {[...supports]
+                            .sort((a, b) => a.ordre - b.ordre)
+                            .map((s) => <SupportCard key={s.id} support={s} />)}
+                        </div>
+                      ) : (
+                        <div className="rounded-md border border-dashed py-4 text-center">
+                          <p className="text-xs text-muted-foreground">Aucun support attaché.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PAGE PRINCIPALE
+// ─────────────────────────────────────────────
+
+function AdminCours() {
+  const [formations, setFormations] = useState<FormationSummary[]>([]);
+  const [loadingFormations, setLoadingFormations] = useState(true);
+  const [selectedFormationId, setSelectedFormationId] = useState<string | null>(null);
+
+  const [modules, setModules] = useState<Module[]>([]);
+  const [loadingModules, setLoadingModules] = useState(false);
+  const [errorModules, setErrorModules] = useState<string | null>(null);
+
+  // ── Chargement des formations pour le sélecteur ──
+  useEffect(() => {
+    const load = async () => {
+      setLoadingFormations(true);
+      try {
+        const data = await listFormationsSummary();
+        setFormations(data);
+      } catch {
+        toast.error("Impossible de charger les formations");
+      } finally {
+        setLoadingFormations(false);
+      }
+    };
+    load();
+  }, []);
+
+  // ── Chargement des modules quand la formation change ──
+  useEffect(() => {
+    if (!selectedFormationId) { setModules([]); return; }
+
+    const load = async () => {
+      setLoadingModules(true);
+      setErrorModules(null);
+      try {
+        const data = await listModules(selectedFormationId);
+        setModules(data);
+      } catch (err: any) {
+        setErrorModules(err.message);
+      } finally {
+        setLoadingModules(false);
+      }
+    };
+    load();
+  }, [selectedFormationId]);
+
+  const selectedFormation = formations.find((f) => f.id === selectedFormationId);
+
+  return (
+    <>
+      <PageHeader
+        titre="Cours & Supports"
+        description="Gérez les cours et leurs supports pédagogiques par formation."
+      />
+
+      {/* ── Sélecteur de formation ── */}
+      <div className="mb-6 flex items-center gap-3">
+        <div className="w-full max-w-sm">
+          <Select
+            value={selectedFormationId ?? ""}
+            onValueChange={(v) => setSelectedFormationId(v || null)}
+            disabled={loadingFormations}
+          >
+            <SelectTrigger className="h-10">
+              {loadingFormations ? (
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement...
+                </span>
+              ) : (
+                <SelectValue placeholder="Choisir une formation..." />
+              )}
+            </SelectTrigger>
+            <SelectContent>
+              {formations.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  <span className="flex items-center gap-2">
+                    <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{f.titre}</span>
+                    <Badge variant="secondary" className="text-xs shrink-0">
+                      {f.volet === "FREELANCE" ? "Freelance" : "Business"}
+                    </Badge>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {selectedFormation && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ChevronRight className="h-4 w-4" />
+            <span>
+              {selectedFormation.nombreModules} module{selectedFormation.nombreModules !== 1 ? "s" : ""}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* ── État : aucune formation sélectionnée ── */}
+      {!selectedFormationId && (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-24 text-center">
+          <BookOpen className="h-10 w-10 text-muted-foreground/40 mb-3" />
+          <p className="text-sm font-medium text-muted-foreground">Sélectionnez une formation</p>
+          <p className="text-xs text-muted-foreground/70 mt-1">
+            Les modules et leurs cours s'afficheront ici.
+          </p>
+        </div>
+      )}
+
+      {/* ── Chargement des modules ── */}
+      {selectedFormationId && loadingModules && (
+        <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
+          <Loader2 className="h-5 w-5 animate-spin" /> Chargement des modules...
+        </div>
+      )}
+
+      {/* ── Erreur modules ── */}
+      {selectedFormationId && !loadingModules && errorModules && (
+        <div className="flex flex-col items-center justify-center py-16 gap-3 text-destructive">
+          <AlertCircle className="h-6 w-6" />
+          <p className="text-sm">{errorModules}</p>
+        </div>
+      )}
+
+      {/* ── Aucun module ── */}
+      {selectedFormationId && !loadingModules && !errorModules && modules.length === 0 && (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+          <Layers className="h-8 w-8 text-muted-foreground/40 mb-3" />
+          <p className="text-sm font-medium text-muted-foreground">Aucun module dans cette formation</p>
+          <p className="text-xs text-muted-foreground/70 mt-1">
+            Créez d'abord des modules depuis la page Formations.
+          </p>
+        </div>
+      )}
+
+      {/* ── Accordion modules → cours ── */}
+      {!loadingModules && !errorModules && modules.length > 0 && (
+        <Accordion type="multiple" className="space-y-3">
+          {modules.map((module) => (
+            <AccordionItem
+              key={module.id}
+              value={module.id}
+              className="border rounded-xl overflow-hidden shadow-sm"
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-muted/30 [&[data-state=open]]:bg-muted/20">
+                <div className="flex items-center gap-3 w-full mr-2">
+                  <span className="text-xs tabular-nums text-muted-foreground w-6 text-right shrink-0">
+                    {module.ordre}.
+                  </span>
+                  <span className="font-medium text-left flex-1 truncate">{module.titre}</span>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                      <BookOpen className="h-3.5 w-3.5" />{module.nombreCours} cours
+                    </span>
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" />{formatDuree(module.duree)}
+                    </span>
+                    {module.estGratuit && (
+                      <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                        Gratuit
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 pt-2">
+                <ModuleCours module={module} />
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      )}
+    </>
+  );
+}

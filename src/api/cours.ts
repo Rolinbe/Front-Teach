@@ -1,0 +1,220 @@
+// src/api/cours.ts
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+// ─────────────────────────────────────────────
+// ERREUR
+// ─────────────────────────────────────────────
+
+export class CoursError extends Error {
+  constructor(
+    message: string,
+    public statusCode?: number
+  ) {
+    super(message);
+    this.name = "CoursError";
+  }
+}
+
+// ─────────────────────────────────────────────
+// TYPES
+// ─────────────────────────────────────────────
+
+export interface FormationSummary {
+  id: string;
+  titre: string;
+  volet: string;
+  niveau: string;
+  statut: string;
+  nombreModules: number;
+}
+
+export interface Module {
+  id: string;
+  titre: string;
+  ordre: number;
+  duree: number;
+  nombreCours: number;
+  estGratuit: boolean;
+}
+
+export interface Support {
+  id: string;
+  titre: string;
+  description: string | null;
+  type: string;
+  urlFichier: string;
+  mimeType: string | null;
+  tailleMo: number | null;
+  dureeSecondes: number | null;
+  ordre: number;
+  isStreamable: boolean;
+  isOfflineAllowed: boolean;
+  accessLevel: string;
+}
+
+export interface Cours {
+  id: string;
+  moduleId: string;
+  titre: string;
+  description: string | null;
+  ordre: number;
+  dureeMinutes: number;
+  typeCours: string;
+  resume: string | null;
+  estGratuit: boolean;
+  estDebloque: boolean;
+  vueCount: number;
+  supportId: string | null;
+  supports?: Support[];
+  createdAt: string;
+}
+
+export interface CoursDetail {
+  id: string;
+  moduleId: string;
+  titre: string;
+  description: string | null;
+  ordre: number;
+  dureeMinutes: number;
+  typeCours: string;
+  resume: string | null;
+  estGratuit: boolean;
+  estDebloque: boolean;
+  vueCount: number;
+  createdAt: string;
+  updatedAt: string;
+  supports: Support[];
+  module: {
+    id: string;
+    titre: string;
+    ordre: number;
+    formationId: string;
+    formation: {
+      id: string;
+      titre: string;
+      volet: string;
+      niveau: string;
+    } | null;
+  } | null;
+}
+
+export interface CreateCoursPayload {
+  moduleId: string;
+  titre: string;
+  description?: string | null;
+  resume?: string | null;
+  ordre: number;
+  dureeMinutes: number;
+  typeCours: string;
+  estGratuit?: boolean;
+}
+
+export interface CreateSupportPayload {
+  coursId: string;
+  titre: string;
+  description?: string | null;
+  type: string;
+  urlFichier: string;
+  ordre: number;
+  accessLevel?: string;
+  dureeSecondes?: number | null;
+  mimeType?: string | null;
+  tailleMo?: number | null;
+}
+
+// ─────────────────────────────────────────────
+// HELPER INTERNE
+// ─────────────────────────────────────────────
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      ...options,
+    });
+  } catch {
+    throw new CoursError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: any = null;
+  try {
+    const text = await response.text();
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new CoursError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new CoursError(
+      data?.error || data?.message || `Erreur ${response.status}`,
+      response.status
+    );
+  }
+
+  return data as T;
+}
+
+// ─────────────────────────────────────────────
+// FORMATIONS (sélecteur)
+// ─────────────────────────────────────────────
+
+export async function listFormationsSummary(): Promise<FormationSummary[]> {
+  const res = await request<{ data: FormationSummary[] }>(
+    "/formations?limit=100&sortBy=titre&sortOrder=asc"
+  );
+  return res.data ?? [];
+}
+
+// ─────────────────────────────────────────────
+// MODULES
+// ─────────────────────────────────────────────
+
+export async function listModules(formationId: string): Promise<Module[]> {
+  const res = await request<
+    | { success: boolean; data: Module[] }
+    | { success: boolean; data: { modules: Module[] } }
+  >(`/formations/${formationId}/modules`);
+
+  const raw = res.data;
+  return Array.isArray(raw) ? raw : ((raw as any)?.modules ?? []);
+}
+
+// ─────────────────────────────────────────────
+// COURS
+// ─────────────────────────────────────────────
+
+export async function listCoursByModule(moduleId: string): Promise<Cours[]> {
+  const res = await request<{ success: boolean; cours: Cours[] }>(
+    `/cours/module/${moduleId}`
+  );
+  return res.cours ?? [];
+}
+
+export async function getCoursDetail(coursId: string): Promise<CoursDetail> {
+  const res = await request<{ success: boolean; data: CoursDetail }>(
+    `/cours/${coursId}`
+  );
+  return res.data;
+}
+
+export async function createCours(payload: CreateCoursPayload): Promise<Cours> {
+  return request<Cours>("/cours", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// ─────────────────────────────────────────────
+// SUPPORTS
+// ─────────────────────────────────────────────
+
+export async function createSupport(payload: CreateSupportPayload): Promise<Support> {
+  const res = await request<{ success: boolean; data: Support }>("/supports", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}

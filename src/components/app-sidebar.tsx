@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpen, TrendingUp, Calendar, MessageCircle,
   Bell, User, Users, ClipboardList, FileText, CreditCard, BarChart3,
-  GraduationCap, LogOut,
+  GraduationCap, LogOut, PlaySquare
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
@@ -33,6 +33,7 @@ const itemsAdmin = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Utilisateurs", url: "/app/admin/utilisateurs", icon: Users },
   { titre: "Formations", url: "/app/admin/formations", icon: BookOpen },
+  { titre: "Cours & Supports", url: "/app/admin/cours", icon: PlaySquare },
   { titre: "Paiements", url: "/app/admin/paiements", icon: CreditCard },
   { titre: "Statistiques", url: "/app/admin/statistiques", icon: BarChart3 },
   { titre: "Contenus", url: "/app/admin/contenus", icon: FileText },

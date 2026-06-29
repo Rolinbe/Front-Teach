@@ -28,6 +28,7 @@ import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.uti
 import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
 import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
 import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.formations'
+import { Route as AppAdminCoursRouteImport } from './routes/app.admin.cours'
 import { Route as AppAdminContenusRouteImport } from './routes/app.admin.contenus'
 import { Route as AppMentorApprenantsIndexRouteImport } from './routes/app.mentor.apprenants.index'
 import { Route as AppMentorApprenantsIdRouteImport } from './routes/app.mentor.apprenants.$id'
@@ -128,6 +129,11 @@ const AppAdminFormationsRoute = AppAdminFormationsRouteImport.update({
   path: '/admin/formations',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminCoursRoute = AppAdminCoursRouteImport.update({
+  id: '/admin/cours',
+  path: '/admin/cours',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminContenusRoute = AppAdminContenusRouteImport.update({
   id: '/admin/contenus',
   path: '/admin/contenus',
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/app/progression': typeof AppProgressionRoute
   '/app/': typeof AppIndexRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
+  '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/app/progression': typeof AppProgressionRoute
   '/app': typeof AppIndexRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
+  '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/app/progression': typeof AppProgressionRoute
   '/app/': typeof AppIndexRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
+  '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/app/progression'
     | '/app/'
     | '/app/admin/contenus'
+    | '/app/admin/cours'
     | '/app/admin/formations'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/app/progression'
     | '/app'
     | '/app/admin/contenus'
+    | '/app/admin/cours'
     | '/app/admin/formations'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/app/progression'
     | '/app/'
     | '/app/admin/contenus'
+    | '/app/admin/cours'
     | '/app/admin/formations'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
@@ -445,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminFormationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/admin/cours': {
+      id: '/app/admin/cours'
+      path: '/admin/cours'
+      fullPath: '/app/admin/cours'
+      preLoaderRoute: typeof AppAdminCoursRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/admin/contenus': {
       id: '/app/admin/contenus'
       path: '/admin/contenus'
@@ -497,6 +516,7 @@ interface AppRouteChildren {
   AppProgressionRoute: typeof AppProgressionRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminContenusRoute: typeof AppAdminContenusRoute
+  AppAdminCoursRoute: typeof AppAdminCoursRoute
   AppAdminFormationsRoute: typeof AppAdminFormationsRoute
   AppAdminPaiementsRoute: typeof AppAdminPaiementsRoute
   AppAdminStatistiquesRoute: typeof AppAdminStatistiquesRoute
@@ -518,6 +538,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProgressionRoute: AppProgressionRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminContenusRoute: AppAdminContenusRoute,
+  AppAdminCoursRoute: AppAdminCoursRoute,
   AppAdminFormationsRoute: AppAdminFormationsRoute,
   AppAdminPaiementsRoute: AppAdminPaiementsRoute,
   AppAdminStatistiquesRoute: AppAdminStatistiquesRoute,
