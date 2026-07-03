@@ -28,6 +28,16 @@ export interface CloudinaryUploadResult {
   mimeType: string;
 }
 
+export interface CloudinaryImageUploadResult {
+  url: string;
+  publicId: string;
+  format: string;
+  bytes: number;
+  tailleMo: number;
+  width: number;
+  height: number;
+}
+
 // ─────────────────────────────────────────────
 // UPLOAD AVEC PROGRESSION
 // ─────────────────────────────────────────────
@@ -83,6 +93,58 @@ export function uploadVideoToCloudinary(
 
     xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
 
+    xhr.send(formData);
+  });
+}
+
+export function uploadImageToCloudinary(
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<CloudinaryImageUploadResult> {
+  return new Promise((resolve, reject) => {
+    if (!CLOUD_NAME || !UPLOAD_PRESET) {
+      reject(new CloudinaryError("Configuration Cloudinary manquante (variables d'environnement)"));
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+    formData.append("resource_type", "image");
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      let data: any = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        reject(new CloudinaryError("Réponse invalide de Cloudinary"));
+        return;
+      }
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new CloudinaryError(data?.error?.message || "Échec de l'upload", xhr.status));
+        return;
+      }
+      resolve({
+        url: data.secure_url,
+        publicId: data.public_id,
+        format: data.format,
+        bytes: data.bytes,
+        tailleMo: Number((data.bytes / (1024 * 1024)).toFixed(2)),
+        width: data.width,
+        height: data.height,
+      });
+    };
+
+    xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
     xhr.send(formData);
   });
 }

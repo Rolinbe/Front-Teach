@@ -53,6 +53,7 @@ import {
   Wrench,
   RotateCcw,
   XCircle,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -73,6 +74,8 @@ import {
   type Volet,
   type Niveau,
 } from "@/api/formations";
+import { createModule, ModuleError } from "@/api/modules";
+import { uploadImageToCloudinary, CloudinaryError } from "@/api/cloudinary";
 
 // ─────────────────────────────────────────────
 // TYPES (calqués sur les DTOs backend)
@@ -363,6 +366,172 @@ function CreateFormationDialog({ onCreated }: CreateFormationDialogProps) {
   );
 }
 
+interface CreateModuleDialogProps {
+  formationId: string;
+  formationTitre: string;
+  onCreated: () => void;
+}
+
+function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateModuleDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    ordre: "",
+    duree: "",
+    estGratuit: false,
+  });
+
+  const reset = () => {
+    setImage(null);
+    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false });
+  };
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3)        { toast.error("Le titre doit contenir au moins 3 caractères"); return; }
+    if (!form.ordre || Number(form.ordre) <= 0) { toast.error("L'ordre doit être un nombre supérieur à 0"); return; }
+    if (!form.duree || Number(form.duree) <= 0) { toast.error("La durée doit être un nombre supérieur à 0"); return; }
+    if (Number(form.duree) > 600)             { toast.error("La durée ne peut pas dépasser 600 minutes (10h)"); return; }
+    if (!image)                                { toast.error("Une image de couverture est requise"); return; }
+
+    setSubmitting(true);
+    setUploadProgress(0);
+    try {
+      const uploaded = await uploadImageToCloudinary(image, setUploadProgress);
+
+      await createModule({
+        formationId,
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        ordre: Number(form.ordre),
+        duree: Number(form.duree),
+        image: uploaded.url,
+        estGratuit: form.estGratuit,
+      });
+
+      toast.success("Module créé avec succès");
+      setOpen(false);
+      reset();
+      onCreated();
+    } catch (err: any) {
+      if (err instanceof CloudinaryError) {
+        toast.error(`Échec de l'upload de l'image : ${err.message}`);
+      } else {
+        toast.error(err.message || "Erreur lors de la création du module");
+      }
+    } finally {
+      setSubmitting(false);
+      setUploadProgress(null);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="icon" variant="ghost" className="h-8 w-8" title="Ajouter un module">
+          <Layers className="h-4 w-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nouveau module</DialogTitle>
+          <DialogDescription>
+            Dans la formation : <span className="font-medium text-foreground">{formationTitre}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Titre <span className="text-destructive">*</span></Label>
+            <Input
+              placeholder="Ex. : Les bases du freelancing"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Ordre <span className="text-destructive">*</span></Label>
+              <Input type="number" min={1} placeholder="1" value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Durée (min) <span className="text-destructive">*</span></Label>
+              <Input type="number" min={1} max={600} placeholder="60" value={form.duree}
+                onChange={(e) => setForm((f) => ({ ...f, duree: e.target.value }))} />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea rows={3} placeholder="Description du module..." value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Image de couverture <span className="text-destructive">*</span></Label>
+            <div
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
+                ${image ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/30"}`}
+              onClick={() => document.getElementById(`module-image-input-${formationId}`)?.click()}
+            >
+              <input
+                id={`module-image-input-${formationId}`}
+                type="file"
+                className="hidden"
+                accept="image/*"
+                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              />
+              {image ? (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-primary truncate">{image.name}</p>
+                  <p className="text-xs text-muted-foreground">{(image.size / 1024 / 1024).toFixed(2)} Mo</p>
+                  <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Cliquer pour choisir une image</p>
+              )}
+            </div>
+            {uploadProgress !== null && (
+              <div className="space-y-1">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div className="h-full bg-primary transition-all" style={{ width: `${uploadProgress}%` }} />
+                </div>
+                <p className="text-xs text-muted-foreground text-right">{uploadProgress}%</p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id={`module-estGratuit-${formationId}`}
+              checked={form.estGratuit}
+              onChange={(e) => setForm((f) => ({ ...f, estGratuit: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label htmlFor={`module-estGratuit-${formationId}`} className="cursor-pointer font-normal">
+              Module gratuit (accessible sans abonnement)
+            </Label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            {uploadProgress !== null && uploadProgress < 100 ? `Upload... ${uploadProgress}%` : "Créer le module"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ─────────────────────────────────────────────
 // DROPDOWN : Actions workflow par formation
 // ─────────────────────────────────────────────
@@ -557,7 +726,7 @@ function AdminFormations() {
       {/* ── Filtres ── */}
       <div className="mb-4 flex flex-wrap gap-3 items-center">
         {/* Search */}
-        <div className="relative flex-1 min-w-[200px] max-w-xs">
+        <div className="relative flex-1 min-w-50 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-8 h-9"
@@ -706,8 +875,18 @@ function AdminFormations() {
                     <TableCell className="tabular-nums text-muted-foreground text-sm">
                       {f.noteMoyenne != null ? f.noteMoyenne.toFixed(1) : "—"}
                     </TableCell>
-                    <TableCell className="text-right">
+                    {/* <TableCell className="text-right">
                       <WorkflowDropdown formation={f} onAction={refetch} />
+                    </TableCell> */}
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <CreateModuleDialog
+                          formationId={f.id}
+                          formationTitre={f.titre}
+                          onCreated={refetch}
+                        />
+                        <WorkflowDropdown formation={f} onAction={refetch} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
