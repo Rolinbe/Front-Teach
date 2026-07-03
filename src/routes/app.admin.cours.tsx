@@ -60,6 +60,7 @@ import {
   type Cours,
   type Support,
 } from "@/api/cours";
+import { uploadVideoToCloudinary, CloudinaryError } from "@/api/cloudinary";
 
 // ─────────────────────────────────────────────
 // ROUTE
@@ -278,6 +279,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
     accessLevel: "FREE",
     dureeSecondes: "",
   });
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   const reset = () => {
     setFile(null);
@@ -290,9 +292,24 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
     if (!file)                                 { toast.error("Un fichier est requis"); return; }
 
     setSubmitting(true);
+    setUploadProgress(0);
     try {
-      // TODO : remplacer par un vrai upload Cloudinary et récupérer l'URL signée
-      const urlFichier = `https://res.cloudinary.com/demo/upload/${file.name}`;
+      let urlFichier: string;
+      let tailleMo: number | null = null;
+      let dureeSecondes: number | null = form.dureeSecondes ? Number(form.dureeSecondes) : null;
+      let mimeType: string | null = null;
+
+      if (form.type === "VIDEO") {
+        const uploaded = await uploadVideoToCloudinary(file, setUploadProgress);
+        urlFichier = uploaded.url;
+        tailleMo = uploaded.tailleMo;
+        mimeType = uploaded.mimeType;
+        // Utilise la durée détectée par Cloudinary si l'utilisateur ne l'a pas saisie
+        dureeSecondes = dureeSecondes ?? uploaded.dureeSecondes;
+      } else {
+        // TODO : brancher l'upload pour PDF/AUDIO/SLIDES si besoin
+        urlFichier = `https://res.cloudinary.com/demo/upload/${file.name}`;
+      }
 
       await createSupport({
         coursId,
@@ -302,16 +319,24 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
         urlFichier,
         ordre: Number(form.ordre),
         accessLevel: form.accessLevel,
-        dureeSecondes: form.dureeSecondes ? Number(form.dureeSecondes) : null,
+        dureeSecondes,
+        tailleMo,
+        mimeType,
       });
+
       toast.success("Support ajouté avec succès");
       setOpen(false);
       reset();
       onCreated();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de l'ajout");
+      if (err instanceof CloudinaryError) {
+        toast.error(`Échec de l'upload : ${err.message}`);
+      } else {
+        toast.error(err.message || "Erreur lors de l'ajout");
+      }
     } finally {
       setSubmitting(false);
+      setUploadProgress(null);
     }
   };
 
@@ -425,6 +450,17 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
                   <p className="text-xs text-muted-foreground/60">Upload Cloudinary à brancher</p>
                 </div>
               )}
+              {uploadProgress !== null && (
+                <div className="space-y-1">
+                  <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground text-right">{uploadProgress}%</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -433,7 +469,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            Ajouter
+            {uploadProgress !== null && uploadProgress < 100 ? `Upload... ${uploadProgress}%` : "Ajouter"}
           </Button>
         </DialogFooter>
       </DialogContent>
