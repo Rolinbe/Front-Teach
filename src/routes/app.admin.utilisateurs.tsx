@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,9 +20,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { users } from "@/lib/mock/data";
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
+import { listUsers, type AppUser } from "@/api/users";
 
 export const Route = createFileRoute("/app/admin/utilisateurs")({
   head: () => ({ meta: [{ title: "Utilisateurs — Admin Teach" }] }),
@@ -32,11 +32,27 @@ export const Route = createFileRoute("/app/admin/utilisateurs")({
 function AdminUsers() {
   const [q, setQ] = useState("");
   const [role, setRole] = useState("tous");
-  const filtered = users.filter(
-    (u) =>
-      (role === "tous" || u.role === role) &&
-      (u.nom.toLowerCase().includes(q.toLowerCase()) || u.email.toLowerCase().includes(q.toLowerCase()))
-  );
+  const [users, setUsers] = useState<AppUser[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    listUsers({ role, search: q || undefined })
+      .then((data) => {
+        if (!cancelled) setUsers(data);
+      })
+      .catch((err) => {
+        if (!cancelled) toast.error(err.message || "Erreur lors du chargement des utilisateurs");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [role, q]);
+
   return (
     <>
       <PageHeader titre="Utilisateurs" description="Gestion des comptes et des rôles." />
@@ -68,7 +84,21 @@ function AdminUsers() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((u) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-6">
+                    Chargement…
+                  </TableCell>
+                </TableRow>
+              )}
+              {!loading && users.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-6">
+                    Aucun utilisateur trouvé.
+                  </TableCell>
+                </TableRow>
+              )}
+              {users.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="font-medium">{u.nom}</TableCell>
                   <TableCell className="text-muted-foreground">{u.email}</TableCell>
