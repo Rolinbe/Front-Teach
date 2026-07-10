@@ -478,10 +478,45 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 }
 
 // ─────────────────────────────────────────────
+// DIALOG : Aperçu vidéo
+// ─────────────────────────────────────────────
+
+function VideoPreviewDialog({
+  open,
+  onOpenChange,
+  support,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  support: Support;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{support.titre}</DialogTitle>
+          {support.description && (
+            <DialogDescription>{support.description}</DialogDescription>
+          )}
+        </DialogHeader>
+        <video
+          src={support.urlFichier}
+          controls
+          autoPlay
+          className="w-full rounded-md bg-black"
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
 // COMPOSANT : Carte support
 // ─────────────────────────────────────────────
 
 function SupportCard({ support }: { support: Support }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const cfg = TYPE_SUPPORT_CONFIG[support.type] ?? {
     label: support.type,
     icon: <FileText className="h-4 w-4" />,
@@ -493,43 +528,64 @@ function SupportCard({ support }: { support: Support }) {
     color: "",
   };
 
+  const isPlayable = support.type === "VIDEO" && support.isStreamable;
+
   return (
-    <div className="flex items-center gap-3 rounded-md border bg-muted/20 px-3 py-2">
-      <span className={`shrink-0 ${cfg.color}`}>{cfg.icon}</span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium truncate">{support.titre}</p>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-xs text-muted-foreground">{cfg.label}</span>
-          {support.dureeSecondes && (
-            <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-              <Clock className="h-2.5 w-2.5" />{formatSecondes(support.dureeSecondes)}
+    <>
+      <div className="flex items-center gap-3 rounded-md border bg-muted/20 px-3 py-2">
+        <span className={`shrink-0 ${cfg.color}`}>{cfg.icon}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium truncate">{support.titre}</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="text-xs text-muted-foreground">{cfg.label}</span>
+            {support.dureeSecondes && (
+              <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+                <Clock className="h-2.5 w-2.5" />{formatSecondes(support.dureeSecondes)}
+              </span>
+            )}
+            {support.tailleMo && (
+              <span className="text-xs text-muted-foreground">{support.tailleMo.toFixed(1)} Mo</span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isPlayable ? (
+            <button
+              type="button"
+              title="Lire la vidéo"
+              onClick={() => setPreviewOpen(true)}
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </button>
+          ) : support.isStreamable ? (
+            <span title="Streamable" className="text-muted-foreground">
+              <Eye className="h-3.5 w-3.5" />
+            </span>
+          ) : null}
+          {support.isOfflineAllowed ? (
+            <span title="Disponible hors ligne" className="text-muted-foreground">
+              <Unlock className="h-3.5 w-3.5" />
+            </span>
+          ) : (
+            <span title="Non disponible hors ligne" className="text-muted-foreground/40">
+              <Lock className="h-3.5 w-3.5" />
             </span>
           )}
-          {support.tailleMo && (
-            <span className="text-xs text-muted-foreground">{support.tailleMo.toFixed(1)} Mo</span>
-          )}
+          <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
+            {accessCfg.icon}{accessCfg.label}
+          </Badge>
         </div>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        {support.isStreamable && (
-          <span title="Streamable" className="text-muted-foreground">
-            <Eye className="h-3.5 w-3.5" />
-          </span>
-        )}
-        {support.isOfflineAllowed ? (
-          <span title="Disponible hors ligne" className="text-muted-foreground">
-            <Unlock className="h-3.5 w-3.5" />
-          </span>
-        ) : (
-          <span title="Non disponible hors ligne" className="text-muted-foreground/40">
-            <Lock className="h-3.5 w-3.5" />
-          </span>
-        )}
-        <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
-          {accessCfg.icon}{accessCfg.label}
-        </Badge>
-      </div>
-    </div>
+
+      {isPlayable && (
+        <VideoPreviewDialog
+          open={previewOpen}
+          onOpenChange={setPreviewOpen}
+          support={support}
+        />
+      )}
+    </>
   );
 }
 
