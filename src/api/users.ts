@@ -23,6 +23,28 @@ export interface AppUser {
   inscritLe: string;
 }
 
+export interface UserProfile {
+  id: string;
+  email: string;
+  nom: string;
+  prenom: string;
+  pseudo?: string | null;
+  telephone?: string | null;
+  adresse?: string | null;
+  cin?: string | null;
+  role: string;
+  statut: string;
+  emailVerifie: boolean;
+  photoUrl?: string | null;
+  bio?: string | null;
+  dateNaissance?: string | null;
+  niveauGlobal: number;
+  noteMoyenne?: number | null;
+  derniereConnexion?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+}
+
 function mapRole(backendRole: string): UserRole {
   switch (backendRole) {
     case "ADMIN":
@@ -116,13 +138,30 @@ export async function listUsers(params?: {
     statut: mapStatut(u.statut),
     inscritLe: u.createdAt,
   }));
-
-  // return data.data.users.map((u: RawUser) => ({
-  //   id: u.id,
-  //   nom: u.prenom ? `${u.prenom} ${u.nom}` : u.nom,
-  //   email: u.email,
-  //   role: mapRole(u.role),
-  //   statut: mapStatut(u.statut),
-  //   inscritLe: u.createdAt,
-  // }));
 }
+
+export async function getProfile(): Promise<UserProfile> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/user/me`, {
+      method: "GET",
+      credentials: "include",
+    });
+  } catch {
+    throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new UsersApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new UsersApiError(data?.error || "Erreur lors de la récupération du profil.", response.status);
+  }
+
+  return data as UserProfile;
+}
+
