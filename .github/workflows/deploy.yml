@@ -1,0 +1,134 @@
+name: Deploy app.teach.origami.mg to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Début du déploiement
+        run: |
+          echo "╔═════════════════════════════════════╗"
+          echo "║ Déploiement de app.teach.origami.mg ║"
+          echo "╚═════════════════════════════════════╝"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Par: ${{ github.actor }}"
+          echo "Commit: ${{ github.event.head_commit.message }}"
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Synchronisation des fichiers vers le VPS
+        run: |
+          echo "Transfert des fichiers via rsync..."
+          
+          # Créer le fichier de clé SSH temporaire
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          
+          # Ajouter le host aux known_hosts
+          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+          
+          # Créer le dossier de destination sur le VPS
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "mkdir -p /home/lucas/projets/teach/app.teach.origami.mg/app"
+          
+          # Synchroniser les fichiers de l'application
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude '.env' \
+            --exclude 'deploy.sh' \
+            ./ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/home/lucas/projets/teach/app.teach.origami.mg/app/
+          
+          # Synchroniser deploy.sh à la racine
+          rsync -avz \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            deploy.sh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/home/lucas/projets/teach/app.teach.origami.mg/
+          
+          echo "Fichiers synchronisés"
+
+      - name: Rebuild et redémarrage Docker
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "Reconstruction et redémarrage du conteneur Docker..."
+            cd /home/lucas/projets/teach/app.teach.origami.mg
+            
+            # Vérifier que deploy.sh existe
+            if [ ! -f "deploy.sh" ]; then
+              echo "Erreur: deploy.sh n'existe pas"
+              echo "Contenu du dossier:"
+              ls -la
+              exit 1
+            fi
+            
+            # Rendre le script exécutable
+            chmod +x deploy.sh
+            
+            # Exécuter le déploiement
+            bash deploy.sh
+
+      - name: Vérification du déploiement
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            echo "Vérification du conteneur..."
+            
+            if docker ps | grep -q teach_app; then
+              echo "Le conteneur teach_app est en cours d'exécution"
+              echo ""
+              echo "Statut du conteneur:"
+              docker ps --filter "name=teach_app" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+              echo ""
+              echo "Application accessible sur: http://app.teach.origami.mg"
+            else
+              echo "Le conteneur teach_app n'est pas en cours d'exécution"
+              echo "Logs du conteneur:"
+              docker logs teach_app --tail 50 2>&1 || echo "Pas de logs disponibles"
+              exit 1
+            fi
+            
+            echo ""
+            echo "Vérification du reverse proxy..."
+            if docker ps | grep -q reverse-proxy; then
+              echo "Le reverse proxy Nginx fonctionne"
+            else
+              echo "Le reverse proxy Nginx ne fonctionne pas"
+            fi
+
+      - name: Déploiement réussi
+        if: success()
+        run: |
+          echo "╔══════════════════════╗"
+          echo "║ Déploiement réussi ! ║"
+          echo "╚══════════════════════╝"
+          echo "Site: http://app.teach.origami.mg"
+          echo "Conteneur: teach_app"
+          echo "Commit: ${{ github.sha }}"
+
+      - name: Échec du déploiement
+        if: failure()
+        run: |
+          echo "╔═════════════════════════╗"
+          echo "║ Le déploiement a échoué ║"
+          echo "╚═════════════════════════╝"
+          echo "Vérifiez les logs ci-dessus"
+          echo "Conseils de dépannage:"
+          echo "   - Vérifiez que deploy.sh existe dans votre repo"
+          echo "   - Vérifiez les permissions sur le VPS"
+          echo "   - Consultez les logs Docker si disponibles"
