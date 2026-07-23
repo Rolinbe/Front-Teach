@@ -1,4 +1,4 @@
-name: Deploy app.teach.origami.mg to VPS
+name: Deploy app-teach.origami.mg to VPS
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
       - name: Début du déploiement
         run: |
           echo "╔═════════════════════════════════════╗"
-          echo "║ Déploiement de app.teach.origami.mg ║"
+          echo "║ Déploiement de app-teach.origami.mg ║"
           echo "╚═════════════════════════════════════╝"
           echo "Branch: ${{ github.ref_name }}"
           echo "Par: ${{ github.actor }}"
@@ -95,7 +95,7 @@ jobs:
               echo "Statut du conteneur:"
               docker ps --filter "name=teach_app" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
               echo ""
-              echo "Application accessible sur: http://app.teach.origami.mg"
+              echo "Application accessible sur: http://app-teach.origami.mg"
             else
               echo "Le conteneur teach_app n'est pas en cours d'exécution"
               echo "Logs du conteneur:"
@@ -117,7 +117,7 @@ jobs:
           echo "╔══════════════════════╗"
           echo "║ Déploiement réussi ! ║"
           echo "╚══════════════════════╝"
-          echo "Site: http://app.teach.origami.mg"
+          echo "Site: http://app-teach.origami.mg"
           echo "Conteneur: teach_app"
           echo "Commit: ${{ github.sha }}"
 

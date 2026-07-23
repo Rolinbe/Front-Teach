@@ -83,3 +83,63 @@ export async function logout(revokeAll = false) {
   }
   localStorage.removeItem("teach_user");
 }
+
+export const AuthApiError = AuthError;
+
+interface RegisterPayload {
+  nom: string;
+  prenom: string;
+  email: string;
+  password: string;
+  telephone: string;
+  volet: string;
+  adresse: string;
+}
+
+export async function registerUser(payload: RegisterPayload) {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "include",
+    });
+  } catch {
+    throw new AuthError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new AuthError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new AuthError(data?.error || "Erreur lors de la création du compte.", response.status);
+  }
+
+  if (data?.data?.user?.role) {
+    data.data.user.role = mapRole(data.data.user.role);
+  }
+
+  return data as {
+    success: true;
+    message: string;
+    data: {
+      user: {
+        id: string;
+        email: string;
+        role: "apprenant" | "mentor" | "admin";
+        statut: string;
+        volet: string | null;
+        nom: string;
+        prenom: string;
+      };
+      accessToken: string;
+      refreshToken: string;
+      sessionId: string;
+    };
+  };
+}
