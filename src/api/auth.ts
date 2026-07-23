@@ -94,15 +94,21 @@ interface RegisterPayload {
   telephone: string;
   volet: string;
   adresse: string;
+  cin?: string;
 }
 
 export async function registerUser(payload: RegisterPayload) {
+  const bodyPayload = {
+    ...payload,
+    cin: payload.cin?.trim() || undefined,
+  };
+
   let response: Response;
   try {
     response = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(bodyPayload),
       credentials: "include",
     });
   } catch {

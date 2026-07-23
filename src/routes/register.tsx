@@ -66,7 +66,7 @@ function Register() {
     try {
       await registerUser({ nom, prenom, email, password, telephone, adresse, volet });
       toast.success("Compte créé avec succès !");
-      navigate({ to: "/app/dashboard" });
+      navigate({ to: "/login" });
     } catch (err) {
       if (err instanceof AuthApiError) {
         toast.error(err.message || "Erreur lors de la création du compte.");
