@@ -12,6 +12,9 @@ RUN bun install --frozen-lockfile
 # Copier tout le code source
 COPY . .
 
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+
 # Build l'application
 RUN bun run build
 
