@@ -1,8 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, BookOpen, TrendingUp, Calendar, MessageCircle,
-  Bell, User, Users, ClipboardList, FileText, CreditCard, BarChart3,
-  GraduationCap, LogOut, PlaySquare
+  LayoutDashboard, BookOpen, TrendingUp, Calendar, MessageCircle, GraduationCapIcon,
+  Bell, User, Users, ClipboardList, FileText, CreditCard, BarChart3, LogOut, PlaySquare
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
@@ -11,6 +10,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useRole } from "@/lib/role-context";
 import { logout } from "@/api/auth";
+// import { teachLogo } from "../assets/img/teach.png";
 
 const itemsApprenant = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
@@ -61,7 +61,8 @@ export function AppSidebar() {
       <SidebarHeader>
         <Link to="/app/dashboard" className="flex items-center gap-2 px-2 py-2">
           <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
-            <GraduationCap className="h-5 w-5" />
+            <GraduationCapIcon className="h-4 w-4" />
+            {/* <img src={teachLogo} alt="Teach Logo" className="relative z-10 h-36 w-auto self-start object-contain" /> */}
           </div>
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold">Teach</span>
