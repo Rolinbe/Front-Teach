@@ -34,6 +34,12 @@ const CONSTELLATION_LINES = [
   [0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [3, 6],
 ];
 
+const ROLE_REDIRECTS: Record<string, string> = {
+  admin: "/app/admin/statistiques",
+  mentor: "/app/mentor/apprenants",
+  apprenant: "/app/dashboard",
+};
+
 function Login() {
   const navigate = useNavigate();
   const { setUser } = useRole();
@@ -49,7 +55,7 @@ function Login() {
     try {
       const data = await login(email, password);
       setUser(data.data.user);
-      navigate({ to: "/app/dashboard" });
+      navigate({ to: ROLE_REDIRECTS[data.data.user.role] ?? "/app/dashboard" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Connexion échouée.");
     } finally {
