@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Loader2, Sparkles, CheckCircle2, TrendingUp, BookOpen, Users } from "lucide-react";
+import { Loader2, Sparkles, CheckCircle2, TrendingUp, BookOpen, Users, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +45,7 @@ function Login() {
   const { setUser } = useRole();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -256,16 +257,37 @@ function Login() {
             </div>
 
             <div className="field space-y-1.5">
-              <Label htmlFor="password">Mot de passe</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
-                required
-              />
-            </div>
+  <Label htmlFor="password">Mot de passe</Label>
+
+  <div className="relative">
+    <Input
+      id="password"
+      type={showPassword ? "text" : "password"}
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      className="pr-10"
+      style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
+      required
+    />
+
+    <button
+      type="button"
+      onClick={() => setShowPassword((prev) => !prev)}
+      className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+      aria-label={
+        showPassword
+          ? "Masquer le mot de passe"
+          : "Afficher le mot de passe"
+      }
+    >
+      {showPassword ? (
+        <EyeOff className="h-4 w-4" />
+      ) : (
+        <Eye className="h-4 w-4" />
+      )}
+    </button>
+  </div>
+</div>
 
             {error && (
               <p className="field text-sm text-destructive text-center">{error}</p>
