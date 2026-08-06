@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 export class UsersApiError extends Error {
   constructor(
     message: string,
-    public statusCode?: number
+    public statusCode?: number,
   ) {
     super(message);
     this.name = "UsersApiError";
@@ -43,6 +43,7 @@ export interface UserProfile {
   derniereConnexion?: string | null;
   createdAt: string;
   updatedAt?: string | null;
+  volet?: string | null;
 }
 
 function mapRole(backendRole: string): UserRole {
@@ -116,11 +117,11 @@ export async function listUsers(params?: {
 
   console.log("RAW /admin/users response:", response.status, data);
   console.log("Premier user brut:", JSON.stringify(data.users?.[0], null, 2));
-  
+
   if (!response.ok) {
     throw new UsersApiError(
       data?.error || "Erreur lors de la récupération des utilisateurs.",
-      response.status
+      response.status,
     );
   }
 
@@ -159,9 +160,55 @@ export async function getProfile(): Promise<UserProfile> {
   }
 
   if (!response.ok) {
-    throw new UsersApiError(data?.error || "Erreur lors de la récupération du profil.", response.status);
+    throw new UsersApiError(
+      data?.error || "Erreur lors de la récupération du profil.",
+      response.status,
+    );
   }
 
   return data as UserProfile;
 }
 
+export interface UpdateProfilePayload {
+  email?: string;
+  nom?: string;
+  prenom?: string;
+  pseudo?: string;
+  telephone?: string;
+  bio?: string;
+  adresse?: string;
+  dateNaissance?: string;
+  photoUrl?: string;
+  currentPassword?: string;
+  newPassword?: string;
+}
+
+export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfile> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/user/me`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new UsersApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new UsersApiError(
+      data?.error || "Erreur lors de la mise à jour du profil.",
+      response.status,
+    );
+  }
+
+  return data as UserProfile;
+}
