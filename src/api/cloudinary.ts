@@ -8,7 +8,10 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 // ─────────────────────────────────────────────
 
 export class CloudinaryError extends Error {
-  constructor(message: string, public statusCode?: number) {
+  constructor(
+    message: string,
+    public statusCode?: number,
+  ) {
     super(message);
     this.name = "CloudinaryError";
   }
@@ -38,13 +41,36 @@ export interface CloudinaryImageUploadResult {
   height: number;
 }
 
+// Recadrage Cloudinary centré sur le visage + format/webp/avif optimisé,
+// pour une photo de profil toujours présentable (carré, crop_face).
+export function getOptimizedImageUrl(
+  url: string | null | undefined,
+  options: { width?: number; height?: number } = {},
+): string | null {
+  if (!url) return null;
+
+  const marker = "/image/upload/";
+  const idx = url.indexOf(marker);
+  if (idx === -1) return url;
+
+  const rest = url.slice(idx + marker.length);
+  const firstSegment = rest.split("/")[0];
+  if (firstSegment.includes("_")) return url;
+
+  const width = options.width ?? 400;
+  const height = options.height ?? 400;
+  const transformation = `w_${width},h_${height},c_fill,g_face,f_auto,q_auto`;
+
+  return `${url.slice(0, idx + marker.length)}${transformation}/${rest}`;
+}
+
 // ─────────────────────────────────────────────
 // UPLOAD AVEC PROGRESSION
 // ─────────────────────────────────────────────
 
 export function uploadVideoToCloudinary(
   file: File,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
 ): Promise<CloudinaryUploadResult> {
   return new Promise((resolve, reject) => {
     if (!CLOUD_NAME || !UPLOAD_PRESET) {
@@ -99,7 +125,7 @@ export function uploadVideoToCloudinary(
 
 export function uploadImageToCloudinary(
   file: File,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
 ): Promise<CloudinaryImageUploadResult> {
   return new Promise((resolve, reject) => {
     if (!CLOUD_NAME || !UPLOAD_PRESET) {

@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getProfile, updateProfile, UsersApiError, type UserProfile } from "@/api/users";
-import { uploadImageToCloudinary } from "@/api/cloudinary";
+import { uploadImageToCloudinary, getOptimizedImageUrl } from "@/api/cloudinary";
 import { useRole } from "@/lib/role-context";
 import { formatDate } from "@/lib/format";
 
@@ -265,7 +265,7 @@ function Profil() {
                   <Avatar className="h-24 w-24 ring-4 ring-white/20">
                     {profile?.photoUrl ? (
                       <AvatarImage
-                        src={profile.photoUrl}
+                        src={getOptimizedImageUrl(profile.photoUrl) ?? profile.photoUrl}
                         alt={`Photo de ${profile.prenom} ${profile.nom}`}
                       />
                     ) : (
