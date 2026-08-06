@@ -225,6 +225,7 @@ function Profil() {
       email: updated.email ?? user.email,
       nom: updated.nom ?? user.nom,
       prenom: updated.prenom ?? user.prenom,
+      photoUrl: updated.photoUrl ?? user.photoUrl,
     });
   }
 

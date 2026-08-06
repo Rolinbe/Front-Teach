@@ -9,6 +9,7 @@ interface User {
   prenom: string;
   volet: string | null;
   statut: string;
+  photoUrl?: string | null;
 }
 
 interface RoleCtx {

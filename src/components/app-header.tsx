@@ -2,7 +2,7 @@ import { Bell, LogOut, Search } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,9 +12,10 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRole } from "@/lib/role-context";
 import { logout } from "@/api/auth";
+import { getOptimizedImageUrl } from "@/api/cloudinary";
 
 export function AppHeader() {
-  const { userName, clearUser } = useRole();
+  const { user, userName, clearUser } = useRole();
   const navigate = useNavigate();
 
   const initials = userName
@@ -47,9 +48,19 @@ export function AppHeader() {
           <DropdownMenuTrigger asChild>
             <button className="rounded-full transition-transform duration-200 hover:scale-105">
               <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-xs text-primary-foreground">
-                  {initials}
-                </AvatarFallback>
+                {user?.photoUrl ? (
+                  <AvatarImage
+                    src={
+                      getOptimizedImageUrl(user.photoUrl, { width: 64, height: 64 }) ??
+                      user.photoUrl
+                    }
+                    alt="Photo de profil"
+                  />
+                ) : (
+                  <AvatarFallback className="bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-xs text-primary-foreground">
+                    {initials}
+                  </AvatarFallback>
+                )}
               </Avatar>
             </button>
           </DropdownMenuTrigger>

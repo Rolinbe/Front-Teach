@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 export class AuthError extends Error {
   constructor(
     message: string,
-    public statusCode?: number
+    public statusCode?: number,
   ) {
     super(message);
     this.name = "AuthError";
@@ -13,13 +13,16 @@ export class AuthError extends Error {
 
 function mapRole(backendRole: string): "apprenant" | "mentor" | "admin" {
   switch (backendRole) {
-    case "ADMIN": return "admin";
+    case "ADMIN":
+      return "admin";
     case "MENTOR":
-    case "FORMATEUR": return "mentor";
+    case "FORMATEUR":
+      return "mentor";
     case "ABONNE":
     case "PREMIUM":
     case "VIP":
-    default: return "apprenant";
+    default:
+      return "apprenant";
   }
 }
 
@@ -62,6 +65,7 @@ export async function login(email: string, password: string) {
         volet: string | null;
         nom: string;
         prenom: string;
+        photoUrl: string | null;
       };
       accessToken: string;
       refreshToken: string;
@@ -142,6 +146,7 @@ export async function registerUser(payload: RegisterPayload) {
         volet: string | null;
         nom: string;
         prenom: string;
+        photoUrl?: string | null;
       };
       accessToken: string;
       refreshToken: string;
