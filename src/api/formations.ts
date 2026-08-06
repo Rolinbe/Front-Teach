@@ -1,11 +1,11 @@
 // src/api/formations.ts
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiFetch } from "./fetch-client";
 
 export class FormationError extends Error {
   constructor(
     message: string,
-    public statusCode?: number
+    public statusCode?: number,
   ) {
     super(message);
     this.name = "FormationError";
@@ -17,13 +17,7 @@ export class FormationError extends Error {
 // ─────────────────────────────────────────────
 
 export type Statut =
-  | "DRAFT"
-  | "SOUMIS"
-  | "PUBLIE"
-  | "ARCHIVE"
-  | "RECTIFICATION"
-  | "REJETE"
-  | "MAINTENANCE";
+  "DRAFT" | "SOUMIS" | "PUBLIE" | "ARCHIVE" | "RECTIFICATION" | "REJETE" | "MAINTENANCE";
 
 export type Volet = "BUSINESS" | "FREELANCE";
 export type Niveau = "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
@@ -82,7 +76,7 @@ export interface CreateFormationPayload {
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(path, {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       ...options,
@@ -103,7 +97,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new FormationError(
       data?.error || data?.message || `Erreur ${response.status}`,
-      response.status
+      response.status,
     );
   }
 
@@ -114,9 +108,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 // LECTURE
 // ─────────────────────────────────────────────
 
-export async function listFormations(
-  params: FormationListParams
-): Promise<PaginatedFormations> {
+export async function listFormations(params: FormationListParams): Promise<PaginatedFormations> {
   const query = new URLSearchParams();
   query.set("page", String(params.page));
   query.set("limit", String(params.limit));

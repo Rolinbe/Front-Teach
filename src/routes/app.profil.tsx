@@ -35,6 +35,8 @@ export const Route = createFileRoute("/app/profil")({
   component: Profil,
 });
 
+const TEAL = "oklch(0.75 0.13 180)";
+
 const VOLET_LABELS: Record<string, string> = {
   FREELANCE: "Freelance",
   BUSINESS: "Business",
@@ -50,7 +52,7 @@ const STATUT_LABELS: Record<
   INACTIF: { label: "Inactif", badge: "secondary", hero: "bg-white/10 text-white/70" },
 };
 
-function HeroChip({
+function HeroStat({
   icon: Icon,
   label,
   value,
@@ -60,12 +62,10 @@ function HeroChip({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 backdrop-blur-sm">
-      <Icon className="h-4 w-4 shrink-0" style={{ color: "oklch(0.75 0.13 180)" }} />
-      <div className="min-w-0">
-        <div className="text-[11px] uppercase tracking-wide text-white/50">{label}</div>
-        <div className="truncate text-sm font-medium">{value}</div>
-      </div>
+    <div className="rounded-xl border border-white/10 bg-white/5 px-2 py-3 text-center backdrop-blur-sm">
+      <Icon className="mx-auto h-4 w-4" style={{ color: TEAL }} />
+      <div className="mt-1.5 truncate text-sm font-semibold leading-tight">{value}</div>
+      <div className="text-[10px] uppercase tracking-wide text-white/50">{label}</div>
     </div>
   );
 }
@@ -248,20 +248,20 @@ function Profil() {
         <p className="text-sm text-destructive">{loadError}</p>
       ) : (
         <div className="space-y-6">
-          {/* ── Carte héros ── */}
+          {/* ── Carte héros (mobile-first) ── */}
           <Card className="overflow-hidden border-0 shadow-sm">
-            <div className="relative bg-[oklch(0.14_0.05_260)] px-6 py-8 text-white sm:px-8">
+            <div className="relative overflow-hidden bg-[oklch(0.14_0.05_260)] px-5 py-8 text-white sm:px-8">
               <div
                 className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-[90px]"
                 style={{ backgroundColor: "oklch(0.72 0.17 170 / 0.3)" }}
               />
               <div
-                className="pointer-events-none absolute -bottom-24 right-32 h-56 w-56 rounded-full blur-[80px]"
+                className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full blur-[80px]"
                 style={{ backgroundColor: "oklch(0.58 0.19 258 / 0.45)" }}
               />
 
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="relative shrink-0 self-start">
+              <div className="relative flex flex-col items-center sm:flex-row sm:items-center">
+                <div className="relative shrink-0">
                   <Avatar className="h-24 w-24 ring-4 ring-white/20">
                     {profile?.photoUrl ? (
                       <AvatarImage
@@ -296,8 +296,8 @@ function Profil() {
                   />
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex min-w-0 flex-1 flex-col items-center text-center sm:mt-0 sm:ml-6 sm:items-start sm:text-left">
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                     <h2 className="text-2xl font-semibold tracking-tight">{fullName}</h2>
                     <span
                       className={cn(
@@ -314,21 +314,22 @@ function Profil() {
                     {profile?.pseudo ? " · " : ""}
                     {profile?.email}
                   </p>
-
-                  <div className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-3">
-                    <HeroChip
-                      icon={Calendar}
-                      label="Inscrit le"
-                      value={profile?.createdAt ? formatDate(profile.createdAt) : "-"}
-                    />
-                    <HeroChip icon={Phone} label="Téléphone" value={profile?.telephone ?? "—"} />
-                    <HeroChip
-                      icon={Star}
-                      label="Niveau global"
-                      value={String(profile?.niveauGlobal ?? 0)}
-                    />
-                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-white">
+                    <Layers className="h-3.5 w-3.5" style={{ color: TEAL }} />
+                    Volet {voletLabel}
+                  </span>
                 </div>
+              </div>
+
+              {/* Tuiles de stats */}
+              <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+                <HeroStat
+                  icon={Calendar}
+                  label="Inscrit le"
+                  value={profile?.createdAt ? formatDate(profile.createdAt) : "-"}
+                />
+                <HeroStat icon={Phone} label="Téléphone" value={profile?.telephone ?? "—"} />
+                <HeroStat icon={Star} label="Niveau" value={String(profile?.niveauGlobal ?? 0)} />
               </div>
             </div>
           </Card>
@@ -336,7 +337,7 @@ function Profil() {
           {/* ── Onglets édition + infos ── */}
           <div className="grid gap-6 lg:grid-cols-3">
             <Tabs defaultValue="infos" className="lg:col-span-2">
-              <TabsList>
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="infos" className="gap-2">
                   <UserRound className="h-4 w-4" /> Informations
                 </TabsTrigger>
@@ -350,7 +351,7 @@ function Profil() {
                   <CardHeader>
                     <CardTitle className="text-base">Informations personnelles</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4 sm:p-6">
                     <form className="space-y-4" onSubmit={handleSaveInfo}>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
@@ -400,8 +401,12 @@ function Profil() {
                           />
                         </div>
                       </div>
-                      <div className="flex justify-end">
-                        <Button type="submit" disabled={savingInfo}>
+                      <div className="flex">
+                        <Button
+                          type="submit"
+                          disabled={savingInfo}
+                          className="w-full sm:ml-auto sm:w-auto"
+                        >
                           {savingInfo ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           ) : (
@@ -420,7 +425,7 @@ function Profil() {
                   <CardHeader>
                     <CardTitle className="text-base">Changer le mot de passe</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4 sm:p-6">
                     <form className="space-y-4" onSubmit={handleSavePassword}>
                       <div className="space-y-1.5">
                         <Label htmlFor="currentPassword">Mot de passe actuel</Label>
@@ -452,8 +457,12 @@ function Profil() {
                           required
                         />
                       </div>
-                      <div className="flex justify-end">
-                        <Button type="submit" disabled={savingPassword}>
+                      <div className="flex">
+                        <Button
+                          type="submit"
+                          disabled={savingPassword}
+                          className="w-full sm:ml-auto sm:w-auto"
+                        >
                           {savingPassword ? (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           ) : (
@@ -476,7 +485,7 @@ function Profil() {
                     <CreditCard className="h-4 w-4" /> Mon abonnement
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 p-4 sm:p-6">
                   <InfoRow
                     icon={Layers}
                     label="Volet de formation"
@@ -510,7 +519,7 @@ function Profil() {
                     <Mail className="h-4 w-4" /> Compte
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 p-4 sm:p-6">
                   <InfoRow
                     icon={Mail}
                     label="Email"

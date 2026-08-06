@@ -1,5 +1,5 @@
 // src/api/users.ts
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiFetch } from "./fetch-client";
 
 export class UsersApiError extends Error {
   constructor(
@@ -100,7 +100,7 @@ export async function listUsers(params?: {
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/admin/users?${query.toString()}`, {
+    response = await apiFetch(`/admin/users?${query.toString()}`, {
       method: "GET",
       credentials: "include",
     });
@@ -144,7 +144,7 @@ export async function listUsers(params?: {
 export async function getProfile(): Promise<UserProfile> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/user/me`, {
+    response = await apiFetch("/user/me", {
       method: "GET",
       credentials: "include",
     });
@@ -186,7 +186,7 @@ export interface UpdateProfilePayload {
 export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfile> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/user/me`, {
+    response = await apiFetch("/user/me", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",

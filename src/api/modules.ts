@@ -1,9 +1,12 @@
 // src/api/modules.ts
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiFetch } from "./fetch-client";
 
 export class ModuleError extends Error {
-  constructor(message: string, public statusCode?: number) {
+  constructor(
+    message: string,
+    public statusCode?: number,
+  ) {
     super(message);
     this.name = "ModuleError";
   }
@@ -36,7 +39,7 @@ export interface CreateModulePayload {
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(path, {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       ...options,
@@ -56,7 +59,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new ModuleError(
       data?.error || data?.message || `Erreur ${response.status}`,
-      response.status
+      response.status,
     );
   }
 

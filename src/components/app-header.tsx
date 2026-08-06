@@ -30,24 +30,26 @@ export function AppHeader() {
   }
 
   return (
-    <header className="flex h-14 items-center gap-3 border-b bg-background px-3 sm:px-4">
+    <header className="relative flex h-14 items-center gap-3 border-b bg-gradient-to-b from-background to-secondary/20 px-3 sm:px-4">
       <SidebarTrigger />
       <div className="relative hidden flex-1 max-w-md sm:block">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input placeholder="Rechercher une formation, un module…" className="pl-8" />
+        <Input placeholder="Rechercher une formation, un module…" className="pl-8 bg-white/70" />
       </div>
       <div className="ml-auto flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">
             <Bell className="h-4 w-4" />
-            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.16_230)]" />
           </Link>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="rounded-full">
+            <button className="rounded-full transition-transform duration-200 hover:scale-105">
               <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-primary/10 text-xs text-primary">{initials}</AvatarFallback>
+                <AvatarFallback className="bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-xs text-primary-foreground">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
             </button>
           </DropdownMenuTrigger>

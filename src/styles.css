@@ -50,24 +50,24 @@
   --card-foreground: oklch(0.16 0.035 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.16 0.035 255);
-  --primary: oklch(0.58 0.19 258);        /* bleu du hibou */
+  --primary: oklch(0.58 0.19 258); /* bleu du hibou */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.015 200);     /* teint teal très clair */
+  --secondary: oklch(0.96 0.015 200); /* teint teal très clair */
   --secondary-foreground: oklch(0.22 0.03 250);
   --muted: oklch(0.97 0.006 250);
   --muted-foreground: oklch(0.55 0.025 260); /* proche du #8C9AB3 */
-  --accent: oklch(0.85 0.09 180);         /* turquoise du cercle/soulignement */
+  --accent: oklch(0.85 0.09 180); /* turquoise du cercle/soulignement */
   --accent-foreground: oklch(0.18 0.05 200);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.008 90);         /* proche du #E5E4DE */
+  --border: oklch(0.91 0.008 90); /* proche du #E5E4DE */
   --input: oklch(0.91 0.008 90);
   --ring: oklch(0.58 0.19 258);
-  --chart-1: oklch(0.58 0.19 258);        /* bleu logo */
-  --chart-2: oklch(0.75 0.13 180);        /* teal logo */
-  --chart-3: oklch(0.78 0.12 70);         /* ambre (volet Freelance) */
-  --chart-4: oklch(0.62 0.16 230);        /* bleu clair (volet Business) */
-  --chart-5: oklch(0.24 0.045 255);       /* navy profond */
+  --chart-1: oklch(0.58 0.19 258); /* bleu logo */
+  --chart-2: oklch(0.75 0.13 180); /* teal logo */
+  --chart-3: oklch(0.78 0.12 70); /* ambre (volet Freelance) */
+  --chart-4: oklch(0.62 0.16 230); /* bleu clair (volet Business) */
+  --chart-5: oklch(0.24 0.045 255); /* navy profond */
   --sidebar: oklch(0.985 0.004 250);
   --sidebar-foreground: oklch(0.22 0.03 250);
   --sidebar-primary: oklch(0.58 0.19 258);
@@ -79,13 +79,13 @@
 }
 
 .dark {
-  --background: oklch(0.17 0.035 255);    /* navy #101B2D */
+  --background: oklch(0.17 0.035 255); /* navy #101B2D */
   --foreground: oklch(0.96 0.006 260);
   --card: oklch(0.22 0.035 255);
   --card-foreground: oklch(0.96 0.006 260);
   --popover: oklch(0.22 0.035 255);
   --popover-foreground: oklch(0.96 0.006 260);
-  --primary: oklch(0.72 0.13 180);        /* teal du logo, ressort sur navy */
+  --primary: oklch(0.72 0.13 180); /* teal du logo, ressort sur navy */
   --primary-foreground: oklch(0.16 0.035 255);
   --secondary: oklch(0.28 0.035 255);
   --secondary-foreground: oklch(0.96 0.006 260);
@@ -121,5 +121,93 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+.sidebar-dark {
+  --sidebar-foreground: oklch(0.95 0.008 250);
+  --sidebar-accent: oklch(1 0 0 / 0.08);
+  --sidebar-accent-foreground: oklch(0.95 0.008 250);
+  --sidebar-border: oklch(1 0 0 / 0.12);
+  --sidebar-ring: oklch(0.72 0.13 180);
+}
+
+.sidebar-dark [data-sidebar="sidebar"] {
+  background-color: oklch(0.26 0.06 245);
+  background-image: linear-gradient(
+    to bottom,
+    oklch(0.2 0.045 255),
+    oklch(0.26 0.06 245) 55%,
+    oklch(0.32 0.09 235)
+  );
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-150%) skewX(-15deg);
+  }
+  to {
+    transform: translateX(250%) skewX(-15deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
+.animate-float-delay {
+  animation: float 9s ease-in-out 1.5s infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out both;
+}
+
+.animate-sheen {
+  animation: sheen 6s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-delay,
+  .animate-fade-in-up,
+  .animate-sheen,
+  .animate-pulse-soft {
+    animation: none;
   }
 }

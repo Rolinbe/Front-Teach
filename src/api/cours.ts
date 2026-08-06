@@ -1,6 +1,6 @@
 // src/api/cours.ts
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiFetch } from "./fetch-client";
 
 // ─────────────────────────────────────────────
 // ERREUR
@@ -9,7 +9,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 export class CoursError extends Error {
   constructor(
     message: string,
-    public statusCode?: number
+    public statusCode?: number,
   ) {
     super(message);
     this.name = "CoursError";
@@ -130,7 +130,7 @@ export interface CreateSupportPayload {
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await apiFetch(path, {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       ...options,
@@ -150,7 +150,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new CoursError(
       data?.error || data?.message || `Erreur ${response.status}`,
-      response.status
+      response.status,
     );
   }
 
@@ -163,7 +163,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export async function listFormationsSummary(): Promise<FormationSummary[]> {
   const res = await request<{ data: FormationSummary[] }>(
-    "/formations?limit=100&sortBy=titre&sortOrder=asc"
+    "/formations?limit=100&sortBy=titre&sortOrder=asc",
   );
   return res.data ?? [];
 }
@@ -174,8 +174,7 @@ export async function listFormationsSummary(): Promise<FormationSummary[]> {
 
 export async function listModules(formationId: string): Promise<Module[]> {
   const res = await request<
-    | { success: boolean; data: Module[] }
-    | { success: boolean; data: { modules: Module[] } }
+    { success: boolean; data: Module[] } | { success: boolean; data: { modules: Module[] } }
   >(`/formations/${formationId}/modules`);
 
   const raw = res.data;
@@ -187,16 +186,12 @@ export async function listModules(formationId: string): Promise<Module[]> {
 // ─────────────────────────────────────────────
 
 export async function listCoursByModule(moduleId: string): Promise<Cours[]> {
-  const res = await request<{ success: boolean; cours: Cours[] }>(
-    `/cours/module/${moduleId}`
-  );
+  const res = await request<{ success: boolean; cours: Cours[] }>(`/cours/module/${moduleId}`);
   return res.cours ?? [];
 }
 
 export async function getCoursDetail(coursId: string): Promise<CoursDetail> {
-  const res = await request<{ success: boolean; data: CoursDetail }>(
-    `/cours/${coursId}`
-  );
+  const res = await request<{ success: boolean; data: CoursDetail }>(`/cours/${coursId}`);
   return res.data;
 }
 
