@@ -9,39 +9,34 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RegisterRouteImport } from './routes/register'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as AppProgressionRouteImport } from './routes/app.progression'
-import { Route as AppProfilRouteImport } from './routes/app.profil'
-import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
-import { Route as AppMentoratRouteImport } from './routes/app.mentorat'
-import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppCalendrierRouteImport } from './routes/app.calendrier'
-import { Route as AppFormationsIndexRouteImport } from './routes/app.formations.index'
-import { Route as AppMentorFeedbackRouteImport } from './routes/app.mentor.feedback'
-import { Route as AppMentorContenusRouteImport } from './routes/app.mentor.contenus'
-import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id'
-import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
-import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
-import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
-import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.formations'
-import { Route as AppAdminCoursRouteImport } from './routes/app.admin.cours'
+import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppMentoratRouteImport } from './routes/app.mentorat'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppProfilRouteImport } from './routes/app.profil'
+import { Route as AppProgressionRouteImport } from './routes/app.progression'
 import { Route as AppAdminContenusRouteImport } from './routes/app.admin.contenus'
+import { Route as AppAdminCoursRouteImport } from './routes/app.admin.cours'
+import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.formations'
+import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
+import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
+import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
+import { Route as AppFormationsIndexRouteImport } from './routes/app.formations.index'
+import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id'
+import { Route as AppMentorContenusRouteImport } from './routes/app.mentor.contenus'
+import { Route as AppMentorFeedbackRouteImport } from './routes/app.mentor.feedback'
 import { Route as AppMentorApprenantsIndexRouteImport } from './routes/app.mentor.apprenants.index'
 import { Route as AppMentorApprenantsIdRouteImport } from './routes/app.mentor.apprenants.$id'
 import { Route as AppFormationsIdModulesModuleIdRouteImport } from './routes/app.formations.$id.modules.$moduleId'
 
-const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -49,9 +44,14 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -59,24 +59,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppProgressionRoute = AppProgressionRouteImport.update({
-  id: '/progression',
-  path: '/progression',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProfilRoute = AppProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNotificationsRoute = AppNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMentoratRoute = AppMentoratRouteImport.update({
-  id: '/mentorat',
-  path: '/mentorat',
+const AppCalendrierRoute = AppCalendrierRouteImport.update({
+  id: '/calendrier',
+  path: '/calendrier',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
@@ -84,49 +69,29 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCalendrierRoute = AppCalendrierRouteImport.update({
-  id: '/calendrier',
-  path: '/calendrier',
+const AppMentoratRoute = AppMentoratRouteImport.update({
+  id: '/mentorat',
+  path: '/mentorat',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFormationsIndexRoute = AppFormationsIndexRouteImport.update({
-  id: '/formations/',
-  path: '/formations/',
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
-const AppMentorFeedbackRoute = AppMentorFeedbackRouteImport.update({
-  id: '/mentor/feedback',
-  path: '/mentor/feedback',
+const AppProfilRoute = AppProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
   getParentRoute: () => AppRoute,
 } as any)
-const AppMentorContenusRoute = AppMentorContenusRouteImport.update({
-  id: '/mentor/contenus',
-  path: '/mentor/contenus',
+const AppProgressionRoute = AppProgressionRouteImport.update({
+  id: '/progression',
+  path: '/progression',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFormationsIdRoute = AppFormationsIdRouteImport.update({
-  id: '/formations/$id',
-  path: '/formations/$id',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminUtilisateursRoute = AppAdminUtilisateursRouteImport.update({
-  id: '/admin/utilisateurs',
-  path: '/admin/utilisateurs',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminStatistiquesRoute = AppAdminStatistiquesRouteImport.update({
-  id: '/admin/statistiques',
-  path: '/admin/statistiques',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminPaiementsRoute = AppAdminPaiementsRouteImport.update({
-  id: '/admin/paiements',
-  path: '/admin/paiements',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminFormationsRoute = AppAdminFormationsRouteImport.update({
-  id: '/admin/formations',
-  path: '/admin/formations',
+const AppAdminContenusRoute = AppAdminContenusRouteImport.update({
+  id: '/admin/contenus',
+  path: '/admin/contenus',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminCoursRoute = AppAdminCoursRouteImport.update({
@@ -134,9 +99,44 @@ const AppAdminCoursRoute = AppAdminCoursRouteImport.update({
   path: '/admin/cours',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminContenusRoute = AppAdminContenusRouteImport.update({
-  id: '/admin/contenus',
-  path: '/admin/contenus',
+const AppAdminFormationsRoute = AppAdminFormationsRouteImport.update({
+  id: '/admin/formations',
+  path: '/admin/formations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminPaiementsRoute = AppAdminPaiementsRouteImport.update({
+  id: '/admin/paiements',
+  path: '/admin/paiements',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminStatistiquesRoute = AppAdminStatistiquesRouteImport.update({
+  id: '/admin/statistiques',
+  path: '/admin/statistiques',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminUtilisateursRoute = AppAdminUtilisateursRouteImport.update({
+  id: '/admin/utilisateurs',
+  path: '/admin/utilisateurs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFormationsIndexRoute = AppFormationsIndexRouteImport.update({
+  id: '/formations/',
+  path: '/formations/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFormationsIdRoute = AppFormationsIdRouteImport.update({
+  id: '/formations/$id',
+  path: '/formations/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMentorContenusRoute = AppMentorContenusRouteImport.update({
+  id: '/mentor/contenus',
+  path: '/mentor/contenus',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMentorFeedbackRoute = AppMentorFeedbackRouteImport.update({
+  id: '/mentor/feedback',
+  path: '/mentor/feedback',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMentorApprenantsIndexRoute =
@@ -324,18 +324,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -345,11 +338,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -359,32 +359,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/progression': {
-      id: '/app/progression'
-      path: '/progression'
-      fullPath: '/app/progression'
-      preLoaderRoute: typeof AppProgressionRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/profil': {
-      id: '/app/profil'
-      path: '/profil'
-      fullPath: '/app/profil'
-      preLoaderRoute: typeof AppProfilRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/notifications': {
-      id: '/app/notifications'
-      path: '/notifications'
-      fullPath: '/app/notifications'
-      preLoaderRoute: typeof AppNotificationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/mentorat': {
-      id: '/app/mentorat'
-      path: '/mentorat'
-      fullPath: '/app/mentorat'
-      preLoaderRoute: typeof AppMentoratRouteImport
+    '/app/calendrier': {
+      id: '/app/calendrier'
+      path: '/calendrier'
+      fullPath: '/app/calendrier'
+      preLoaderRoute: typeof AppCalendrierRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/dashboard': {
@@ -394,67 +373,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/calendrier': {
-      id: '/app/calendrier'
-      path: '/calendrier'
-      fullPath: '/app/calendrier'
-      preLoaderRoute: typeof AppCalendrierRouteImport
+    '/app/mentorat': {
+      id: '/app/mentorat'
+      path: '/mentorat'
+      fullPath: '/app/mentorat'
+      preLoaderRoute: typeof AppMentoratRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/formations/': {
-      id: '/app/formations/'
-      path: '/formations'
-      fullPath: '/app/formations/'
-      preLoaderRoute: typeof AppFormationsIndexRouteImport
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/mentor/feedback': {
-      id: '/app/mentor/feedback'
-      path: '/mentor/feedback'
-      fullPath: '/app/mentor/feedback'
-      preLoaderRoute: typeof AppMentorFeedbackRouteImport
+    '/app/profil': {
+      id: '/app/profil'
+      path: '/profil'
+      fullPath: '/app/profil'
+      preLoaderRoute: typeof AppProfilRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/mentor/contenus': {
-      id: '/app/mentor/contenus'
-      path: '/mentor/contenus'
-      fullPath: '/app/mentor/contenus'
-      preLoaderRoute: typeof AppMentorContenusRouteImport
+    '/app/progression': {
+      id: '/app/progression'
+      path: '/progression'
+      fullPath: '/app/progression'
+      preLoaderRoute: typeof AppProgressionRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/formations/$id': {
-      id: '/app/formations/$id'
-      path: '/formations/$id'
-      fullPath: '/app/formations/$id'
-      preLoaderRoute: typeof AppFormationsIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/utilisateurs': {
-      id: '/app/admin/utilisateurs'
-      path: '/admin/utilisateurs'
-      fullPath: '/app/admin/utilisateurs'
-      preLoaderRoute: typeof AppAdminUtilisateursRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/statistiques': {
-      id: '/app/admin/statistiques'
-      path: '/admin/statistiques'
-      fullPath: '/app/admin/statistiques'
-      preLoaderRoute: typeof AppAdminStatistiquesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/paiements': {
-      id: '/app/admin/paiements'
-      path: '/admin/paiements'
-      fullPath: '/app/admin/paiements'
-      preLoaderRoute: typeof AppAdminPaiementsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/formations': {
-      id: '/app/admin/formations'
-      path: '/admin/formations'
-      fullPath: '/app/admin/formations'
-      preLoaderRoute: typeof AppAdminFormationsRouteImport
+    '/app/admin/contenus': {
+      id: '/app/admin/contenus'
+      path: '/admin/contenus'
+      fullPath: '/app/admin/contenus'
+      preLoaderRoute: typeof AppAdminContenusRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/cours': {
@@ -464,11 +415,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminCoursRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/contenus': {
-      id: '/app/admin/contenus'
-      path: '/admin/contenus'
-      fullPath: '/app/admin/contenus'
-      preLoaderRoute: typeof AppAdminContenusRouteImport
+    '/app/admin/formations': {
+      id: '/app/admin/formations'
+      path: '/admin/formations'
+      fullPath: '/app/admin/formations'
+      preLoaderRoute: typeof AppAdminFormationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/paiements': {
+      id: '/app/admin/paiements'
+      path: '/admin/paiements'
+      fullPath: '/app/admin/paiements'
+      preLoaderRoute: typeof AppAdminPaiementsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/statistiques': {
+      id: '/app/admin/statistiques'
+      path: '/admin/statistiques'
+      fullPath: '/app/admin/statistiques'
+      preLoaderRoute: typeof AppAdminStatistiquesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/utilisateurs': {
+      id: '/app/admin/utilisateurs'
+      path: '/admin/utilisateurs'
+      fullPath: '/app/admin/utilisateurs'
+      preLoaderRoute: typeof AppAdminUtilisateursRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/formations/': {
+      id: '/app/formations/'
+      path: '/formations'
+      fullPath: '/app/formations/'
+      preLoaderRoute: typeof AppFormationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/formations/$id': {
+      id: '/app/formations/$id'
+      path: '/formations/$id'
+      fullPath: '/app/formations/$id'
+      preLoaderRoute: typeof AppFormationsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/mentor/contenus': {
+      id: '/app/mentor/contenus'
+      path: '/mentor/contenus'
+      fullPath: '/app/mentor/contenus'
+      preLoaderRoute: typeof AppMentorContenusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/mentor/feedback': {
+      id: '/app/mentor/feedback'
+      path: '/mentor/feedback'
+      fullPath: '/app/mentor/feedback'
+      preLoaderRoute: typeof AppMentorFeedbackRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/mentor/apprenants/': {
