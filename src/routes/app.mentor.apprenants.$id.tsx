@@ -1,85 +1,233 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { users, progression, formations, competences, feedbacks } from "@/lib/mock/data";
-import { CheckCircle2 } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { getApprenantDetail, sendFeedback, type CoachApprenantDetail } from "@/api/coach";
+import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
+import { Send } from "lucide-react";
 
 export const Route = createFileRoute("/app/mentor/apprenants/$id")({
   head: () => ({ meta: [{ title: "Apprenant — Teach" }] }),
-  loader: ({ params }): { apprenant: (typeof users)[number] } => {
-    const u = users.find((x) => x.id === params.id);
-    if (!u) throw notFound();
-    return { apprenant: u };
-  },
   component: ApprenantDetail,
   notFoundComponent: () => <p>Apprenant introuvable.</p>,
 });
 
+const NIVEAUX: Record<string, string> = {
+  NON_DEMARRE: "Non démarré",
+  DEBUTANT: "Débutant",
+  INTERMEDIAIRE: "Intermédiaire",
+  AVANCE: "Avancé",
+  COMPLETE: "Complet",
+};
+
+function initials(prenom: string, nom: string): string {
+  return `${prenom?.[0] ?? ""}${nom?.[0] ?? ""}`.toUpperCase() || "?";
+}
+
 function ApprenantDetail() {
-  const { apprenant } = Route.useLoaderData() as { apprenant: (typeof users)[number] };
-  const prog = progression[apprenant.id] ?? [];
-  const mine = feedbacks.filter((f) => f.apprenantId === apprenant.id);
+  const { id } = Route.useParams();
+  const [apprenant, setApprenant] = useState<CoachApprenantDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [contenu, setContenu] = useState("");
+  const [formationId, setFormationId] = useState<string>("");
+  const [sending, setSending] = useState(false);
+
+  const load = () => {
+    setLoading(true);
+    getApprenantDetail(id)
+      .then(setApprenant)
+      .catch((err) => toast.error(err.message || "Erreur lors du chargement de l'apprenant"))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  if (loading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!apprenant) throw notFound();
+
+  const handleSubmit = async () => {
+    if (contenu.trim().length < 3) {
+      toast.error("Le feedback doit contenir au moins 3 caractères");
+      return;
+    }
+    setSending(true);
+    try {
+      await sendFeedback({
+        apprenantId: apprenant.id,
+        formationId: formationId || null,
+        contenu: contenu.trim(),
+      });
+      toast.success("Feedback envoyé à l'apprenant");
+      setContenu("");
+      setFormationId("");
+      load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur lors de l'envoi du feedback");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const fullName = `${apprenant.prenom} ${apprenant.nom}`;
+
   return (
     <>
-      <PageHeader titre={apprenant.nom} description={`${apprenant.email} · Volet ${apprenant.volet ?? "—"}`} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle className="text-base">Progression</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            {prog.length === 0 && <p className="text-sm text-muted-foreground">Aucune formation en cours.</p>}
-            {prog.map((p) => {
-              const f = formations.find((x) => x.id === p.formationId)!;
-              return (
-                <div key={p.formationId} className="space-y-1">
-                  <div className="flex items-center justify-between text-sm">
-                    <span>{f.titre}</span>
-                    <span className="text-muted-foreground">{p.pourcentage}%</span>
+      <PageHeader
+        titre={fullName}
+        description={`${apprenant.email} · Volet ${apprenant.volet ?? "—"}`}
+      />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">Progression</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {apprenant.progressions.length === 0 && (
+              <p className="text-sm text-muted-foreground">Aucune formation en cours.</p>
+            )}
+            {apprenant.progressions.map((p) => (
+              <div key={p.formationId} className="space-y-2 rounded-md border p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-medium">{p.formationTitre}</span>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{NIVEAUX[p.niveau] ?? p.niveau}</Badge>
+                    {p.validationMentor ? (
+                      <Badge variant="secondary">Validée</Badge>
+                    ) : (
+                      <Badge variant="outline">À valider</Badge>
+                    )}
                   </div>
-                  <Progress value={p.pourcentage} />
                 </div>
-              );
-            })}
+                <Progress value={p.pourcentage} className="h-2" />
+                <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground">
+                  <span>{p.pourcentage}%</span>
+                  {p.dateDerniereActivite && (
+                    <span>Actif le {formatDate(p.dateDerniereActivite)}</span>
+                  )}
+                  <span>{Math.round((p.tempsTotalPasse ?? 0) / 60)} min passées</span>
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">Compétences</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Profil</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center gap-3 text-center">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="bg-primary/10 text-primary">
+                {initials(apprenant.prenom, apprenant.nom)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="text-sm">
+              <p className="font-medium">{fullName}</p>
+              <p className="text-muted-foreground">{apprenant.email}</p>
+            </div>
+            <div className="grid w-full grid-cols-2 gap-2 text-sm">
+              <div className="rounded-md border p-2">
+                <p className="text-xs text-muted-foreground">Niveau global</p>
+                <p className="font-medium">{apprenant.niveauGlobal}</p>
+              </div>
+              <div className="rounded-md border p-2">
+                <p className="text-xs text-muted-foreground">Note moyenne</p>
+                <p className="font-medium">{apprenant.noteMoyenne ?? "—"}</p>
+              </div>
+            </div>
+            {apprenant.derniereConnexion && (
+              <p className="text-xs text-muted-foreground">
+                Dernière connexion : {formatDate(apprenant.derniereConnexion)}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Consignes reçues</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-2">
-            {competences.map((c) => (
-              <div key={c.nom} className="flex items-center justify-between rounded-md border p-3 text-sm">
-                <span>{c.nom}</span>
-                {c.validee ? (
-                  <Badge variant="secondary">Validée</Badge>
-                ) : (
-                  <Button size="sm" variant="outline" onClick={() => toast.success("Compétence validée")}>
-                    <CheckCircle2 className="mr-1 h-4 w-4" /> Valider
-                  </Button>
+            {apprenant.consignes.length === 0 && (
+              <p className="text-sm text-muted-foreground">Aucune consigne envoyée.</p>
+            )}
+            {apprenant.consignes.map((c) => (
+              <div key={c.id} className="rounded-md border p-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium">{c.titre}</span>
+                  <span className="text-xs text-muted-foreground">{formatDate(c.date)}</span>
+                </div>
+                {c.description && (
+                  <p className="mt-1 text-xs text-muted-foreground">{c.description}</p>
                 )}
               </div>
             ))}
           </CardContent>
         </Card>
-      </div>
 
-      <Card>
-        <CardHeader><CardTitle className="text-base">Feedback</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          {mine.map((f) => (
-            <div key={f.id} className="rounded-md border p-3 text-sm">
-              <div className="font-medium">{f.mentorNom}</div>
-              <div className="text-muted-foreground">{f.message}</div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Feedback</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {apprenant.feedbacks.length === 0 && (
+              <p className="text-sm text-muted-foreground">Aucun retour envoyé pour l'instant.</p>
+            )}
+            {apprenant.feedbacks.map((f) => (
+              <div key={f.id} className="rounded-md border p-3 text-sm">
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">
+                    {f.formationTitre ?? "Retour global"} · {formatDate(f.createdAt)}
+                  </span>
+                </div>
+                <p>{f.contenu}</p>
+              </div>
+            ))}
+            <div className="space-y-2">
+              <Textarea
+                placeholder="Laisser un retour personnalisé…"
+                rows={3}
+                value={contenu}
+                onChange={(e) => setContenu(e.target.value)}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Select value={formationId} onValueChange={setFormationId}>
+                  <SelectTrigger className="w-[220px]">
+                    <SelectValue placeholder="Formation (optionnel)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {apprenant.progressions.map((p) => (
+                      <SelectItem key={p.formationId} value={p.formationId}>
+                        {p.formationTitre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button onClick={handleSubmit} disabled={sending}>
+                  <Send className="mr-1 h-4 w-4" /> Envoyer
+                </Button>
+              </div>
             </div>
-          ))}
-          <Textarea placeholder="Laisser un feedback…" rows={3} />
-          <div className="flex justify-end">
-            <Button onClick={() => toast.success("Feedback envoyé")}>Envoyer</Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </>
   );
 }
