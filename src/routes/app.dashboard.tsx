@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useRole } from "@/lib/role-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -16,6 +17,7 @@ import {
   progression,
 } from "@/lib/mock/data";
 import { formatFCFA, formatDateTime } from "@/lib/format";
+import { listConsignes, type Consigne } from "@/api/consignes";
 import {
   Bell,
   BookOpen,
@@ -25,6 +27,7 @@ import {
   CreditCard,
   TrendingUp,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
@@ -132,6 +135,32 @@ function DashApprenant({ userName }: { userName: string }) {
   const moyenne = Math.round(prog.reduce((a, p) => a + p.pourcentage, 0) / prog.length);
   const formationsSuivies = prog.map((p) => formations.find((f) => f.id === p.formationId)!);
   const prochain = calendrier[0];
+  const [nextConsigne, setNextConsigne] = useState<Consigne | null>(null);
+  const [prochainLoading, setProchainLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    listConsignes()
+      .then((list) => {
+        if (!mounted) return;
+        const now = new Date();
+        const upcoming = [...list]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .find((e) => new Date(e.date) >= now);
+        setNextConsigne(upcoming ?? null);
+      })
+      .catch(() => {
+        if (mounted) setNextConsigne(null);
+      })
+      .finally(() => {
+        if (mounted) setProchainLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const prochainReel = nextConsigne ?? null;
 
   return (
     <>
@@ -189,8 +218,30 @@ function DashApprenant({ userName }: { userName: string }) {
               <CardTitle className="text-base">Prochain événement</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <div className="font-medium">{prochain.titre}</div>
-              <div className="text-sm text-muted-foreground">{formatDateTime(prochain.date)}</div>
+              {prochainLoading ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+                </div>
+              ) : prochainReel ? (
+                <>
+                  <div className="font-medium">{prochainReel.titre}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {formatDateTime(prochainReel.date)}
+                  </div>
+                  {prochainReel.mentorNom ? (
+                    <div className="text-xs text-muted-foreground">
+                      Par {prochainReel.mentorNom}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="font-medium">{prochain.titre}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {formatDateTime(prochain.date)}
+                  </div>
+                </>
+              )}
               <Button asChild size="sm" variant="outline" className="w-full">
                 <Link to="/app/calendrier">Voir le calendrier</Link>
               </Button>

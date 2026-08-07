@@ -47,6 +47,7 @@ const itemsMentor = [
   { titre: "Mes apprenants", url: "/app/mentor/apprenants", icon: Users },
   { titre: "Feedback", url: "/app/mentor/feedback", icon: ClipboardList },
   { titre: "Contenus", url: "/app/mentor/contenus", icon: FileText },
+  { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
 ];
 
 const itemsAdmin = [
