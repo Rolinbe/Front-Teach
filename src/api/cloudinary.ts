@@ -174,3 +174,93 @@ export function uploadImageToCloudinary(
     xhr.send(formData);
   });
 }
+
+// ─────────────────────────────────────────────
+// UPLOAD GÉNÉRIQUE (PDF, AUDIO, SLIDES, TEXTE...)
+// ─────────────────────────────────────────────
+
+export type CloudinaryResourceType = "image" | "video" | "raw" | "auto";
+
+// Détermine le resource_type Cloudinary en fonction du fichier :
+//  - PDF  → "image"  (Cloudinary le rend prévisualisable dans un iframe)
+//  - audio → "video" (Cloudinary stocke l'audio sous resource_type video)
+//  - vidéo → "video"
+//  - image → "image"
+//  - autres (ppt, pptx, doc, docx, ...) → "raw"
+export function resolveCloudinaryResourceType(file: File): CloudinaryResourceType {
+  if (file.type.startsWith("video/")) return "video";
+  if (file.type.startsWith("audio/")) return "video";
+  if (file.type === "application/pdf") return "image";
+  if (file.type.startsWith("image/")) return "image";
+
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (["ppt", "pptx", "odp", "doc", "docx", "zip", "txt"].includes(ext)) return "raw";
+  return "raw";
+}
+
+export function uploadFileToCloudinary(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<CloudinaryUploadResult> {
+  return new Promise((resolve, reject) => {
+    if (!CLOUD_NAME || !UPLOAD_PRESET) {
+      reject(new CloudinaryError("Configuration Cloudinary manquante (variables d'environnement)"));
+      return;
+    }
+
+    const resourceType = resolveCloudinaryResourceType(file);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      let data: {
+        secure_url?: string;
+        public_id?: string;
+        format?: string;
+        bytes?: number;
+        duration?: number;
+        width?: number;
+        height?: number;
+        error?: { message?: string };
+      } | null = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        reject(new CloudinaryError("Réponse invalide de Cloudinary"));
+        return;
+      }
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new CloudinaryError(data?.error?.message || "Échec de l'upload", xhr.status));
+        return;
+      }
+      if (!data?.secure_url || !data.public_id) {
+        reject(new CloudinaryError("Réponse Cloudinary incomplète"));
+        return;
+      }
+      const bytes = data.bytes ?? 0;
+      resolve({
+        url: data.secure_url,
+        publicId: data.public_id,
+        format: data.format ?? "",
+        bytes,
+        tailleMo: Number((bytes / (1024 * 1024)).toFixed(2)),
+        dureeSecondes: data.duration ? Math.round(data.duration) : null,
+        mimeType: file.type || "application/octet-stream",
+      });
+    };
+
+    xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
+    xhr.send(formData);
+  });
+}

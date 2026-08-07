@@ -51,6 +51,29 @@ export interface Support {
   isStreamable: boolean;
   isOfflineAllowed: boolean;
   accessLevel: string;
+  status?: string;
+  version?: number;
+  createdAt?: string;
+}
+
+export interface SupportContexte {
+  cours: { id: string; titre: string } | null;
+  module: { id: string; titre: string; formationId: string } | null;
+  formation: { id: string; titre: string } | null;
+}
+
+export interface SupportWithContexte extends Support {
+  contexte?: SupportContexte;
+}
+
+export interface PaginatedSupports {
+  data: SupportWithContexte[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
 }
 
 export interface Cours {
@@ -212,4 +235,44 @@ export async function createSupport(payload: CreateSupportPayload): Promise<Supp
     body: JSON.stringify(payload),
   });
   return res.data;
+}
+
+export interface ListSupportsParams {
+  type?: string;
+  status?: string;
+  formationId?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export async function listSupports(params: ListSupportsParams = {}): Promise<PaginatedSupports> {
+  const qs = new URLSearchParams();
+  if (params.type) qs.set("type", params.type);
+  if (params.status) qs.set("status", params.status);
+  if (params.formationId) qs.set("formationId", params.formationId);
+  if (params.search) qs.set("search", params.search);
+  if (params.page) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  qs.set("includeContext", "true");
+
+  const res = await request<{
+    data: Array<{ props: Support; contexte?: SupportContexte }>;
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  }>(`/supports?${qs.toString()}`);
+
+  return {
+    data: res.data.map((item) => ({ ...item.props, contexte: item.contexte })),
+    total: res.total,
+    page: res.page,
+    limit: res.limit,
+    totalPages: res.totalPages,
+    hasNextPage: res.hasNextPage,
+    hasPrevPage: res.hasPrevPage,
+  };
 }

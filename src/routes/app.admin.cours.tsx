@@ -45,6 +45,8 @@ import {
   Lock,
   Unlock,
   Gift,
+  ExternalLink,
+  Image as ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback } from "react";
@@ -60,7 +62,8 @@ import {
   type Cours,
   type Support,
 } from "@/api/cours";
-import { uploadVideoToCloudinary, CloudinaryError } from "@/api/cloudinary";
+import { uploadFileToCloudinary, CloudinaryError } from "@/api/cloudinary";
+import { DocumentPreviewDialog } from "@/components/document-preview";
 
 // ─────────────────────────────────────────────
 // ROUTE
@@ -76,26 +79,65 @@ export const Route = createFileRoute("/app/admin/cours")({
 // ─────────────────────────────────────────────
 
 const TYPE_COURS_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  THEORIQUE: { label: "Théorique",  icon: <BookOpen className="h-3.5 w-3.5" />,     color: "bg-blue-50 text-blue-700 border-blue-200" },
-  PRATIQUE:  { label: "Pratique",   icon: <Dumbbell className="h-3.5 w-3.5" />,     color: "bg-violet-50 text-violet-700 border-violet-200" },
-  QUIZ:      { label: "Quiz",       icon: <ClipboardList className="h-3.5 w-3.5" />, color: "bg-amber-50 text-amber-700 border-amber-200" },
-  PROJET:    { label: "Projet",     icon: <Layers className="h-3.5 w-3.5" />,       color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  THEORIQUE: {
+    label: "Théorique",
+    icon: <BookOpen className="h-3.5 w-3.5" />,
+    color: "bg-blue-50 text-blue-700 border-blue-200",
+  },
+  PRATIQUE: {
+    label: "Pratique",
+    icon: <Dumbbell className="h-3.5 w-3.5" />,
+    color: "bg-violet-50 text-violet-700 border-violet-200",
+  },
+  QUIZ: {
+    label: "Quiz",
+    icon: <ClipboardList className="h-3.5 w-3.5" />,
+    color: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  PROJET: {
+    label: "Projet",
+    icon: <Layers className="h-3.5 w-3.5" />,
+    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
 };
 
-const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  VIDEO:             { label: "Vidéo",    icon: <FileVideo className="h-4 w-4" />,    color: "text-blue-600" },
-  PDF:               { label: "PDF",      icon: <FileText className="h-4 w-4" />,     color: "text-red-600" },
-  AUDIO:             { label: "Audio",    icon: <FileAudio className="h-4 w-4" />,    color: "text-purple-600" },
-  SLIDES:            { label: "Slides",   icon: <Presentation className="h-4 w-4" />, color: "text-orange-600" },
-  TEXTE:             { label: "Texte",    icon: <FileText className="h-4 w-4" />,     color: "text-slate-600" },
-  EXERCICE_PRATIQUE: { label: "Exercice", icon: <Dumbbell className="h-4 w-4" />,    color: "text-emerald-600" },
-};
+const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
+  {
+    VIDEO: { label: "Vidéo", icon: <FileVideo className="h-4 w-4" />, color: "text-blue-600" },
+    PDF: { label: "PDF", icon: <FileText className="h-4 w-4" />, color: "text-red-600" },
+    AUDIO: { label: "Audio", icon: <FileAudio className="h-4 w-4" />, color: "text-purple-600" },
+    SLIDES: {
+      label: "Slides",
+      icon: <Presentation className="h-4 w-4" />,
+      color: "text-orange-600",
+    },
+    TEXTE: { label: "Texte", icon: <FileText className="h-4 w-4" />, color: "text-slate-600" },
+    IMAGE: { label: "Image", icon: <ImageIcon className="h-4 w-4" />, color: "text-emerald-600" },
+    EXERCICE_PRATIQUE: {
+      label: "Exercice",
+      icon: <Dumbbell className="h-4 w-4" />,
+      color: "text-emerald-600",
+    },
+  };
 
-const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  FREE:    { label: "Gratuit", icon: <Gift className="h-3 w-3" />, color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  PREMIUM: { label: "Premium", icon: <Lock className="h-3 w-3" />, color: "bg-amber-50 text-amber-700 border-amber-200" },
-  VIP:     { label: "VIP",     icon: <Lock className="h-3 w-3" />, color: "bg-purple-50 text-purple-700 border-purple-200" },
-};
+const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
+  {
+    FREE: {
+      label: "Gratuit",
+      icon: <Gift className="h-3 w-3" />,
+      color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    },
+    PREMIUM: {
+      label: "Premium",
+      icon: <Lock className="h-3 w-3" />,
+      color: "bg-amber-50 text-amber-700 border-amber-200",
+    },
+    VIP: {
+      label: "VIP",
+      icon: <Lock className="h-3 w-3" />,
+      color: "bg-purple-50 text-purple-700 border-purple-200",
+    },
+  };
 
 // ─────────────────────────────────────────────
 // HELPERS
@@ -139,12 +181,29 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
   });
 
   const reset = () =>
-    setForm({ titre: "", description: "", resume: "", ordre: "", dureeMinutes: "", typeCours: "THEORIQUE", estGratuit: false });
+    setForm({
+      titre: "",
+      description: "",
+      resume: "",
+      ordre: "",
+      dureeMinutes: "",
+      typeCours: "THEORIQUE",
+      estGratuit: false,
+    });
 
   const handleSubmit = async () => {
-    if (form.titre.trim().length < 3)       { toast.error("Titre trop court (min. 3 caractères)"); return; }
-    if (!form.ordre || Number(form.ordre) < 1) { toast.error("L'ordre doit être ≥ 1"); return; }
-    if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) { toast.error("Durée invalide"); return; }
+    if (form.titre.trim().length < 3) {
+      toast.error("Titre trop court (min. 3 caractères)");
+      return;
+    }
+    if (!form.ordre || Number(form.ordre) < 1) {
+      toast.error("L'ordre doit être ≥ 1");
+      return;
+    }
+    if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) {
+      toast.error("Durée invalide");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -186,7 +245,9 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Titre <span className="text-destructive">*</span></Label>
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
             <Input
               placeholder="Ex. : Introduction à Node.js"
               value={form.titre}
@@ -196,19 +257,41 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label>Ordre <span className="text-destructive">*</span></Label>
-              <Input type="number" min={1} placeholder="1" value={form.ordre}
-                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))} />
+              <Label>
+                Ordre <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="1"
+                value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))}
+              />
             </div>
             <div className="space-y-1.5">
-              <Label>Durée (min) <span className="text-destructive">*</span></Label>
-              <Input type="number" min={1} max={180} placeholder="15" value={form.dureeMinutes}
-                onChange={(e) => setForm((f) => ({ ...f, dureeMinutes: e.target.value }))} />
+              <Label>
+                Durée (min) <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={180}
+                placeholder="15"
+                value={form.dureeMinutes}
+                onChange={(e) => setForm((f) => ({ ...f, dureeMinutes: e.target.value }))}
+              />
             </div>
             <div className="space-y-1.5">
-              <Label>Type <span className="text-destructive">*</span></Label>
-              <Select value={form.typeCours} onValueChange={(v) => setForm((f) => ({ ...f, typeCours: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Label>
+                Type <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                value={form.typeCours}
+                onValueChange={(v) => setForm((f) => ({ ...f, typeCours: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="THEORIQUE">Théorique</SelectItem>
                   <SelectItem value="PRATIQUE">Pratique</SelectItem>
@@ -220,15 +303,24 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
           </div>
 
           <div className="space-y-1.5">
-            <Label>Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span></Label>
-            <Input placeholder="Aperçu court du cours" value={form.resume}
-              onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))} />
+            <Label>
+              Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span>
+            </Label>
+            <Input
+              placeholder="Aperçu court du cours"
+              value={form.resume}
+              onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))}
+            />
           </div>
 
           <div className="space-y-1.5">
             <Label>Description</Label>
-            <Textarea rows={3} placeholder="Description détaillée..." value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+            <Textarea
+              rows={3}
+              placeholder="Description détaillée..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -246,7 +338,9 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             Créer le cours
@@ -283,45 +377,46 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 
   const reset = () => {
     setFile(null);
-    setForm({ titre: "", description: "", type: "VIDEO", ordre: "", accessLevel: "FREE", dureeSecondes: "" });
+    setForm({
+      titre: "",
+      description: "",
+      type: "VIDEO",
+      ordre: "",
+      accessLevel: "FREE",
+      dureeSecondes: "",
+    });
   };
 
   const handleSubmit = async () => {
-    if (form.titre.trim().length < 3)          { toast.error("Titre trop court (min. 3 caractères)"); return; }
-    if (!form.ordre || Number(form.ordre) < 1) { toast.error("L'ordre doit être ≥ 1"); return; }
-    if (!file)                                 { toast.error("Un fichier est requis"); return; }
+    if (form.titre.trim().length < 3) {
+      toast.error("Titre trop court (min. 3 caractères)");
+      return;
+    }
+    if (!form.ordre || Number(form.ordre) < 1) {
+      toast.error("L'ordre doit être ≥ 1");
+      return;
+    }
+    if (!file) {
+      toast.error("Un fichier est requis");
+      return;
+    }
 
     setSubmitting(true);
     setUploadProgress(0);
     try {
-      let urlFichier: string;
-      let tailleMo: number | null = null;
-      let dureeSecondes: number | null = form.dureeSecondes ? Number(form.dureeSecondes) : null;
-      let mimeType: string | null = null;
-
-      if (form.type === "VIDEO") {
-        const uploaded = await uploadVideoToCloudinary(file, setUploadProgress);
-        urlFichier = uploaded.url;
-        tailleMo = uploaded.tailleMo;
-        mimeType = uploaded.mimeType;
-        // Utilise la durée détectée par Cloudinary si l'utilisateur ne l'a pas saisie
-        dureeSecondes = dureeSecondes ?? uploaded.dureeSecondes;
-      } else {
-        // TODO : brancher l'upload pour PDF/AUDIO/SLIDES si besoin
-        urlFichier = `https://res.cloudinary.com/demo/upload/${file.name}`;
-      }
+      const uploaded = await uploadFileToCloudinary(file, setUploadProgress);
 
       await createSupport({
         coursId,
         titre: form.titre.trim(),
         description: form.description.trim() || null,
         type: form.type,
-        urlFichier,
+        urlFichier: uploaded.url,
         ordre: Number(form.ordre),
         accessLevel: form.accessLevel,
-        dureeSecondes,
-        tailleMo,
-        mimeType,
+        dureeSecondes: form.dureeSecondes ? Number(form.dureeSecondes) : uploaded.dureeSecondes,
+        tailleMo: uploaded.tailleMo,
+        mimeType: uploaded.mimeType,
       });
 
       toast.success("Support ajouté avec succès");
@@ -359,16 +454,25 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Titre <span className="text-destructive">*</span></Label>
-            <Input placeholder="Ex. : Vidéo d'introduction" value={form.titre}
-              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))} />
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              placeholder="Ex. : Vidéo d'introduction"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label>Type <span className="text-destructive">*</span></Label>
+              <Label>
+                Type <span className="text-destructive">*</span>
+              </Label>
               <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="VIDEO">Vidéo</SelectItem>
                   <SelectItem value="PDF">PDF</SelectItem>
@@ -380,14 +484,26 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Ordre <span className="text-destructive">*</span></Label>
-              <Input type="number" min={1} placeholder="1" value={form.ordre}
-                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))} />
+              <Label>
+                Ordre <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="1"
+                value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))}
+              />
             </div>
             <div className="space-y-1.5">
               <Label>Accès</Label>
-              <Select value={form.accessLevel} onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={form.accessLevel}
+                onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="FREE">Gratuit</SelectItem>
                   <SelectItem value="PREMIUM">Premium</SelectItem>
@@ -403,25 +519,36 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
                 Durée (secondes)
                 {form.type === "VIDEO" && <span className="text-destructive"> *</span>}
               </Label>
-              <Input type="number" min={1} placeholder="Ex. : 600 pour 10 minutes"
+              <Input
+                type="number"
+                min={1}
+                placeholder="Ex. : 600 pour 10 minutes"
                 value={form.dureeSecondes}
-                onChange={(e) => setForm((f) => ({ ...f, dureeSecondes: e.target.value }))} />
+                onChange={(e) => setForm((f) => ({ ...f, dureeSecondes: e.target.value }))}
+              />
             </div>
           )}
 
           <div className="space-y-1.5">
             <Label>Description</Label>
-            <Textarea rows={2} placeholder="Description optionnelle..." value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+            <Textarea
+              rows={2}
+              placeholder="Description optionnelle..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Fichier <span className="text-destructive">*</span></Label>
+            <Label>
+              Fichier <span className="text-destructive">*</span>
+            </Label>
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
-                ${file
-                  ? "border-primary bg-primary/5"
-                  : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/30"
+                ${
+                  file
+                    ? "border-primary bg-primary/5"
+                    : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/30"
                 }`}
               onClick={() => document.getElementById(`file-input-${coursId}`)?.click()}
             >
@@ -430,24 +557,32 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
                 type="file"
                 className="hidden"
                 accept={
-                  form.type === "VIDEO"  ? "video/*" :
-                  form.type === "PDF"    ? "application/pdf" :
-                  form.type === "AUDIO"  ? "audio/*" :
-                  form.type === "SLIDES" ? ".ppt,.pptx" :
-                  "*/*"
+                  form.type === "VIDEO"
+                    ? "video/*"
+                    : form.type === "PDF"
+                      ? "application/pdf"
+                      : form.type === "AUDIO"
+                        ? "audio/*"
+                        : form.type === "SLIDES"
+                          ? ".ppt,.pptx"
+                          : "*/*"
                 }
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
               {file ? (
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-primary truncate">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} Mo</p>
+                  <p className="text-xs text-muted-foreground">
+                    {(file.size / 1024 / 1024).toFixed(2)} Mo
+                  </p>
                   <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
                 </div>
               ) : (
                 <div className="space-y-1">
                   <p className="text-sm text-muted-foreground">Cliquer pour choisir un fichier</p>
-                  <p className="text-xs text-muted-foreground/60">Upload Cloudinary à brancher</p>
+                  <p className="text-xs text-muted-foreground/60">
+                    Stockage Cloudinary — vidéos, PDF, audio, slides
+                  </p>
                 </div>
               )}
               {uploadProgress !== null && (
@@ -466,45 +601,16 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Annuler</Button>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            {uploadProgress !== null && uploadProgress < 100 ? `Upload... ${uploadProgress}%` : "Ajouter"}
+            {uploadProgress !== null && uploadProgress < 100
+              ? `Upload... ${uploadProgress}%`
+              : "Ajouter"}
           </Button>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// ─────────────────────────────────────────────
-// DIALOG : Aperçu vidéo
-// ─────────────────────────────────────────────
-
-function VideoPreviewDialog({
-  open,
-  onOpenChange,
-  support,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  support: Support;
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{support.titre}</DialogTitle>
-          {support.description && (
-            <DialogDescription>{support.description}</DialogDescription>
-          )}
-        </DialogHeader>
-        <video
-          src={support.urlFichier}
-          controls
-          autoPlay
-          className="w-full rounded-md bg-black"
-        />
       </DialogContent>
     </Dialog>
   );
@@ -528,7 +634,11 @@ function SupportCard({ support }: { support: Support }) {
     color: "",
   };
 
-  const isPlayable = support.type === "VIDEO" && support.isStreamable;
+  const previewable =
+    support.type === "VIDEO" ||
+    support.type === "AUDIO" ||
+    support.type === "PDF" ||
+    support.type === "IMAGE";
 
   return (
     <>
@@ -540,29 +650,38 @@ function SupportCard({ support }: { support: Support }) {
             <span className="text-xs text-muted-foreground">{cfg.label}</span>
             {support.dureeSecondes && (
               <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-                <Clock className="h-2.5 w-2.5" />{formatSecondes(support.dureeSecondes)}
+                <Clock className="h-2.5 w-2.5" />
+                {formatSecondes(support.dureeSecondes)}
               </span>
             )}
             {support.tailleMo && (
-              <span className="text-xs text-muted-foreground">{support.tailleMo.toFixed(1)} Mo</span>
+              <span className="text-xs text-muted-foreground">
+                {support.tailleMo.toFixed(1)} Mo
+              </span>
             )}
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          {isPlayable ? (
+          {previewable ? (
             <button
               type="button"
-              title="Lire la vidéo"
+              title="Visualiser le document"
               onClick={() => setPreviewOpen(true)}
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Eye className="h-3.5 w-3.5" />
             </button>
-          ) : support.isStreamable ? (
-            <span title="Streamable" className="text-muted-foreground">
-              <Eye className="h-3.5 w-3.5" />
-            </span>
-          ) : null}
+          ) : (
+            <a
+              href={support.urlFichier}
+              target="_blank"
+              rel="noreferrer"
+              title="Ouvrir le document"
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
           {support.isOfflineAllowed ? (
             <span title="Disponible hors ligne" className="text-muted-foreground">
               <Unlock className="h-3.5 w-3.5" />
@@ -573,16 +692,17 @@ function SupportCard({ support }: { support: Support }) {
             </span>
           )}
           <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
-            {accessCfg.icon}{accessCfg.label}
+            {accessCfg.icon}
+            {accessCfg.label}
           </Badge>
         </div>
       </div>
 
-      {isPlayable && (
-        <VideoPreviewDialog
+      {previewable && (
+        <DocumentPreviewDialog
           open={previewOpen}
           onOpenChange={setPreviewOpen}
-          support={support}
+          document={support}
         />
       )}
     </>
@@ -618,20 +738,25 @@ function ModuleCours({ module }: ModuleCoursProps) {
     }
   }, [module.id]);
 
-  useEffect(() => { fetchCours(); }, [fetchCours]);
+  useEffect(() => {
+    fetchCours();
+  }, [fetchCours]);
 
-  const fetchSupports = useCallback(async (coursId: string) => {
-    if (supportsMap[coursId] !== undefined) return; // déjà en cache
-    setLoadingSupportsId(coursId);
-    try {
-      const detail = await getCoursDetail(coursId);
-      setSupportsMap((prev) => ({ ...prev, [coursId]: detail.supports ?? [] }));
-    } catch {
-      setSupportsMap((prev) => ({ ...prev, [coursId]: [] }));
-    } finally {
-      setLoadingSupportsId(null);
-    }
-  }, [supportsMap]);
+  const fetchSupports = useCallback(
+    async (coursId: string) => {
+      if (supportsMap[coursId] !== undefined) return; // déjà en cache
+      setLoadingSupportsId(coursId);
+      try {
+        const detail = await getCoursDetail(coursId);
+        setSupportsMap((prev) => ({ ...prev, [coursId]: detail.supports ?? [] }));
+      } catch {
+        setSupportsMap((prev) => ({ ...prev, [coursId]: [] }));
+      } finally {
+        setLoadingSupportsId(null);
+      }
+    },
+    [supportsMap],
+  );
 
   const handleToggleCours = (coursId: string) => {
     if (expandedCoursId === coursId) {
@@ -655,17 +780,19 @@ function ModuleCours({ module }: ModuleCoursProps) {
     }
   };
 
-  if (loading) return (
-    <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-      <Loader2 className="h-4 w-4 animate-spin" /> Chargement des cours...
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" /> Chargement des cours...
+      </div>
+    );
 
-  if (error) return (
-    <div className="flex items-center gap-2 py-3 text-sm text-destructive">
-      <AlertCircle className="h-4 w-4" /> {error}
-    </div>
-  );
+  if (error)
+    return (
+      <div className="flex items-center gap-2 py-3 text-sm text-destructive">
+        <AlertCircle className="h-4 w-4" /> {error}
+      </div>
+    );
 
   return (
     <div className="space-y-2">
@@ -684,7 +811,11 @@ function ModuleCours({ module }: ModuleCoursProps) {
           {[...cours]
             .sort((a, b) => a.ordre - b.ordre)
             .map((c) => {
-              const typeCfg = TYPE_COURS_CONFIG[c.typeCours] ?? { label: c.typeCours, icon: null, color: "" };
+              const typeCfg = TYPE_COURS_CONFIG[c.typeCours] ?? {
+                label: c.typeCours,
+                icon: null,
+                color: "",
+              };
               const isExpanded = expandedCoursId === c.id;
               const supports = supportsMap[c.id];
 
@@ -701,23 +832,31 @@ function ModuleCours({ module }: ModuleCoursProps) {
                     <span className="flex-1 min-w-0">
                       <span className="text-sm font-medium truncate block">{c.titre}</span>
                       {c.resume && (
-                        <span className="text-xs text-muted-foreground truncate block">{c.resume}</span>
+                        <span className="text-xs text-muted-foreground truncate block">
+                          {c.resume}
+                        </span>
                       )}
                     </span>
                     <div className="flex items-center gap-2 shrink-0">
                       {c.estGratuit && (
-                        <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1">
+                        <Badge
+                          variant="outline"
+                          className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
+                        >
                           <Gift className="h-2.5 w-2.5" /> Gratuit
                         </Badge>
                       )}
                       <Badge variant="outline" className={`text-xs gap-1 ${typeCfg.color}`}>
-                        {typeCfg.icon}{typeCfg.label}
+                        {typeCfg.icon}
+                        {typeCfg.label}
                       </Badge>
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" />{formatDuree(c.dureeMinutes)}
+                        <Clock className="h-3 w-3" />
+                        {formatDuree(c.dureeMinutes)}
                       </span>
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Eye className="h-3 w-3" />{c.vueCount}
+                        <Eye className="h-3 w-3" />
+                        {c.vueCount}
                       </span>
                       <ChevronRight
                         className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`}
@@ -747,7 +886,9 @@ function ModuleCours({ module }: ModuleCoursProps) {
                         <div className="space-y-1.5">
                           {[...supports]
                             .sort((a, b) => a.ordre - b.ordre)
-                            .map((s) => <SupportCard key={s.id} support={s} />)}
+                            .map((s) => (
+                              <SupportCard key={s.id} support={s} />
+                            ))}
                         </div>
                       ) : (
                         <div className="rounded-md border border-dashed py-4 text-center">
@@ -796,7 +937,10 @@ function AdminCours() {
 
   // ── Chargement des modules quand la formation change ──
   useEffect(() => {
-    if (!selectedFormationId) { setModules([]); return; }
+    if (!selectedFormationId) {
+      setModules([]);
+      return;
+    }
 
     const load = async () => {
       setLoadingModules(true);
@@ -859,7 +1003,8 @@ function AdminCours() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ChevronRight className="h-4 w-4" />
             <span>
-              {selectedFormation.nombreModules} module{selectedFormation.nombreModules !== 1 ? "s" : ""}
+              {selectedFormation.nombreModules} module
+              {selectedFormation.nombreModules !== 1 ? "s" : ""}
             </span>
           </div>
         )}
@@ -895,7 +1040,9 @@ function AdminCours() {
       {selectedFormationId && !loadingModules && !errorModules && modules.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
           <Layers className="h-8 w-8 text-muted-foreground/40 mb-3" />
-          <p className="text-sm font-medium text-muted-foreground">Aucun module dans cette formation</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            Aucun module dans cette formation
+          </p>
           <p className="text-xs text-muted-foreground/70 mt-1">
             Créez d'abord des modules depuis la page Formations.
           </p>
@@ -919,13 +1066,18 @@ function AdminCours() {
                   <span className="font-medium text-left flex-1 truncate">{module.titre}</span>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <BookOpen className="h-3.5 w-3.5" />{module.nombreCours} cours
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {module.nombreCours} cours
                     </span>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />{formatDuree(module.duree)}
+                      <Clock className="h-3.5 w-3.5" />
+                      {formatDuree(module.duree)}
                     </span>
                     {module.estGratuit && (
-                      <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
+                      >
                         Gratuit
                       </Badge>
                     )}
