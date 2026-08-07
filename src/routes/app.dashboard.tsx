@@ -13,11 +13,19 @@ import {
   notifications,
   calendrier,
   inscriptionsMensuelles,
-  feedbacks,
   progression,
 } from "@/lib/mock/data";
 import { formatFCFA, formatDateTime } from "@/lib/format";
 import { listConsignes, type Consigne } from "@/api/consignes";
+import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
+import { listNotifications, type AppNotification } from "@/api/notifications";
+import { listFormations, listMyFormations, type Formation } from "@/api/formations";
+import {
+  getUserStats,
+  listPendingPayments,
+  type UserStats,
+  type PendingPaymentsResponse,
+} from "@/api/stats";
 import {
   Bell,
   BookOpen,
@@ -116,11 +124,23 @@ function WelcomeBanner({
   );
 }
 
+const voletLabel = (v: string): string =>
+  v === "BUSINESS" ? "Business" : v === "FREELANCE" ? "Freelance" : v;
+
 const voletBadge: Record<string, "amber" | "blue" | "teal"> = {
   Freelance: "amber",
   Business: "blue",
   Student: "teal",
 };
+
+interface ContItem {
+  id: string;
+  titre: string;
+  volet: string;
+  progress: number;
+  mentor?: string;
+  nouveau?: boolean;
+}
 
 function Dashboard() {
   const { role, userName } = useRole();
@@ -135,32 +155,86 @@ function DashApprenant({ userName }: { userName: string }) {
   const moyenne = Math.round(prog.reduce((a, p) => a + p.pourcentage, 0) / prog.length);
   const formationsSuivies = prog.map((p) => formations.find((f) => f.id === p.formationId)!);
   const prochain = calendrier[0];
+
+  const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
+  const [formationsById, setFormationsById] = useState<Record<string, Formation>>({});
+  const [notifs, setNotifs] = useState<AppNotification[] | null>(null);
   const [nextConsigne, setNextConsigne] = useState<Consigne | null>(null);
-  const [prochainLoading, setProchainLoading] = useState(true);
+  const [consignesLoaded, setConsignesLoaded] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
-    listConsignes()
-      .then((list) => {
-        if (!mounted) return;
+    Promise.allSettled([
+      listMyEnrollments({ page: 1, limit: 50 }),
+      listFormations({ page: 1, limit: 100 }),
+      listNotifications(),
+      listConsignes(),
+    ]).then((results) => {
+      if (!mounted) return;
+      const [enrollRes, formRes, notifRes, consRes] = results;
+      if (enrollRes.status === "fulfilled") setEnrollments(enrollRes.value.enrollments);
+      if (formRes.status === "fulfilled") {
+        setFormationsById(Object.fromEntries(formRes.value.data.map((f) => [f.id, f])));
+      }
+      if (notifRes.status === "fulfilled") setNotifs(notifRes.value);
+      if (consRes.status === "fulfilled") {
+        setConsignesLoaded(true);
         const now = new Date();
-        const upcoming = [...list]
+        const upcoming = [...consRes.value]
           .sort((a, b) => a.date.localeCompare(b.date))
           .find((e) => new Date(e.date) >= now);
         setNextConsigne(upcoming ?? null);
-      })
-      .catch(() => {
-        if (mounted) setNextConsigne(null);
-      })
-      .finally(() => {
-        if (mounted) setProchainLoading(false);
-      });
+      }
+      setLoading(false);
+    });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const prochainReel = nextConsigne ?? null;
+  const moyenneReelle = enrollments
+    ? enrollments.length
+      ? Math.round(enrollments.reduce((a, e) => a + e.progressPercent, 0) / enrollments.length)
+      : 0
+    : null;
+  const totalModules = enrollments
+    ? enrollments.reduce((acc, e) => {
+        const f = formationsById[e.formationId];
+        return acc + (f ? Math.round((f.nombreModules * e.progressPercent) / 100) : 0);
+      }, 0)
+    : null;
+  const totalHeures = enrollments
+    ? Math.round(
+        enrollments.reduce((acc, e) => {
+          const f = formationsById[e.formationId];
+          return acc + (f ? (f.dureeEstimee / 60) * (e.progressPercent / 100) : 0);
+        }, 0),
+      )
+    : null;
+
+  const continuerItems: ContItem[] = enrollments
+    ? enrollments
+        .filter((e) => formationsById[e.formationId])
+        .slice(0, 4)
+        .map((e) => ({
+          id: e.formationId,
+          titre: formationsById[e.formationId].titre,
+          volet: voletLabel(formationsById[e.formationId].volet),
+          progress: e.progressPercent,
+        }))
+    : formationsSuivies.map((f, i) => ({
+        id: f.id,
+        titre: f.titre,
+        volet: f.volet,
+        progress: prog[i].pourcentage,
+        mentor: f.mentor,
+        nouveau: f.nouveau,
+      }));
+
+  const notifItems = notifs
+    ? notifs.slice(0, 3).map((n) => ({ id: n.id, titre: n.title, message: n.message }))
+    : notifications.slice(0, 3).map((n) => ({ id: n.id, titre: n.titre, message: n.message }));
 
   return (
     <>
@@ -175,10 +249,32 @@ function DashApprenant({ userName }: { userName: string }) {
         </Button>
       </WelcomeBanner>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Formations suivies" value={String(prog.length)} icon={BookOpen} tone="blue" />
-        <Stat label="Progression moyenne" value={`${moyenne}%`} icon={TrendingUp} tone="teal" />
-        <Stat label="Modules complétés" value="7" icon={CheckCircle2} tone="emerald" />
-        <Stat label="Heures cumulées" value="14h" icon={Clock} tone="amber" />
+        <Stat
+          label="Formations suivies"
+          value={enrollments ? String(enrollments.length) : String(prog.length)}
+          icon={BookOpen}
+          tone="blue"
+        />
+        <Stat
+          label="Progression moyenne"
+          value={moyenneReelle !== null ? `${moyenneReelle}%` : `${moyenne}%`}
+          icon={TrendingUp}
+          tone="teal"
+        />
+        <Stat
+          label="Modules complétés"
+          value={totalModules !== null ? String(totalModules) : "7"}
+          icon={CheckCircle2}
+          tone="emerald"
+          hint={totalModules !== null ? "Estimation d'après ta progression" : undefined}
+        />
+        <Stat
+          label="Heures cumulées"
+          value={totalHeures !== null ? `${totalHeures}h` : "14h"}
+          icon={Clock}
+          tone="amber"
+          hint={totalHeures !== null ? "Estimation d'après ta progression" : undefined}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -187,28 +283,34 @@ function DashApprenant({ userName }: { userName: string }) {
             <CardTitle className="text-base">Continuer l'apprentissage</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {formationsSuivies.map((f, i) => (
-              <div key={f.id} className="space-y-2 rounded-lg border p-4">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={voletBadge[f.volet] ?? "secondary"}>{f.volet}</Badge>
-                      {f.nouveau && <Badge>Nouveau</Badge>}
+            {continuerItems.length ? (
+              continuerItems.map((c) => (
+                <div key={c.id} className="space-y-2 rounded-lg border p-4">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Badge variant={voletBadge[c.volet] ?? "secondary"}>{c.volet}</Badge>
+                        {c.nouveau && <Badge>Nouveau</Badge>}
+                      </div>
+                      <div className="mt-1 truncate font-medium">{c.titre}</div>
                     </div>
-                    <div className="mt-1 truncate font-medium">{f.titre}</div>
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/app/formations/$id" params={{ id: c.id }}>
+                        Continuer <ArrowRight className="ml-1 h-3 w-3" />
+                      </Link>
+                    </Button>
                   </div>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/app/formations/$id" params={{ id: f.id }}>
-                      Continuer <ArrowRight className="ml-1 h-3 w-3" />
-                    </Link>
-                  </Button>
+                  <Progress value={c.progress} />
+                  <div className="text-xs text-muted-foreground">
+                    {c.progress}%{c.mentor ? ` — mentor : ${c.mentor}` : ""}
+                  </div>
                 </div>
-                <Progress value={prog[i].pourcentage} />
-                <div className="text-xs text-muted-foreground">
-                  {prog[i].pourcentage}% — mentor : {f.mentor}
-                </div>
+              ))
+            ) : (
+              <div className="text-sm text-muted-foreground">
+                Tu n'es encore inscrit à aucune formation.
               </div>
-            ))}
+            )}
           </CardContent>
         </Card>
 
@@ -218,22 +320,26 @@ function DashApprenant({ userName }: { userName: string }) {
               <CardTitle className="text-base">Prochain événement</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {prochainLoading ? (
+              {loading ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
                 </div>
-              ) : prochainReel ? (
-                <>
-                  <div className="font-medium">{prochainReel.titre}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {formatDateTime(prochainReel.date)}
-                  </div>
-                  {prochainReel.mentorNom ? (
-                    <div className="text-xs text-muted-foreground">
-                      Par {prochainReel.mentorNom}
+              ) : consignesLoaded ? (
+                nextConsigne ? (
+                  <>
+                    <div className="font-medium">{nextConsigne.titre}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {formatDateTime(nextConsigne.date)}
                     </div>
-                  ) : null}
-                </>
+                    {nextConsigne.mentorNom ? (
+                      <div className="text-xs text-muted-foreground">
+                        Par {nextConsigne.mentorNom}
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="text-sm text-muted-foreground">Aucun événement à venir.</div>
+                )
               ) : (
                 <>
                   <div className="font-medium">{prochain.titre}</div>
@@ -254,12 +360,16 @@ function DashApprenant({ userName }: { userName: string }) {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {notifications.slice(0, 3).map((n) => (
-                <div key={n.id} className="text-sm">
-                  <div className="font-medium">{n.titre}</div>
-                  <div className="text-muted-foreground">{n.message}</div>
-                </div>
-              ))}
+              {notifItems.length ? (
+                notifItems.map((n) => (
+                  <div key={n.id} className="text-sm">
+                    <div className="font-medium">{n.titre}</div>
+                    <div className="text-muted-foreground">{n.message}</div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-muted-foreground">Aucune notification.</div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -269,62 +379,127 @@ function DashApprenant({ userName }: { userName: string }) {
 }
 
 function DashMentor() {
-  const apprenants = users.filter((u) => u.role === "apprenant");
+  const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
+  const [sessions, setSessions] = useState<Consigne[] | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled([listMyFormations({ page: 1, limit: 50 }), listConsignes()]).then(
+      (results) => {
+        if (!mounted) return;
+        const [fRes, cRes] = results;
+        if (fRes.status === "fulfilled") setMyFormations(fRes.value.data);
+        if (cRes.status === "fulfilled") setSessions(cRes.value);
+      },
+    );
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const apprenantsSuivis = myFormations
+    ? myFormations.reduce((acc, f) => acc + (f.totalInscrits || 0), 0)
+    : null;
+  const sessionsSemaine = sessions
+    ? sessions.filter((c) => {
+        const d = new Date(c.date);
+        const now = new Date();
+        const debut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const jour = debut.getDay();
+        const diff = jour === 0 ? -6 : 1 - jour;
+        debut.setDate(debut.getDate() + diff);
+        const fin = new Date(debut);
+        fin.setDate(debut.getDate() + 7);
+        return d >= debut && d < fin;
+      }).length
+    : null;
+
+  const myFormationsList: {
+    id: string;
+    titre: string;
+    volet: string;
+    niveau: string;
+    totalInscrits: number;
+  }[] = myFormations
+    ? myFormations.map((f) => ({
+        id: f.id,
+        titre: f.titre,
+        volet: voletLabel(f.volet),
+        niveau: f.niveau,
+        totalInscrits: f.totalInscrits,
+      }))
+    : formations.slice(0, 4).map((f) => ({
+        id: f.id,
+        titre: f.titre,
+        volet: f.volet,
+        niveau: f.niveau,
+        totalInscrits: 0,
+      }));
+
   return (
     <>
       <WelcomeBanner
         titre="Espace mentor"
-        description="Suivi de tes apprenants et feedback en cours."
+        description="Vue d'ensemble de tes formations et de tes apprenants."
       />
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Apprenants suivis"
-          value={String(apprenants.length)}
+          value={
+            apprenantsSuivis !== null
+              ? String(apprenantsSuivis)
+              : String(users.filter((u) => u.role === "apprenant").length)
+          }
           icon={Users}
           tone="teal"
+          hint={apprenantsSuivis !== null ? "Inscrits à tes formations" : undefined}
         />
-        <Stat label="Feedback à donner" value="4" icon={Bell} tone="amber" />
-        <Stat label="Sessions cette semaine" value="3" icon={Clock} tone="blue" />
+        <Stat
+          label="Formations"
+          value={myFormations ? String(myFormations.length) : String(formations.length)}
+          icon={BookOpen}
+          tone="blue"
+        />
+        <Stat
+          label="Sessions cette semaine"
+          value={sessionsSemaine !== null ? String(sessionsSemaine) : "3"}
+          icon={Clock}
+          tone="amber"
+        />
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Apprenants récents</CardTitle>
+          <CardTitle className="text-base">Mes formations</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {apprenants.slice(0, 5).map((a) => (
-            <div
-              key={a.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
-            >
-              <div className="min-w-0">
-                <div className="truncate font-medium">{a.nom}</div>
-                <div className="text-xs text-muted-foreground">Volet {a.volet}</div>
+          {myFormationsList.length ? (
+            myFormationsList.map((f) => (
+              <div
+                key={f.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={voletBadge[f.volet] ?? "secondary"}>{f.volet}</Badge>
+                    <Badge variant="secondary">{f.niveau}</Badge>
+                  </div>
+                  <div className="mt-1 truncate font-medium">{f.titre}</div>
+                  {myFormations ? (
+                    <div className="text-xs text-muted-foreground">
+                      {f.totalInscrits} inscrit(s)
+                    </div>
+                  ) : null}
+                </div>
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/app/formations/$id" params={{ id: f.id }}>
+                    Voir
+                  </Link>
+                </Button>
               </div>
-              <Button asChild size="sm" variant="outline">
-                <Link to="/app/mentor/apprenants/$id" params={{ id: a.id }}>
-                  Voir
-                </Link>
-              </Button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Derniers feedback</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {feedbacks.map((f) => (
-            <div key={f.id} className="rounded-lg border p-3 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-medium">
-                  {users.find((u) => u.id === f.apprenantId)?.nom}
-                </span>
-                <Badge variant="secondary">{f.type}</Badge>
-              </div>
-              <div className="mt-1 text-muted-foreground">{f.message}</div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <div className="text-sm text-muted-foreground">Tu n'as pas encore de formation.</div>
+          )}
         </CardContent>
       </Card>
     </>
@@ -332,11 +507,31 @@ function DashMentor() {
 }
 
 function DashAdmin() {
-  const totalRevenu = paiements
-    .filter((p) => p.statut === "payé")
-    .reduce((a, p) => a + p.montant, 0);
+  const [stats, setStats] = useState<UserStats | null>(null);
+  const [nbFormations, setNbFormations] = useState<number | null>(null);
+  const [pending, setPending] = useState<PendingPaymentsResponse | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled([
+      getUserStats(),
+      listFormations({ page: 1, limit: 1 }),
+      listPendingPayments({ page: 1, limit: 1 }),
+    ]).then((results) => {
+      if (!mounted) return;
+      const [sRes, fRes, pRes] = results;
+      if (sRes.status === "fulfilled") setStats(sRes.value);
+      if (fRes.status === "fulfilled") setNbFormations(fRes.value.total);
+      if (pRes.status === "fulfilled") setPending(pRes.value);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const enAttente = paiements.filter((p) => p.statut === "en attente").length;
-  const apprenants = users.filter((u) => u.role === "apprenant").length;
+  const apprenantsMock = users.filter((u) => u.role === "apprenant").length;
+  const actifsMock = users.filter((u) => u.statut === "actif").length;
 
   const chartConfig = {
     inscriptions: { label: "Inscriptions", color: "var(--chart-1)" },
@@ -348,19 +543,31 @@ function DashAdmin() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Apprenants"
-          value={String(apprenants)}
+          value={stats ? String(stats.byRole.ABONNE ?? 0) : String(apprenantsMock)}
           icon={Users}
-          hint="+12% ce mois"
+          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : "+12% ce mois"}
           tone="blue"
         />
-        <Stat label="Formations" value={String(formations.length)} icon={BookOpen} tone="teal" />
         <Stat
-          label="Revenus encaissés"
-          value={formatFCFA(totalRevenu)}
-          icon={CreditCard}
+          label="Formations"
+          value={nbFormations !== null ? String(nbFormations) : String(formations.length)}
+          icon={BookOpen}
+          tone="teal"
+        />
+        <Stat
+          label="Utilisateurs actifs"
+          value={stats ? String(stats.activeLastMonth) : String(actifsMock)}
+          icon={TrendingUp}
+          hint={stats ? "au cours du dernier mois" : undefined}
           tone="emerald"
         />
-        <Stat label="Paiements en attente" value={String(enAttente)} icon={Bell} tone="amber" />
+        <Stat
+          label="Paiements en attente"
+          value={pending ? String(pending.total) : String(enAttente)}
+          icon={CreditCard}
+          hint={pending ? `${formatFCFA(pending.totalAmount)} à confirmer` : undefined}
+          tone="amber"
+        />
       </div>
       <Card>
         <CardHeader>

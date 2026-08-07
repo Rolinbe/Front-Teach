@@ -85,7 +85,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new FormationError("Impossible de contacter le serveur. Vérifie ta connexion.");
   }
 
-  let data: any = null;
+  let data: unknown = null;
   try {
     // Certaines routes (ex. POST sans contenu) peuvent ne rien renvoyer
     const text = await response.text();
@@ -95,8 +95,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
+    const errorPayload = data as { error?: string; message?: string } | null;
     throw new FormationError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      errorPayload?.error || errorPayload?.message || `Erreur ${response.status}`,
       response.status,
     );
   }
@@ -120,6 +121,18 @@ export async function listFormations(params: FormationListParams): Promise<Pagin
   if (params.sortOrder) query.set("sortOrder", params.sortOrder);
 
   return request<PaginatedFormations>(`/formations?${query.toString()}`);
+}
+
+export async function listMyFormations(params?: {
+  page?: number;
+  limit?: number;
+}): Promise<PaginatedFormations> {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  const qs = query.toString();
+
+  return request<PaginatedFormations>(`/formations/my${qs ? `?${qs}` : ""}`);
 }
 
 // ─────────────────────────────────────────────
