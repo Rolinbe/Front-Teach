@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getProfile, updateProfile, UsersApiError, type UserProfile } from "@/api/users";
-import { uploadImageToCloudinary, getOptimizedImageUrl } from "@/api/cloudinary";
+import { uploadImageToCloudinary, getOptimizedImageUrl, CloudinaryError } from "@/api/cloudinary";
 import { useRole } from "@/lib/role-context";
 import { formatDate } from "@/lib/format";
 
@@ -210,7 +210,9 @@ function Profil() {
       toast.success("Photo de profil mise à jour.");
     } catch (err: any) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Impossible de mettre à jour la photo.",
+        err instanceof UsersApiError || err instanceof CloudinaryError
+          ? err.message
+          : "Impossible de mettre à jour la photo.",
       );
     } finally {
       setUploadingPhoto(false);
