@@ -1,5 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,23 +8,28 @@ import {
   listModules,
   listCoursByModule,
   getCoursDetail,
+  markCoursVu,
   type Module,
-  type Cours,
   type CoursDetail,
   type Support,
 } from "@/api/cours";
+import { PdfPreview } from "@/components/pdf-preview";
 import {
   FileText,
   PlayCircle,
   CheckCircle2,
+  Check,
   ArrowLeft,
+  ArrowRight,
   Loader2,
   AlertCircle,
   Lock,
   FileAudio,
   Presentation,
+  ExternalLink,
+  FileDown,
+  BookOpenCheck,
 } from "lucide-react";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/formations/$id/modules/$moduleId")({
   head: () => ({ meta: [{ title: "Module — Teach" }] }),
@@ -59,6 +64,133 @@ function primarySupport(supports: Support[] | undefined): Support | null {
 }
 
 // ─────────────────────────────────────────────
+// LECTURE INLINE D'UN SUPPORT
+// ─────────────────────────────────────────────
+
+function SupportReader({ support }: { support: Support }) {
+  const type = (support.type || "").toUpperCase();
+  const url = support.urlFichier;
+
+  const [text, setText] = useState<string | null>(null);
+  const [textError, setTextError] = useState(false);
+
+  useEffect(() => {
+    setText(null);
+    setTextError(false);
+    if (type !== "TEXTE" || !url) return;
+
+    let cancelled = false;
+    fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((content) => {
+        if (!cancelled) setText(content);
+      })
+      .catch(() => {
+        if (!cancelled) setTextError(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url, type]);
+
+  if (!url) {
+    return (
+      <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
+        <div className="text-center">
+          <FileText className="mx-auto h-10 w-10" />
+          <p className="mt-2 text-sm">Ce support est indisponible.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "VIDEO") {
+    return (
+      <video
+        key={support.id}
+        src={url}
+        controls
+        className="aspect-video w-full rounded-lg bg-black"
+      />
+    );
+  }
+
+  if (type === "AUDIO") {
+    return (
+      <div className="rounded-lg border bg-muted/30 px-4 py-6">
+        <audio src={url} controls className="w-full" />
+      </div>
+    );
+  }
+
+  if (type === "PDF") {
+    return (
+      <PdfPreview
+        key={support.id}
+        supportId={support.id}
+        url={support.urlFichier}
+        titre={support.titre}
+      />
+    );
+  }
+
+  if (type === "TEXTE") {
+    if (textError) {
+      return (
+        <div className="flex flex-col items-center gap-3 rounded-lg border bg-muted/30 py-8 text-center">
+          <AlertCircle className="h-8 w-8 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            Impossible d'afficher ce document en ligne.
+          </p>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            <Button size="sm" variant="outline" className="gap-1.5">
+              <ExternalLink className="h-4 w-4" /> Ouvrir le fichier
+            </Button>
+          </a>
+        </div>
+      );
+    }
+
+    if (text === null) {
+      return (
+        <div className="flex items-center justify-center gap-2 rounded-lg border bg-muted/30 py-16 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" /> Chargement du document...
+        </div>
+      );
+    }
+
+    return (
+      <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-lg border bg-muted/20 p-5 font-mono text-sm leading-relaxed">
+        {text}
+      </pre>
+    );
+  }
+
+  if (type === "IMAGE") {
+    return <img src={url} alt={support.titre} className="w-full rounded-lg border" />;
+  }
+
+  // SLIDES, PPT, PPTX, EXERCICE_PRATIQUE, autre → pas d'affichage inline possible
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border bg-muted/30 py-10 text-center">
+      <FileText className="h-10 w-10 text-muted-foreground/40" />
+      <p className="text-sm text-muted-foreground">
+        Ce type de document ({support.type}) ne peut pas être affiché dans le navigateur.
+      </p>
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        <Button size="sm" variant="outline" className="gap-1.5">
+          <FileDown className="h-4 w-4" /> Ouvrir / Télécharger
+        </Button>
+      </a>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
 // PAGE
 // ─────────────────────────────────────────────
 
@@ -66,11 +198,11 @@ function ModulePage() {
   const { id, moduleId } = Route.useLoaderData() as { id: string; moduleId: string };
 
   const [module, setModule] = useState<Module | null>(null);
+  const [modules, setModules] = useState<Module[]>([]);
   const [coursList, setCoursList] = useState<CoursDetail[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [completed, setCompleted] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let mounted = true;
@@ -79,9 +211,12 @@ function ModulePage() {
       setLoading(true);
       setError(null);
       try {
-        const modules = await listModules(id);
-        const mod = modules.find((m) => m.id === moduleId) ?? null;
+        const allModules = await listModules(id);
+        const sorted = [...allModules].sort((a, b) => a.ordre - b.ordre);
         if (!mounted) return;
+        setModules(sorted);
+
+        const mod = sorted.find((m) => m.id === moduleId) ?? null;
         if (!mod) throw new Error("Module introuvable.");
         setModule(mod);
 
@@ -89,15 +224,16 @@ function ModulePage() {
         const details = await Promise.all(
           [...cours]
             .sort((a, b) => a.ordre - b.ordre)
-            .map((c) => getCoursDetail(c.id).catch(() => null))
+            .map((c) => getCoursDetail(c.id).catch(() => null)),
         );
         if (!mounted) return;
 
         const valid = details.filter((d): d is CoursDetail => d !== null);
         setCoursList(valid);
         setActiveId(valid[0]?.id ?? null);
-      } catch (err: any) {
-        if (mounted) setError(err.message || "Erreur lors du chargement du module.");
+      } catch (err: unknown) {
+        if (mounted)
+          setError(err instanceof Error ? err.message : "Erreur lors du chargement du module.");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -110,8 +246,39 @@ function ModulePage() {
   }, [id, moduleId]);
 
   const active = coursList.find((c) => c.id === activeId) ?? null;
-  const activeSupport = active ? primarySupport(active.supports) : null;
   const isLocked = active ? !active.estDebloque && !active.estGratuit : false;
+
+  const moduleLu = coursList.length > 0 && coursList.every((c) => c.lu);
+
+  const nextModule = useMemo(() => {
+    const sorted = [...modules].sort((a, b) => a.ordre - b.ordre);
+    const idx = sorted.findIndex((m) => m.id === moduleId);
+    if (idx === -1 || idx >= sorted.length - 1) return null;
+    return sorted[idx + 1];
+  }, [modules, moduleId]);
+
+  // ─── Marquage automatique : ouvrir un cours → le marquer comme "lu" ───
+  useEffect(() => {
+    const target = coursList.find((c) => c.id === activeId);
+    if (!target) return;
+    const locked = !target.estDebloque && !target.estGratuit;
+    if (locked || target.lu) return;
+
+    let cancelled = false;
+    markCoursVu(target.id)
+      .then(() => {
+        if (!cancelled) {
+          setCoursList((prev) => prev.map((c) => (c.id === target.id ? { ...c, lu: true } : c)));
+        }
+      })
+      .catch(() => {
+        // Non bloquant : la lecture reste possible même si le marquage échoue.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId, coursList]);
 
   return (
     <>
@@ -121,7 +288,17 @@ function ModulePage() {
         </Link>
       </Button>
 
-      <PageHeader titre={module?.titre ?? "Module"} description={(module as any)?.description} />
+      <PageHeader
+        titre={module?.titre ?? "Module"}
+        description={module?.description ?? undefined}
+      />
+
+      {moduleLu && (
+        <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
+          <BookOpenCheck className="h-4 w-4" /> Module lu — tous les cours de ce module ont été
+          consultés.
+        </div>
+      )}
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
@@ -137,103 +314,124 @@ function ModulePage() {
       )}
 
       {!loading && !error && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
-            <CardContent className="space-y-4 p-5">
-              {!active ? (
-                <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
-                  <p className="text-sm">Aucun cours dans ce module.</p>
-                </div>
-              ) : isLocked ? (
-                <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
-                  <div className="text-center">
-                    <Lock className="mx-auto h-10 w-10" />
-                    <p className="mt-2 text-sm">Ce cours nécessite un abonnement.</p>
+        <div className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardContent className="space-y-4 p-5">
+                {!active ? (
+                  <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
+                    <p className="text-sm">Aucun cours dans ce module.</p>
                   </div>
-                </div>
-              ) : activeSupport && (activeSupport.type || "").toUpperCase() === "VIDEO" ? (
-                <video
-                  key={activeSupport.id}
-                  src={activeSupport.urlFichier}
-                  controls
-                  className="aspect-video w-full rounded-lg bg-black"
-                />
-              ) : activeSupport ? (
-                <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
-                  <div className="text-center">
-                    <FileText className="mx-auto h-12 w-12" />
-                    <p className="mt-2 text-sm">{activeSupport.titre}</p>
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="mt-3"
-                    >
-                      <a href={activeSupport.urlFichier} target="_blank" rel="noopener noreferrer">
-                        Ouvrir le fichier
-                      </a>
-                    </Button>
+                ) : isLocked ? (
+                  <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
+                    <div className="text-center">
+                      <Lock className="mx-auto h-10 w-10" />
+                      <p className="mt-2 text-sm">Ce cours nécessite un abonnement.</p>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
-                  <p className="text-sm">Aucun support disponible pour ce cours.</p>
-                </div>
-              )}
+                ) : (
+                  <>
+                    {[...active.supports]
+                      .sort((a, b) => a.ordre - b.ordre)
+                      .map((support) => (
+                        <div key={support.id} className="space-y-1.5">
+                          <p className="flex items-center gap-2 text-sm font-medium">
+                            {iconForSupportType(support.type)}
+                            {support.titre}
+                          </p>
+                          <SupportReader support={support} />
+                        </div>
+                      ))}
+                  </>
+                )}
 
-              {active && (
-                <>
-                  <div>
-                    <h2 className="text-lg font-semibold">{active.titre}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Durée : {active.dureeMinutes} min
-                    </p>
-                    {active.description && (
-                      <p className="mt-2 text-sm text-muted-foreground">{active.description}</p>
-                    )}
-                  </div>
-                  <Button
-                    disabled={isLocked}
-                    onClick={() => {
-                      setCompleted((prev) => ({ ...prev, [active.id]: true }));
-                      toast.success("Leçon marquée comme complétée");
-                    }}
-                  >
-                    <CheckCircle2 className="mr-1 h-4 w-4" /> Marquer comme terminée
-                  </Button>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-2">
-              <ul className="divide-y">
-                {coursList.map((c) => {
-                  const support = primarySupport(c.supports);
-                  const locked = !c.estDebloque && !c.estGratuit;
-                  return (
-                    <li key={c.id}>
-                      <button
-                        onClick={() => setActiveId(c.id)}
-                        className={`flex w-full items-center gap-2 px-3 py-3 text-left text-sm hover:bg-muted ${
-                          c.id === activeId ? "bg-muted" : ""
-                        }`}
-                      >
-                        {locked ? (
-                          <Lock className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          iconForSupportType(support?.type)
+                {active && (
+                  <div className="border-t pt-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="text-lg font-semibold">{active.titre}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Durée : {active.dureeMinutes} min
+                        </p>
+                        {active.description && (
+                          <p className="mt-2 text-sm text-muted-foreground">{active.description}</p>
                         )}
-                        <span className="flex-1 truncate">{c.titre}</span>
-                        {completed[c.id] && <Badge variant="secondary">Fait</Badge>}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </CardContent>
-          </Card>
+                      </div>
+                      {active.lu && (
+                        <Badge variant="secondary" className="shrink-0 gap-1">
+                          <CheckCircle2 className="h-3 w-3" /> Lu
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-2">
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Cours du module
+                </p>
+                <ul className="divide-y">
+                  {coursList.map((c) => {
+                    const support = primarySupport(c.supports);
+                    const locked = !c.estDebloque && !c.estGratuit;
+                    return (
+                      <li key={c.id}>
+                        <button
+                          onClick={() => setActiveId(c.id)}
+                          className={`flex w-full items-center gap-2 px-3 py-3 text-left text-sm hover:bg-muted ${
+                            c.id === activeId ? "bg-muted" : ""
+                          }`}
+                        >
+                          {locked ? (
+                            <Lock className="h-4 w-4 text-muted-foreground" />
+                          ) : (
+                            iconForSupportType(support?.type)
+                          )}
+                          <span className="flex-1 truncate">{c.titre}</span>
+                          {c.lu ? (
+                            <Badge variant="secondary" className="gap-1">
+                              <Check className="h-3 w-3" /> Lu
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline">À lire</Badge>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t pt-4">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/app/formations/$id" params={{ id }}>
+                <ArrowLeft className="mr-1 h-4 w-4" /> Sommaire de la formation
+              </Link>
+            </Button>
+
+            {nextModule ? (
+              <Button asChild>
+                <Link
+                  to="/app/formations/$id/modules/$moduleId"
+                  params={{ id, moduleId: nextModule.id }}
+                >
+                  Module suivant : {nextModule.titre}
+                  <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild variant="outline">
+                <Link to="/app/formations/$id" params={{ id }}>
+                  Terminer la formation
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </>

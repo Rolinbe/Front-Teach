@@ -36,6 +36,7 @@ export interface Module {
   duree: number;
   nombreCours: number;
   estGratuit: boolean;
+  description?: string | null;
 }
 
 export interface Support {
@@ -108,6 +109,7 @@ export interface CoursDetail {
   createdAt: string;
   updatedAt: string;
   supports: Support[];
+  lu?: boolean;
   module: {
     id: string;
     titre: string;
@@ -215,6 +217,32 @@ export async function listCoursByModule(moduleId: string): Promise<Cours[]> {
 
 export async function getCoursDetail(coursId: string): Promise<CoursDetail> {
   const res = await request<{ success: boolean; data: CoursDetail }>(`/cours/${coursId}`);
+  return res.data;
+}
+
+export interface MarquerVuResult {
+  coursId: string;
+  lu: boolean;
+  pourcentage: number;
+}
+
+export async function markCoursVu(coursId: string): Promise<MarquerVuResult> {
+  const res = await request<{ success: boolean; data: MarquerVuResult }>(`/cours/${coursId}/vu`, {
+    method: "POST",
+  });
+  return res.data;
+}
+
+export interface PdfInfoResult {
+  supportId: string;
+  pageCount: number;
+  urlFichier: string;
+}
+
+export async function getSupportPdfInfo(supportId: string): Promise<PdfInfoResult> {
+  const res = await request<{ success: boolean; data: PdfInfoResult }>(
+    `/supports/${supportId}/pdf-info`,
+  );
   return res.data;
 }
 

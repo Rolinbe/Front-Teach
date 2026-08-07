@@ -9,8 +9,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { FileAudio, FileText, FileVideo, ExternalLink, Image as ImageIcon } from "lucide-react";
+import { PdfPreview } from "@/components/pdf-preview";
 
 export interface PreviewableDocument {
+  id?: string;
   titre: string;
   description?: string | null;
   type: string;
@@ -56,13 +58,7 @@ export function DocumentPreviewDialog({
             <video src={doc.urlFichier} controls autoPlay className="w-full rounded-md bg-black" />
           )}
           {isAudio && <audio src={doc.urlFichier} controls className="w-full" />}
-          {isPdf && (
-            <iframe
-              src={`${doc.urlFichier}#toolbar=0`}
-              title={doc.titre}
-              className="w-full h-[65vh] rounded-md border bg-muted/20"
-            />
-          )}
+          {isPdf && <PdfPreview supportId={doc.id} url={doc.urlFichier} titre={doc.titre} />}
           {isImage && (
             <img src={doc.urlFichier} alt={doc.titre} className="w-full rounded-md border" />
           )}

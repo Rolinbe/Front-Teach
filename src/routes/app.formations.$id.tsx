@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,6 +40,7 @@ import {
   Gift,
   Loader2,
   AlertCircle,
+  BookOpen,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id")({
@@ -55,20 +56,42 @@ export const Route = createFileRoute("/app/formations/$id")({
 // CONFIG UI (même logique que côté admin)
 // ─────────────────────────────────────────────
 
-const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  VIDEO:             { label: "Vidéo",    icon: <FileVideo className="h-4 w-4" />,    color: "text-blue-600" },
-  PDF:               { label: "PDF",      icon: <FileText className="h-4 w-4" />,     color: "text-red-600" },
-  AUDIO:             { label: "Audio",    icon: <FileAudio className="h-4 w-4" />,    color: "text-purple-600" },
-  SLIDES:            { label: "Slides",   icon: <Presentation className="h-4 w-4" />, color: "text-orange-600" },
-  TEXTE:             { label: "Texte",    icon: <FileText className="h-4 w-4" />,     color: "text-slate-600" },
-  EXERCICE_PRATIQUE: { label: "Exercice", icon: <FileText className="h-4 w-4" />,     color: "text-emerald-600" },
-};
+const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
+  {
+    VIDEO: { label: "Vidéo", icon: <FileVideo className="h-4 w-4" />, color: "text-blue-600" },
+    PDF: { label: "PDF", icon: <FileText className="h-4 w-4" />, color: "text-red-600" },
+    AUDIO: { label: "Audio", icon: <FileAudio className="h-4 w-4" />, color: "text-purple-600" },
+    SLIDES: {
+      label: "Slides",
+      icon: <Presentation className="h-4 w-4" />,
+      color: "text-orange-600",
+    },
+    TEXTE: { label: "Texte", icon: <FileText className="h-4 w-4" />, color: "text-slate-600" },
+    EXERCICE_PRATIQUE: {
+      label: "Exercice",
+      icon: <FileText className="h-4 w-4" />,
+      color: "text-emerald-600",
+    },
+  };
 
-const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  FREE:    { label: "Gratuit", icon: <Gift className="h-3 w-3" />, color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  PREMIUM: { label: "Premium", icon: <Lock className="h-3 w-3" />, color: "bg-amber-50 text-amber-700 border-amber-200" },
-  VIP:     { label: "VIP",     icon: <Lock className="h-3 w-3" />, color: "bg-purple-50 text-purple-700 border-purple-200" },
-};
+const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
+  {
+    FREE: {
+      label: "Gratuit",
+      icon: <Gift className="h-3 w-3" />,
+      color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    },
+    PREMIUM: {
+      label: "Premium",
+      icon: <Lock className="h-3 w-3" />,
+      color: "bg-amber-50 text-amber-700 border-amber-200",
+    },
+    VIP: {
+      label: "VIP",
+      icon: <Lock className="h-3 w-3" />,
+      color: "bg-purple-50 text-purple-700 border-purple-200",
+    },
+  };
 
 function formatSecondes(s: number | null) {
   if (!s) return null;
@@ -102,16 +125,9 @@ function VideoPreviewDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{support.titre}</DialogTitle>
-          {support.description && (
-            <DialogDescription>{support.description}</DialogDescription>
-          )}
+          {support.description && <DialogDescription>{support.description}</DialogDescription>}
         </DialogHeader>
-        <video
-          src={support.urlFichier}
-          controls
-          autoPlay
-          className="w-full rounded-md bg-black"
-        />
+        <video src={support.urlFichier} controls autoPlay className="w-full rounded-md bg-black" />
       </DialogContent>
     </Dialog>
   );
@@ -148,7 +164,8 @@ function SupportRow({ support, locked }: { support: Support; locked: boolean }) 
             <span className="text-xs text-muted-foreground">{cfg.label}</span>
             {support.dureeSecondes && (
               <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-                <Clock className="h-2.5 w-2.5" />{formatSecondes(support.dureeSecondes)}
+                <Clock className="h-2.5 w-2.5" />
+                {formatSecondes(support.dureeSecondes)}
               </span>
             )}
           </div>
@@ -179,7 +196,8 @@ function SupportRow({ support, locked }: { support: Support; locked: boolean }) 
             </a>
           ) : null}
           <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
-            {accessCfg.icon}{accessCfg.label}
+            {accessCfg.icon}
+            {accessCfg.label}
           </Badge>
         </div>
       </div>
@@ -208,15 +226,17 @@ function CoursRow({ cours }: { cours: CoursDetail }) {
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{cours.titre}</p>
-          {cours.resume && (
-            <p className="text-xs text-muted-foreground truncate">{cours.resume}</p>
-          )}
+          {cours.resume && <p className="text-xs text-muted-foreground truncate">{cours.resume}</p>}
         </div>
         <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
-          <Clock className="h-3 w-3" />{formatDuree(cours.dureeMinutes)}
+          <Clock className="h-3 w-3" />
+          {formatDuree(cours.dureeMinutes)}
         </span>
         {cours.estGratuit && (
-          <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 shrink-0">
+          <Badge
+            variant="outline"
+            className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 shrink-0"
+          >
             <Gift className="h-2.5 w-2.5" /> Gratuit
           </Badge>
         )}
@@ -226,7 +246,9 @@ function CoursRow({ cours }: { cours: CoursDetail }) {
         <div className="space-y-1.5 pl-6">
           {[...cours.supports]
             .sort((a, b) => a.ordre - b.ordre)
-            .map((s) => <SupportRow key={s.id} support={s} locked={locked} />)}
+            .map((s) => (
+              <SupportRow key={s.id} support={s} locked={locked} />
+            ))}
         </div>
       ) : (
         <p className="pl-6 text-xs text-muted-foreground">Aucun support attaché.</p>
@@ -242,6 +264,13 @@ function CoursRow({ cours }: { cours: CoursDetail }) {
 function FormationDetail() {
   const { id } = Route.useLoaderData() as { id: string };
 
+  const isModuleChild = Boolean(
+    useMatch({
+      from: "/app/formations/$id/modules/$moduleId",
+      shouldThrow: false,
+    }),
+  );
+
   const [formation, setFormation] = useState<FormationSummary | null>(null);
   const [modules, setModules] = useState<Module[]>([]);
   const [coursByModule, setCoursByModule] = useState<Record<string, CoursDetail[]>>({});
@@ -249,6 +278,7 @@ function FormationDetail() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isModuleChild) return;
     let mounted = true;
 
     async function fetchAll() {
@@ -271,19 +301,20 @@ function FormationDetail() {
               const details = await Promise.all(
                 [...cours]
                   .sort((a, b) => a.ordre - b.ordre)
-                  .map((c) => getCoursDetail(c.id).catch(() => null))
+                  .map((c) => getCoursDetail(c.id).catch(() => null)),
               );
               return [m.id, details.filter((d): d is CoursDetail => d !== null)] as const;
             } catch {
               return [m.id, []] as const;
             }
-          })
+          }),
         );
 
         if (!mounted) return;
         setCoursByModule(Object.fromEntries(entries));
-      } catch (err: any) {
-        if (mounted) setError(err.message || "Erreur lors du chargement des modules.");
+      } catch (err: unknown) {
+        if (mounted)
+          setError(err instanceof Error ? err.message : "Erreur lors du chargement des modules.");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -293,7 +324,11 @@ function FormationDetail() {
     return () => {
       mounted = false;
     };
-  }, [id]);
+  }, [id, isModuleChild]);
+
+  if (isModuleChild) {
+    return <Outlet />;
+  }
 
   return (
     <>
@@ -331,16 +366,32 @@ function FormationDetail() {
                   <AccordionItem key={module.id} value={module.id}>
                     <AccordionTrigger className="px-3">
                       <div className="flex flex-1 items-center justify-between gap-3 pr-3">
-                        <span className="font-medium">Module {i + 1} — {module.titre}</span>
+                        <span className="font-medium">
+                          Module {i + 1} — {module.titre}
+                        </span>
                         <span className="text-xs text-muted-foreground">{cours.length} cours</span>
                       </div>
                     </AccordionTrigger>
                     <AccordionContent className="px-3">
+                      <div className="mb-3 flex justify-end">
+                        <Button asChild size="sm" variant="outline">
+                          <Link
+                            to="/app/formations/$id/modules/$moduleId"
+                            params={{ id, moduleId: module.id }}
+                          >
+                            <BookOpen className="mr-1 h-4 w-4" /> Lire ce module
+                          </Link>
+                        </Button>
+                      </div>
                       {cours.length === 0 ? (
-                        <p className="py-3 text-sm text-muted-foreground">Aucun cours dans ce module.</p>
+                        <p className="py-3 text-sm text-muted-foreground">
+                          Aucun cours dans ce module.
+                        </p>
                       ) : (
                         <div className="divide-y rounded-md border">
-                          {cours.map((c) => <CoursRow key={c.id} cours={c} />)}
+                          {cours.map((c) => (
+                            <CoursRow key={c.id} cours={c} />
+                          ))}
                         </div>
                       )}
                     </AccordionContent>
