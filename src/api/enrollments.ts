@@ -72,3 +72,78 @@ export async function listMyEnrollments(params?: {
 
   return ((data as { data?: MyEnrollmentsResponse } | null)?.data ?? data) as MyEnrollmentsResponse;
 }
+
+export interface EnrollmentResult {
+  id: string;
+  userId: string;
+  formationId: string;
+  formationTitre: string;
+  enrolledAt: string;
+  expiresAt: string | null;
+  status: EnrollmentStatus;
+  paymentStatus: PaymentStatus;
+  amountPaid: number | null;
+  progressPercent: number;
+  canAccess: boolean;
+}
+
+export interface EnrollFormationPayload {
+  formationId: string;
+  amount?: number;
+  paymentMethod?: "CARD" | "BANK_TRANSFER" | "MOBILE_MONEY" | "MANUAL";
+  expiresInDays?: number;
+}
+
+export interface CheckEnrollmentResult {
+  isEnrolled: boolean;
+  enrollmentId?: string;
+  status?: string;
+  paymentStatus?: string;
+  canAccess?: boolean;
+}
+
+async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await apiFetch(path, {
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      ...init,
+    });
+  } catch {
+    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: unknown = null;
+  try {
+    const text = await response.text();
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    const errorPayload = data as { error?: string; message?: string } | null;
+    throw new EnrollmentsApiError(
+      errorPayload?.error || errorPayload?.message || `Erreur ${response.status}`,
+      response.status,
+    );
+  }
+
+  return ((data as { data?: T } | null)?.data ?? data) as T;
+}
+
+export async function enrollToFormation(
+  payload: EnrollFormationPayload,
+): Promise<EnrollmentResult> {
+  return enrollmentRequest<EnrollmentResult>("/enrollments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function checkEnrollment(formationId: string): Promise<CheckEnrollmentResult> {
+  const query = new URLSearchParams();
+  query.set("formationId", formationId);
+  return enrollmentRequest<CheckEnrollmentResult>(`/enrollments/check?${query.toString()}`);
+}

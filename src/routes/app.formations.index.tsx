@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,7 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { listFormations, Formation } from "@/api/formations";
-import { BookOpen, Clock, User } from "lucide-react";
+import { enrollToFormation } from "@/api/enrollments";
+import { BookOpen, Clock, Loader2, PlayCircle, User } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/")({
   head: () => ({ meta: [{ title: "Formations — Teach" }] }),
@@ -30,6 +33,28 @@ function FormationsList() {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const navigate = useNavigate();
+
+  async function handleAccess(f: Formation) {
+    setBusyId(f.id);
+    try {
+      await enrollToFormation({ formationId: f.id });
+      toast.success("Inscription réussie. Bienvenue dans la formation !");
+      navigate({ to: "/app/formations/$id", params: { id: f.id } });
+    } catch (err: any) {
+      const msg = err?.message || "Impossible de vous inscrire à cette formation.";
+      if (msg.toLowerCase().includes("déjà inscrit")) {
+        toast.info("Vous êtes déjà inscrit à cette formation.");
+        navigate({ to: "/app/formations/$id", params: { id: f.id } });
+      } else {
+        toast.error(msg);
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -105,23 +130,38 @@ function FormationsList() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((f) => (
-          <Link key={f.id} to="/app/formations/$id" params={{ id: f.id }}>
-            <Card className="h-full transition-colors hover:border-primary/40">
-              <CardContent className="space-y-3 p-5">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary">{String(f.volet)}</Badge>
-                  <Badge variant="outline">{String(f.niveau)}</Badge>
-                </div>
+          <Card key={f.id} className="flex h-full flex-col transition-colors hover:border-primary/40">
+            <CardContent className="flex flex-1 flex-col space-y-3 p-5">
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{String(f.volet)}</Badge>
+                <Badge variant="outline">{String(f.niveau)}</Badge>
+              </div>
+              <Link to="/app/formations/$id" params={{ id: f.id }} className="block">
                 <h3 className="font-semibold leading-snug">{f.titre}</h3>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{f.description}</p>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {f.nombreModules ?? "—"} modules</span>
-                  <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {f.dureeEstimee ?? "—"} min</span>
-                  <span className="flex items-center gap-1"><User className="h-3 w-3" /> {f.totalInscrits ?? 0} inscrits</span>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+              </Link>
+              <p className="line-clamp-2 text-sm text-muted-foreground">{f.description}</p>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {f.nombreModules ?? "—"} modules</span>
+                <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {f.dureeEstimee ?? "—"} min</span>
+                <span className="flex items-center gap-1"><User className="h-3 w-3" /> {f.totalInscrits ?? 0} inscrits</span>
+              </div>
+              <div className="mt-auto pt-2">
+                <Button
+                  size="sm"
+                  className="w-full"
+                  disabled={busyId === f.id}
+                  onClick={() => handleAccess(f)}
+                >
+                  {busyId === f.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <PlayCircle className="h-4 w-4" />
+                  )}
+                  Accéder
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
