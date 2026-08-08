@@ -12,15 +12,87 @@ export class UsersApiError extends Error {
 }
 
 export type UserRole = "apprenant" | "mentor" | "admin";
-export type UserStatut = "actif" | "inactif";
+export type UserStatut = "actif" | "suspendu" | "bloque" | "inactif";
+export type BackendRole = "ADMIN" | "PEDAGOGIQUE" | "FORMATEUR" | "MENTOR" | "ABONNE";
+export type BackendStatut = "ACTIF" | "SUSPENDU" | "BLOQUE" | "INACTIF";
 
 export interface AppUser {
   id: string;
   nom: string;
+  prenom: string;
   email: string;
   role: UserRole;
+  roleBrut: BackendRole;
   statut: UserStatut;
+  statutBrut: BackendStatut;
+  volet: string | null;
+  photoUrl: string | null;
   inscritLe: string;
+  derniereConnexion: string | null;
+}
+
+export interface PaginatedUsers {
+  users: AppUser[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface UserDetail {
+  id: string;
+  email: string;
+  nom: string;
+  prenom: string;
+  pseudo: string | null;
+  telephone: string | null;
+  role: string;
+  volet: string;
+  statut: string;
+  emailVerifie: boolean;
+  photoUrl: string | null;
+  niveauGlobal: number;
+  noteMoyenne: number | null;
+  derniereConnexion: string | null;
+  createdAt: string | null;
+  adresse: string | null;
+  cin: string | null;
+  bio: string | null;
+  dateNaissance: string | null;
+  loginAttempts: number;
+  lockUntil: string | null;
+}
+
+export interface CreateUserPayload {
+  email: string;
+  nom: string;
+  prenom: string;
+  password: string;
+  role?: BackendRole;
+  volet?: string;
+  telephone?: string | null;
+  adresse?: string | null;
+  cin?: string | null;
+  pseudo?: string | null;
+  dateNaissance?: string | null;
+  bio?: string | null;
+  photoUrl?: string | null;
+}
+
+export interface UpdateUserPayload {
+  nom?: string;
+  prenom?: string;
+  pseudo?: string | null;
+  telephone?: string | null;
+  bio?: string | null;
+  adresse?: string | null;
+  dateNaissance?: string | null;
+  photoUrl?: string | null;
+  role?: BackendRole;
+  statut?: BackendStatut;
+  volet?: string;
+  niveauGlobal?: number;
+  newPassword?: string;
 }
 
 export interface UserProfile {
@@ -46,12 +118,13 @@ export interface UserProfile {
   volet?: string | null;
 }
 
-function mapRole(backendRole: string): UserRole {
+export function mapRole(backendRole: string): UserRole {
   switch (backendRole) {
     case "ADMIN":
       return "admin";
     case "MENTOR":
     case "FORMATEUR":
+    case "PEDAGOGIQUE":
       return "mentor";
     case "ABONNE":
     case "PREMIUM":
@@ -61,9 +134,21 @@ function mapRole(backendRole: string): UserRole {
   }
 }
 
-function mapStatut(backendStatut: string): UserStatut {
-  return backendStatut === "ACTIF" || backendStatut === "ACTIVE" ? "actif" : "inactif";
+export function mapStatut(backendStatut: string): UserStatut {
+  switch (backendStatut) {
+    case "ACTIF":
+    case "ACTIVE":
+      return "actif";
+    case "SUSPENDU":
+      return "suspendu";
+    case "BLOQUE":
+      return "bloque";
+    default:
+      return "inactif";
+  }
 }
+
+const BACKEND_ROLES: BackendRole[] = ["ADMIN", "PEDAGOGIQUE", "FORMATEUR", "MENTOR", "ABONNE"];
 
 interface RawUser {
   id: string;
@@ -72,7 +157,10 @@ interface RawUser {
   email: string;
   role: string;
   statut: string;
-  createdAt: string;
+  volet?: string | null;
+  photoUrl?: string | null;
+  createdAt?: string;
+  derniereConnexion?: string | null;
 }
 
 interface ListUsersResponse {
@@ -86,87 +174,115 @@ interface ListUsersResponse {
   };
 }
 
-export async function listUsers(params?: {
+export interface ListUsersParams {
   page?: number;
   limit?: number;
   role?: string;
+  statut?: string;
+  volet?: string;
   search?: string;
-}): Promise<AppUser[]> {
-  const query = new URLSearchParams();
-  if (params?.page) query.set("page", String(params.page));
-  if (params?.limit) query.set("limit", String(params.limit));
-  if (params?.role && params.role !== "tous") query.set("role", params.role);
-  if (params?.search) query.set("search", params.search);
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+}
 
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await apiFetch(`/admin/users?${query.toString()}`, {
-      method: "GET",
+    response = await apiFetch(path, {
       credentials: "include",
+      ...init,
     });
   } catch {
     throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
   }
 
-  let data: ListUsersResponse | any;
+  let data: { [key: string]: unknown } | null = null;
   try {
-    data = await response.json();
+    const text = await response.text();
+    data = text ? JSON.parse(text) : null;
   } catch {
     throw new UsersApiError("Réponse invalide du serveur.");
   }
 
-  console.log("RAW /admin/users response:", response.status, data);
-  console.log("Premier user brut:", JSON.stringify(data.users?.[0], null, 2));
-
   if (!response.ok) {
     throw new UsersApiError(
-      data?.error || "Erreur lors de la récupération des utilisateurs.",
+      (data?.error as string) || (data?.message as string) || `Erreur ${response.status}`,
       response.status,
     );
   }
+  return data as T;
+}
 
-  const payload = data?.data ?? data;
+export async function listUsers(params: ListUsersParams = {}): Promise<PaginatedUsers> {
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.role && params.role !== "tous") query.set("role", params.role.toUpperCase());
+  if (params.statut && params.statut !== "tous") query.set("statut", params.statut.toUpperCase());
+  if (params.volet && params.volet !== "tous") query.set("volet", params.volet.toUpperCase());
+  if (params.search) query.set("search", params.search);
+  if (params.sortBy) query.set("sortBy", params.sortBy);
+  if (params.sortOrder) query.set("sortOrder", params.sortOrder);
 
-  if (!payload?.users) {
-    throw new UsersApiError("Format de réponse inattendu du serveur.");
-  }
+  const res = await request<ListUsersResponse>(`/admin/users?${query.toString()}`);
 
-  return payload.users.map((u: RawUser) => ({
+  const payload = res.data ?? (res as unknown as ListUsersResponse["data"]);
+  const users = (payload.users ?? []).map((u: RawUser) => ({
     id: u.id,
-    nom: u.prenom ? `${u.prenom} ${u.nom}` : u.nom,
+    nom: u.nom,
+    prenom: u.prenom ?? "",
     email: u.email,
     role: mapRole(u.role),
+    roleBrut: (BACKEND_ROLES.includes(u.role as BackendRole) ? u.role : "ABONNE") as BackendRole,
     statut: mapStatut(u.statut),
-    inscritLe: u.createdAt,
-  }));
+    statutBrut: u.statut.toUpperCase() as BackendStatut,
+    volet: u.volet ?? null,
+    photoUrl: u.photoUrl ?? null,
+    inscritLe: u.createdAt ?? new Date().toISOString(),
+    derniereConnexion: u.derniereConnexion ?? null,
+  })) satisfies AppUser[];
+
+  return {
+    users,
+    total: payload.total ?? users.length,
+    page: payload.page ?? params.page ?? 1,
+    limit: payload.limit ?? params.limit ?? 20,
+    totalPages: payload.totalPages ?? 1,
+  };
+}
+
+export async function getUserDetail(userId: string): Promise<UserDetail> {
+  const res = await request<{ success: boolean; data: UserDetail }>(`/admin/users/${userId}`);
+  return res.data;
+}
+
+export async function createUser(payload: CreateUserPayload): Promise<UserDetail> {
+  const res = await request<{ success: boolean; data: UserDetail }>(`/admin/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updateUser(userId: string, payload: UpdateUserPayload): Promise<UserDetail> {
+  const res = await request<{ success: boolean; data: UserDetail }>(`/admin/users/${userId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function deleteUser(userId: string): Promise<void> {
+  await request<{ success: boolean }>(`/admin/users/${userId}`, {
+    method: "DELETE",
+  });
 }
 
 export async function getProfile(): Promise<UserProfile> {
-  let response: Response;
-  try {
-    response = await apiFetch("/user/me", {
-      method: "GET",
-      credentials: "include",
-    });
-  } catch {
-    throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
-  }
-
-  let data: any;
-  try {
-    data = await response.json();
-  } catch {
-    throw new UsersApiError("Réponse invalide du serveur.");
-  }
-
-  if (!response.ok) {
-    throw new UsersApiError(
-      data?.error || "Erreur lors de la récupération du profil.",
-      response.status,
-    );
-  }
-
-  return data as UserProfile;
+  const res = await request<{ success: boolean; data: UserProfile }>(`/user/me`);
+  return res.data;
 }
 
 export interface UpdateProfilePayload {
@@ -184,31 +300,10 @@ export interface UpdateProfilePayload {
 }
 
 export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfile> {
-  let response: Response;
-  try {
-    response = await apiFetch("/user/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
-  }
-
-  let data: any;
-  try {
-    data = await response.json();
-  } catch {
-    throw new UsersApiError("Réponse invalide du serveur.");
-  }
-
-  if (!response.ok) {
-    throw new UsersApiError(
-      data?.error || "Erreur lors de la mise à jour du profil.",
-      response.status,
-    );
-  }
-
-  return data as UserProfile;
+  const res = await request<{ success: boolean; data: UserProfile }>(`/user/me`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.data;
 }

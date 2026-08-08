@@ -16,10 +16,13 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppCalendrierRouteImport } from './routes/app.calendrier'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppForumRouteImport } from './routes/app.forum'
 import { Route as AppMentoratRouteImport } from './routes/app.mentorat'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppPortfolioRouteImport } from './routes/app.portfolio'
 import { Route as AppProfilRouteImport } from './routes/app.profil'
 import { Route as AppProgressionRouteImport } from './routes/app.progression'
+import { Route as AppAdminAuditRouteImport } from './routes/app.admin.audit'
 import { Route as AppAdminContenusRouteImport } from './routes/app.admin.contenus'
 import { Route as AppAdminCoursRouteImport } from './routes/app.admin.cours'
 import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.formations'
@@ -28,11 +31,13 @@ import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.sta
 import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
 import { Route as AppFormationsIndexRouteImport } from './routes/app.formations.index'
 import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id'
+import { Route as AppForumPostIdRouteImport } from './routes/app.forum.$postId'
 import { Route as AppMentorContenusRouteImport } from './routes/app.mentor.contenus'
 import { Route as AppMentorFeedbackRouteImport } from './routes/app.mentor.feedback'
 import { Route as AppMentorApprenantsIndexRouteImport } from './routes/app.mentor.apprenants.index'
 import { Route as AppMentorApprenantsIdRouteImport } from './routes/app.mentor.apprenants.$id'
 import { Route as AppFormationsIdModulesModuleIdRouteImport } from './routes/app.formations.$id.modules.$moduleId'
+import { Route as AppFormationsIdModulesModuleIdQuizRouteImport } from './routes/app.formations.$id.modules.$moduleId.quiz'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +74,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppForumRoute = AppForumRouteImport.update({
+  id: '/forum',
+  path: '/forum',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMentoratRoute = AppMentoratRouteImport.update({
   id: '/mentorat',
   path: '/mentorat',
@@ -79,6 +89,11 @@ const AppNotificationsRoute = AppNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPortfolioRoute = AppPortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProfilRoute = AppProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
@@ -87,6 +102,11 @@ const AppProfilRoute = AppProfilRouteImport.update({
 const AppProgressionRoute = AppProgressionRouteImport.update({
   id: '/progression',
   path: '/progression',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminAuditRoute = AppAdminAuditRouteImport.update({
+  id: '/admin/audit',
+  path: '/admin/audit',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminContenusRoute = AppAdminContenusRouteImport.update({
@@ -129,6 +149,11 @@ const AppFormationsIdRoute = AppFormationsIdRouteImport.update({
   path: '/formations/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppForumPostIdRoute = AppForumPostIdRouteImport.update({
+  id: '/$postId',
+  path: '/$postId',
+  getParentRoute: () => AppForumRoute,
+} as any)
 const AppMentorContenusRoute = AppMentorContenusRouteImport.update({
   id: '/mentor/contenus',
   path: '/mentor/contenus',
@@ -156,6 +181,12 @@ const AppFormationsIdModulesModuleIdRoute =
     path: '/modules/$moduleId',
     getParentRoute: () => AppFormationsIdRoute,
   } as any)
+const AppFormationsIdModulesModuleIdQuizRoute =
+  AppFormationsIdModulesModuleIdQuizRouteImport.update({
+    id: '/quiz',
+    path: '/quiz',
+    getParentRoute: () => AppFormationsIdModulesModuleIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -164,11 +195,14 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/forum': typeof AppForumRouteWithChildren
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
   '/app/': typeof AppIndexRoute
+  '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
@@ -176,12 +210,14 @@ export interface FileRoutesByFullPath {
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
+  '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
-  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRoute
+  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRouteWithChildren
+  '/app/formations/$id/modules/$moduleId/quiz': typeof AppFormationsIdModulesModuleIdQuizRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,11 +225,14 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/forum': typeof AppForumRouteWithChildren
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
   '/app': typeof AppIndexRoute
+  '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
@@ -201,12 +240,14 @@ export interface FileRoutesByTo {
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
+  '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
   '/app/formations': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants': typeof AppMentorApprenantsIndexRoute
-  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRoute
+  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRouteWithChildren
+  '/app/formations/$id/modules/$moduleId/quiz': typeof AppFormationsIdModulesModuleIdQuizRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -216,11 +257,14 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/forum': typeof AppForumRouteWithChildren
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
   '/app/': typeof AppIndexRoute
+  '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
@@ -228,12 +272,14 @@ export interface FileRoutesById {
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
+  '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
-  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRoute
+  '/app/formations/$id/modules/$moduleId': typeof AppFormationsIdModulesModuleIdRouteWithChildren
+  '/app/formations/$id/modules/$moduleId/quiz': typeof AppFormationsIdModulesModuleIdQuizRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -244,11 +290,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/app/calendrier'
     | '/app/dashboard'
+    | '/app/forum'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
     | '/app/'
+    | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
@@ -256,12 +305,14 @@ export interface FileRouteTypes {
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
     | '/app/formations/$id'
+    | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
     | '/app/formations/$id/modules/$moduleId'
+    | '/app/formations/$id/modules/$moduleId/quiz'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -269,11 +320,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/app/calendrier'
     | '/app/dashboard'
+    | '/app/forum'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
     | '/app'
+    | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
@@ -281,12 +335,14 @@ export interface FileRouteTypes {
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
     | '/app/formations/$id'
+    | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
     | '/app/formations'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants'
     | '/app/formations/$id/modules/$moduleId'
+    | '/app/formations/$id/modules/$moduleId/quiz'
   id:
     | '__root__'
     | '/'
@@ -295,11 +351,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/app/calendrier'
     | '/app/dashboard'
+    | '/app/forum'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
     | '/app/'
+    | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
@@ -307,12 +366,14 @@ export interface FileRouteTypes {
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
     | '/app/formations/$id'
+    | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
     | '/app/formations/$id/modules/$moduleId'
+    | '/app/formations/$id/modules/$moduleId/quiz'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -373,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/forum': {
+      id: '/app/forum'
+      path: '/forum'
+      fullPath: '/app/forum'
+      preLoaderRoute: typeof AppForumRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/mentorat': {
       id: '/app/mentorat'
       path: '/mentorat'
@@ -387,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/portfolio': {
+      id: '/app/portfolio'
+      path: '/portfolio'
+      fullPath: '/app/portfolio'
+      preLoaderRoute: typeof AppPortfolioRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/profil': {
       id: '/app/profil'
       path: '/profil'
@@ -399,6 +474,13 @@ declare module '@tanstack/react-router' {
       path: '/progression'
       fullPath: '/app/progression'
       preLoaderRoute: typeof AppProgressionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/audit': {
+      id: '/app/admin/audit'
+      path: '/admin/audit'
+      fullPath: '/app/admin/audit'
+      preLoaderRoute: typeof AppAdminAuditRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/contenus': {
@@ -457,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFormationsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/forum/$postId': {
+      id: '/app/forum/$postId'
+      path: '/$postId'
+      fullPath: '/app/forum/$postId'
+      preLoaderRoute: typeof AppForumPostIdRouteImport
+      parentRoute: typeof AppForumRoute
+    }
     '/app/mentor/contenus': {
       id: '/app/mentor/contenus'
       path: '/mentor/contenus'
@@ -492,15 +581,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFormationsIdModulesModuleIdRouteImport
       parentRoute: typeof AppFormationsIdRoute
     }
+    '/app/formations/$id/modules/$moduleId/quiz': {
+      id: '/app/formations/$id/modules/$moduleId/quiz'
+      path: '/quiz'
+      fullPath: '/app/formations/$id/modules/$moduleId/quiz'
+      preLoaderRoute: typeof AppFormationsIdModulesModuleIdQuizRouteImport
+      parentRoute: typeof AppFormationsIdModulesModuleIdRoute
+    }
   }
 }
 
+interface AppForumRouteChildren {
+  AppForumPostIdRoute: typeof AppForumPostIdRoute
+}
+
+const AppForumRouteChildren: AppForumRouteChildren = {
+  AppForumPostIdRoute: AppForumPostIdRoute,
+}
+
+const AppForumRouteWithChildren = AppForumRoute._addFileChildren(
+  AppForumRouteChildren,
+)
+
+interface AppFormationsIdModulesModuleIdRouteChildren {
+  AppFormationsIdModulesModuleIdQuizRoute: typeof AppFormationsIdModulesModuleIdQuizRoute
+}
+
+const AppFormationsIdModulesModuleIdRouteChildren: AppFormationsIdModulesModuleIdRouteChildren =
+  {
+    AppFormationsIdModulesModuleIdQuizRoute:
+      AppFormationsIdModulesModuleIdQuizRoute,
+  }
+
+const AppFormationsIdModulesModuleIdRouteWithChildren =
+  AppFormationsIdModulesModuleIdRoute._addFileChildren(
+    AppFormationsIdModulesModuleIdRouteChildren,
+  )
+
 interface AppFormationsIdRouteChildren {
-  AppFormationsIdModulesModuleIdRoute: typeof AppFormationsIdModulesModuleIdRoute
+  AppFormationsIdModulesModuleIdRoute: typeof AppFormationsIdModulesModuleIdRouteWithChildren
 }
 
 const AppFormationsIdRouteChildren: AppFormationsIdRouteChildren = {
-  AppFormationsIdModulesModuleIdRoute: AppFormationsIdModulesModuleIdRoute,
+  AppFormationsIdModulesModuleIdRoute:
+    AppFormationsIdModulesModuleIdRouteWithChildren,
 }
 
 const AppFormationsIdRouteWithChildren = AppFormationsIdRoute._addFileChildren(
@@ -510,11 +634,14 @@ const AppFormationsIdRouteWithChildren = AppFormationsIdRoute._addFileChildren(
 interface AppRouteChildren {
   AppCalendrierRoute: typeof AppCalendrierRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppForumRoute: typeof AppForumRouteWithChildren
   AppMentoratRoute: typeof AppMentoratRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppPortfolioRoute: typeof AppPortfolioRoute
   AppProfilRoute: typeof AppProfilRoute
   AppProgressionRoute: typeof AppProgressionRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAdminAuditRoute: typeof AppAdminAuditRoute
   AppAdminContenusRoute: typeof AppAdminContenusRoute
   AppAdminCoursRoute: typeof AppAdminCoursRoute
   AppAdminFormationsRoute: typeof AppAdminFormationsRoute
@@ -532,11 +659,14 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppCalendrierRoute: AppCalendrierRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppForumRoute: AppForumRouteWithChildren,
   AppMentoratRoute: AppMentoratRoute,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppPortfolioRoute: AppPortfolioRoute,
   AppProfilRoute: AppProfilRoute,
   AppProgressionRoute: AppProgressionRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAdminAuditRoute: AppAdminAuditRoute,
   AppAdminContenusRoute: AppAdminContenusRoute,
   AppAdminCoursRoute: AppAdminCoursRoute,
   AppAdminFormationsRoute: AppAdminFormationsRoute,

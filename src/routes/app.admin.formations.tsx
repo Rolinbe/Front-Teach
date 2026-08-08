@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +54,7 @@ import {
   RotateCcw,
   XCircle,
   Layers,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -648,6 +649,14 @@ function WorkflowDropdown({ formation, onAction }: WorkflowDropdownProps) {
         >
           <Pencil className="h-4 w-4" />
           Modifier
+        </DropdownMenuItem>
+
+        {/* Consulter : ouvre l'espace formations (modules / quiz) */}
+        <DropdownMenuItem className="gap-2" asChild>
+          <Link to="/app/formations/$id" params={{ id: formation.id }}>
+            <ExternalLink className="h-4 w-4" />
+            Consulter
+          </Link>
         </DropdownMenuItem>
 
         {availableActions.length > 0 && <DropdownMenuSeparator />}

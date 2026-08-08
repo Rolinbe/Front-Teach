@@ -15,6 +15,9 @@ import {
   BarChart3,
   LogOut,
   PlaySquare,
+  MessagesSquare,
+  FolderKanban,
+  ScrollText,
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,6 +41,8 @@ const itemsApprenant = [
   { titre: "Progression", url: "/app/progression", icon: TrendingUp },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
   { titre: "Mentorat", url: "/app/mentorat", icon: MessageCircle },
+  { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
+  { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
   { titre: "Notifications", url: "/app/notifications", icon: Bell },
   { titre: "Profil", url: "/app/profil", icon: User },
 ];
@@ -48,6 +53,8 @@ const itemsMentor = [
   { titre: "Feedback", url: "/app/mentor/feedback", icon: ClipboardList },
   { titre: "Contenus", url: "/app/mentor/contenus", icon: FileText },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
+  { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
+  { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
 ];
 
 const itemsAdmin = [
@@ -58,6 +65,7 @@ const itemsAdmin = [
   { titre: "Paiements", url: "/app/admin/paiements", icon: CreditCard },
   { titre: "Statistiques", url: "/app/admin/statistiques", icon: BarChart3 },
   { titre: "Contenus", url: "/app/admin/contenus", icon: FileText },
+  { titre: "Journal d'audit", url: "/app/admin/audit", icon: ScrollText },
 ];
 
 export function AppSidebar() {

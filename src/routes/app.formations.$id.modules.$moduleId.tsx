@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,8 @@ import {
   type Support,
 } from "@/api/cours";
 import { PdfPreview } from "@/components/pdf-preview";
+import { CreateQuizDialog } from "@/components/quiz-create-dialog";
+import { useRole } from "@/lib/role-context";
 import {
   FileText,
   PlayCircle,
@@ -29,6 +31,7 @@ import {
   ExternalLink,
   FileDown,
   BookOpenCheck,
+  HelpCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id/modules/$moduleId")({
@@ -196,6 +199,15 @@ function SupportReader({ support }: { support: Support }) {
 
 function ModulePage() {
   const { id, moduleId } = Route.useLoaderData() as { id: string; moduleId: string };
+  const { role } = useRole();
+  const canCreate = role === "mentor" || role === "admin";
+
+  const isQuizChild = Boolean(
+    useMatch({
+      from: "/app/formations/$id/modules/$moduleId/quiz",
+      shouldThrow: false,
+    }),
+  );
 
   const [module, setModule] = useState<Module | null>(null);
   const [modules, setModules] = useState<Module[]>([]);
@@ -205,6 +217,7 @@ function ModulePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isQuizChild) return;
     let mounted = true;
 
     async function load() {
@@ -243,7 +256,7 @@ function ModulePage() {
     return () => {
       mounted = false;
     };
-  }, [id, moduleId]);
+  }, [id, moduleId, isQuizChild]);
 
   const active = coursList.find((c) => c.id === activeId) ?? null;
   const isLocked = active ? !active.estDebloque && !active.estGratuit : false;
@@ -280,6 +293,10 @@ function ModulePage() {
     };
   }, [activeId, coursList]);
 
+  if (isQuizChild) {
+    return <Outlet />;
+  }
+
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
@@ -291,6 +308,16 @@ function ModulePage() {
       <PageHeader
         titre={module?.titre ?? "Module"}
         description={module?.description ?? undefined}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild>
+              <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
+                <HelpCircle className="mr-1 h-4 w-4" /> Quiz du module
+              </Link>
+            </Button>
+            {canCreate && <CreateQuizDialog moduleId={moduleId} onCreated={() => {}} />}
+          </div>
+        }
       />
 
       {moduleLu && (
@@ -411,6 +438,12 @@ function ModulePage() {
             <Button asChild variant="ghost" size="sm">
               <Link to="/app/formations/$id" params={{ id }}>
                 <ArrowLeft className="mr-1 h-4 w-4" /> Sommaire de la formation
+              </Link>
+            </Button>
+
+            <Button asChild variant="outline" size="sm">
+              <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
+                <HelpCircle className="mr-1 h-4 w-4" /> Quiz du module
               </Link>
             </Button>
 

@@ -1,17 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -20,24 +13,71 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CreditCard, AlertCircle, CheckCircle2, Download } from "lucide-react";
-import { paiements } from "@/lib/mock/data";
-import { formatFCFA, formatDate } from "@/lib/format";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  CreditCard,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Download,
+  Search,
+  Loader2,
+  MoreHorizontal,
+  Ban,
+  RotateCcw,
+  XCircle,
+  Check,
+} from "lucide-react";
 import { toast } from "sonner";
+import { formatDate, formatFCFA } from "@/lib/format";
+import {
+  listPendingPayments,
+  confirmPayment,
+  cancelPayment,
+  suspendEnrollment,
+  reactivateEnrollment,
+  exportStatsCsv,
+  StatsApiError,
+  type PendingPayment,
+} from "@/api/stats";
 
 export const Route = createFileRoute("/app/admin/paiements")({
   head: () => ({ meta: [{ title: "Suivi des paiements — Admin Teach" }] }),
   component: AdminPaiements,
 });
 
-function Stat({ label, value, hint, tone = "default" }: { label: string; value: string; hint?: string; tone?: "default" | "warn" | "ok" }) {
-  const Icon = tone === "warn" ? AlertCircle : tone === "ok" ? CheckCircle2 : CreditCard;
+function Stat({
+  label,
+  value,
+  hint,
+  icon,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon: React.ReactNode;
+}) {
   return (
     <Card>
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{label}</span>
-          <Icon className="h-4 w-4 text-muted-foreground" />
+          {icon}
         </div>
         <div className="mt-2 text-2xl font-semibold">{value}</div>
         {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
@@ -47,107 +87,371 @@ function Stat({ label, value, hint, tone = "default" }: { label: string; value: 
 }
 
 function AdminPaiements() {
+  const [payments, setPayments] = useState<PendingPayment[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [statut, setStatut] = useState("tous");
-  const [mode, setMode] = useState("tous");
+  const [exporting, setExporting] = useState(false);
 
-  const filtered = paiements.filter(
-    (p) =>
-      (statut === "tous" || p.statut === statut) &&
-      (mode === "tous" || p.mode === mode) &&
-      (p.apprenantNom.toLowerCase().includes(q.toLowerCase()) ||
-        p.formationTitre.toLowerCase().includes(q.toLowerCase()))
-  );
+  // Dialog confirmation
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [target, setTarget] = useState<PendingPayment | null>(null);
+  const [action, setAction] = useState<"confirm" | "cancel" | "suspend" | "reactivate">("confirm");
+  const [transactionId, setTransactionId] = useState("");
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const totalPaye = paiements.filter((p) => p.statut === "payé").reduce((a, p) => a + p.montant, 0);
-  const totalAttente = paiements.filter((p) => p.statut === "en attente").reduce((a, p) => a + p.montant, 0);
-  const totalEchoue = paiements.filter((p) => p.statut === "échoué").length;
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await listPendingPayments({ page, limit: 20 });
+      const rows = data.payments.filter(
+        (p) =>
+          !q.trim() ||
+          p.formationTitre.toLowerCase().includes(q.toLowerCase()) ||
+          p.id.toLowerCase().includes(q.toLowerCase()),
+      );
+      setPayments(rows);
+      setTotal(data.total);
+      setTotalAmount(data.totalAmount);
+      setTotalPages(data.totalPages);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur lors du chargement.");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, q]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await exportStatsCsv();
+      toast.success("Export CSV téléchargé.");
+    } catch (err) {
+      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'export.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const openAction = (p: PendingPayment, act: "confirm" | "cancel" | "suspend" | "reactivate") => {
+    setTarget(p);
+    setAction(act);
+    setTransactionId("");
+    setReason("");
+    setConfirmOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!target) return;
+    setSubmitting(true);
+    try {
+      switch (action) {
+        case "confirm":
+          await confirmPayment(target.id, { transactionId: transactionId.trim() || undefined });
+          toast.success("Paiement confirmé.");
+          break;
+        case "cancel":
+          await cancelPayment(target.id, { reason: reason.trim() || undefined });
+          toast.success("Paiement annulé.");
+          break;
+        case "suspend":
+          await suspendEnrollment(target.id, { reason: reason.trim() || undefined });
+          toast.success("Inscription suspendue.");
+          break;
+        case "reactivate":
+          await reactivateEnrollment(target.id);
+          toast.success("Inscription réactivée.");
+          break;
+      }
+      setConfirmOpen(false);
+      load();
+    } catch (err) {
+      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'action.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const stale = payments.filter((p) => p.daysSinceEnrollment > 30).length;
 
   return (
     <>
       <PageHeader
         titre="Suivi des paiements"
-        description="Transactions, statuts et revenus. (Paiement non encore activé)"
+        description="Paiements en attente de confirmation et inscriptions."
         action={
-          <Button variant="outline" onClick={() => toast.success("Export CSV simulé")}>
-            <Download className="mr-1 h-4 w-4" /> Exporter
+          <Button variant="outline" onClick={handleExport} disabled={exporting} className="gap-1.5">
+            {exporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            Exporter les statistiques (CSV)
           </Button>
         }
       />
+
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Revenus encaissés" value={formatFCFA(totalPaye)} tone="ok" />
-        <Stat label="En attente" value={formatFCFA(totalAttente)} tone="warn" hint={`${paiements.filter(p=>p.statut==="en attente").length} transactions`} />
-        <Stat label="Paiements échoués" value={String(totalEchoue)} tone="warn" />
+        <Stat
+          label="Paiements en attente"
+          value={String(total)}
+          hint={`${totalPages} page${totalPages > 1 ? "s" : ""} au total`}
+          icon={<Clock className="h-4 w-4 text-amber-500" />}
+        />
+        <Stat
+          label="Montant en attente"
+          value={formatFCFA(totalAmount)}
+          hint="Somme des montants non confirmés"
+          icon={<CreditCard className="h-4 w-4 text-muted-foreground" />}
+        />
+        <Stat
+          label="Demandes anciennes (> 30 j)"
+          value={String(stale)}
+          hint={stale > 0 ? "À traiter en priorité" : "Aucune demande ancienne"}
+          icon={<AlertCircle className="h-4 w-4 text-amber-500" />}
+        />
       </div>
 
       <Card>
         <CardContent className="flex flex-wrap items-center gap-2 p-4">
-          <Input placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
-          <Select value={statut} onValueChange={setStatut}>
-            <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tous">Tous statuts</SelectItem>
-              <SelectItem value="payé">Payé</SelectItem>
-              <SelectItem value="en attente">En attente</SelectItem>
-              <SelectItem value="échoué">Échoué</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={mode} onValueChange={setMode}>
-            <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tous">Tous modes</SelectItem>
-              <SelectItem value="1x">1×</SelectItem>
-              <SelectItem value="2x">2×</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="relative max-w-xs flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher (formation, id)…"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(1);
+              }}
+              className="pl-9"
+            />
+          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Apprenant</TableHead>
-                <TableHead>Formation</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Mode</TableHead>
-                <TableHead>Réduction</TableHead>
-                <TableHead>Montant</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium">{p.apprenantNom}</TableCell>
-                  <TableCell className="text-muted-foreground">{p.formationTitre}</TableCell>
-                  <TableCell className="text-muted-foreground">{formatDate(p.date)}</TableCell>
-                  <TableCell>{p.mode}</TableCell>
-                  <TableCell>{p.reduction > 0 ? `${p.reduction}%` : "—"}</TableCell>
-                  <TableCell className="font-medium">{formatFCFA(p.montant)}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={p.statut === "payé" ? "secondary" : "outline"}
-                      className={p.statut === "échoué" ? "border-destructive text-destructive" : ""}
-                    >
-                      {p.statut}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {p.statut !== "payé" ? (
-                      <Button size="sm" variant="ghost" onClick={() => toast.success("Marqué comme payé")}>Marquer payé</Button>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
+              <AlertCircle className="h-6 w-6" />
+              <p className="text-sm">{error}</p>
+              <Button variant="outline" size="sm" onClick={load}>
+                Réessayer
+              </Button>
+            </div>
+          ) : payments.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
+              <CheckCircle2 className="h-8 w-8" />
+              <p className="text-sm">Aucun paiement en attente.</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Formation</TableHead>
+                  <TableHead>Utilisateur</TableHead>
+                  <TableHead>Inscrit le</TableHead>
+                  <TableHead>Montant</TableHead>
+                  <TableHead>Mode</TableHead>
+                  <TableHead>En attente depuis</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {payments.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell className="font-medium">{p.formationTitre}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {p.userId.slice(0, 8)}…
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(p.enrolledAt)}
+                    </TableCell>
+                    <TableCell className="font-medium">{formatFCFA(p.amountPaid ?? 0)}</TableCell>
+                    <TableCell>
+                      {p.paymentMethod ? (
+                        <Badge variant="outline">{p.paymentMethod}</Badge>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={
+                          p.daysSinceEnrollment > 30
+                            ? "border-amber-300 text-amber-700 bg-amber-50"
+                            : ""
+                        }
+                      >
+                        {p.daysSinceEnrollment} j
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+                          onClick={() => openAction(p, "confirm")}
+                        >
+                          <Check className="h-4 w-4" /> Confirmer
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-52">
+                            <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                              {p.formationTitre}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="gap-2"
+                              onClick={() => openAction(p, "cancel")}
+                            >
+                              <XCircle className="h-4 w-4 text-rose-500" /> Annuler le paiement
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="gap-2"
+                              onClick={() => openAction(p, "suspend")}
+                            >
+                              <Ban className="h-4 w-4 text-amber-500" /> Suspendre l'inscription
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="gap-2"
+                              onClick={() => openAction(p, "reactivate")}
+                            >
+                              <RotateCcw className="h-4 w-4 text-blue-500" /> Réactiver
+                              l'inscription
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+
+          {!loading && !error && totalPages > 1 && (
+            <div className="flex items-center justify-between border-t px-4 py-3">
+              <span className="text-sm text-muted-foreground">
+                {total} transaction{total > 1 ? "s" : ""} — page {page}/{totalPages}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Précédent
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Suivant
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      {/* ── Dialog d'action ─────────────────────────── */}
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {action === "confirm" && "Confirmer le paiement"}
+              {action === "cancel" && "Annuler le paiement"}
+              {action === "suspend" && "Suspendre l'inscription"}
+              {action === "reactivate" && "Réactiver l'inscription"}
+            </DialogTitle>
+            <DialogDescription>
+              {target && (
+                <>
+                  {target.formationTitre} — {formatFCFA(target.amountPaid ?? 0)} — inscription du{" "}
+                  {formatDate(target.enrolledAt)}.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          {action === "confirm" && (
+            <div className="grid gap-2">
+              <label className="text-sm font-medium" htmlFor="p-txid">
+                ID de transaction (optionnel)
+              </label>
+              <Input
+                id="p-txid"
+                placeholder="Référence de paiement"
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+              />
+            </div>
+          )}
+
+          {(action === "cancel" || action === "suspend") && (
+            <div className="grid gap-2">
+              <label className="text-sm font-medium" htmlFor="p-reason">
+                Motif (optionnel)
+              </label>
+              <Input
+                id="p-reason"
+                placeholder="Ex. : paiement échoué, doublon…"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={submitting}>
+              Annuler
+            </Button>
+            <Button
+              variant={
+                action === "confirm" ? "default" : action === "cancel" ? "destructive" : "outline"
+              }
+              onClick={handleSubmit}
+              disabled={submitting}
+              className={
+                action === "suspend" || action === "reactivate"
+                  ? "border-blue-300 text-blue-700 hover:bg-blue-50"
+                  : ""
+              }
+            >
+              {submitting && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+              {action === "confirm" && "Confirmer le paiement"}
+              {action === "cancel" && "Annuler"}
+              {action === "suspend" && "Suspendre"}
+              {action === "reactivate" && "Réactiver"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
