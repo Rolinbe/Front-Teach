@@ -18,6 +18,9 @@ import {
   MessagesSquare,
   FolderKanban,
   ScrollText,
+  Award,
+  Trophy,
+  Download,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +35,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useRole } from "@/lib/role-context";
+import { useI18n } from "@/lib/i18n";
 import { logout } from "@/api/auth";
 // import { teachLogo } from "../assets/img/teach.png";
 
@@ -39,6 +43,9 @@ const itemsApprenant = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Formations", url: "/app/formations", icon: BookOpen },
   { titre: "Progression", url: "/app/progression", icon: TrendingUp },
+  { titre: "Certificats", url: "/app/certificats", icon: Award },
+  { titre: "Récompenses", url: "/app/gamification", icon: Trophy },
+  { titre: "Hors-ligne", url: "/app/offline", icon: Download },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
   { titre: "Mentorat", url: "/app/mentorat", icon: MessageCircle },
   { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
@@ -70,14 +77,16 @@ const itemsAdmin = [
 
 export function AppSidebar() {
   const { role, clearUser } = useRole();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const items = role === "admin" ? itemsAdmin : role === "mentor" ? itemsMentor : itemsApprenant;
   const isActive = (url: string) =>
     url === "/app/dashboard" ? pathname === url : pathname.startsWith(url);
-  const sectionLabel =
-    role === "admin" ? "Administration" : role === "mentor" ? "Espace mentor" : "Mon espace";
+  const sectionLabel = t(
+    role === "admin" ? "Administration" : role === "mentor" ? "Espace mentor" : "Mon espace",
+  );
 
   const handleLogout = async () => {
     await logout();
@@ -116,7 +125,7 @@ export function AppSidebar() {
                   >
                     <Link to={item.url} className="flex items-center gap-2">
                       <item.icon className="h-4 w-4" />
-                      <span>{item.titre}</span>
+                      <span>{t(item.titre)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -135,7 +144,7 @@ export function AppSidebar() {
               className="text-white/60 hover:text-white hover:bg-white/10"
             >
               <LogOut className="h-4 w-4" />
-              <span>Se déconnecter</span>
+              <span>{t("Se déconnecter")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

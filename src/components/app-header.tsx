@@ -1,4 +1,4 @@
-import { Bell, LogOut, Search } from "lucide-react";
+import { Bell, LogOut, Search, Languages } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRole } from "@/lib/role-context";
+import { useI18n } from "@/lib/i18n";
 import { logout } from "@/api/auth";
 import { getOptimizedImageUrl } from "@/api/cloudinary";
 
 export function AppHeader() {
   const { user, userName, clearUser } = useRole();
+  const { locale, setLocale, t } = useI18n();
   const navigate = useNavigate();
 
   const initials = userName
@@ -35,9 +37,19 @@ export function AppHeader() {
       <SidebarTrigger />
       <div className="relative hidden flex-1 max-w-md sm:block">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input placeholder="Rechercher une formation, un module…" className="pl-8 bg-white/70" />
+        <Input placeholder={t("Rechercher une formation, un module…")} className="pl-8 bg-white/70" />
       </div>
       <div className="ml-auto flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1 text-xs font-medium"
+          onClick={() => setLocale(locale === "FR" ? "MG" : "FR")}
+          aria-label="Changer de langue"
+        >
+          <Languages className="h-3.5 w-3.5" />
+          {locale === "FR" ? "MG" : "FR"}
+        </Button>
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">
             <Bell className="h-4 w-4" />
@@ -66,11 +78,11 @@ export function AppHeader() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
-              <Link to="/app/profil">Profil</Link>
+              <Link to="/app/profil">{t("Profil")}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
-              Déconnexion
+              {t("Déconnexion")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

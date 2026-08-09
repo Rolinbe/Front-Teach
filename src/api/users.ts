@@ -281,8 +281,8 @@ export async function deleteUser(userId: string): Promise<void> {
 }
 
 export async function getProfile(): Promise<UserProfile> {
-  const res = await request<{ success: boolean; data: UserProfile }>(`/user/me`);
-  return res.data;
+  const res = await request<{ data?: UserProfile } | UserProfile>(`/user/me`);
+  return "data" in (res as object) ? (res as { data: UserProfile }).data : (res as UserProfile);
 }
 
 export interface UpdateProfilePayload {
@@ -300,10 +300,10 @@ export interface UpdateProfilePayload {
 }
 
 export async function updateProfile(payload: UpdateProfilePayload): Promise<UserProfile> {
-  const res = await request<{ success: boolean; data: UserProfile }>(`/user/me`, {
+  const res = await request<{ data?: UserProfile } | UserProfile>(`/user/me`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return res.data;
+  return "data" in (res as object) ? (res as { data: UserProfile }).data : (res as UserProfile);
 }

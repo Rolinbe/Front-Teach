@@ -14,10 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getApprenantDetail, sendFeedback, type CoachApprenantDetail } from "@/api/coach";
+import {
+  getApprenantDetail,
+  sendFeedback,
+  validateProgression,
+  type CoachApprenantDetail,
+  type ApprenantProgression,
+} from "@/api/coach";
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
-import { Send } from "lucide-react";
+import { BadgeCheck, Send } from "lucide-react";
 
 export const Route = createFileRoute("/app/mentor/apprenants/$id")({
   head: () => ({ meta: [{ title: "Apprenant — Teach" }] }),
@@ -44,6 +50,7 @@ function ApprenantDetail() {
   const [contenu, setContenu] = useState("");
   const [formationId, setFormationId] = useState<string>("");
   const [sending, setSending] = useState(false);
+  const [validating, setValidating] = useState<string | null>(null);
 
   const load = () => {
     setLoading(true);
@@ -86,6 +93,21 @@ function ApprenantDetail() {
 
   const fullName = `${apprenant.prenom} ${apprenant.nom}`;
 
+  const handleToggleValidation = async (p: ApprenantProgression) => {
+    setValidating(p.progressionId);
+    try {
+      await validateProgression(p.progressionId, { valide: !p.validationMentor });
+      toast.success(p.validationMentor ? "Validation révoquée" : "Niveau validé");
+      load();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Erreur lors de la validation de la progression",
+      );
+    } finally {
+      setValidating(null);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -122,6 +144,19 @@ function ApprenantDetail() {
                   )}
                   <span>{Math.round((p.tempsTotalPasse ?? 0) / 60)} min passées</span>
                 </div>
+                <Button
+                  size="sm"
+                  variant={p.validationMentor ? "outline" : "default"}
+                  disabled={validating === p.progressionId}
+                  onClick={() => handleToggleValidation(p)}
+                >
+                  <BadgeCheck className="mr-1 h-4 w-4" />
+                  {validating === p.progressionId
+                    ? "Enregistrement…"
+                    : p.validationMentor
+                      ? "Révoquer la validation"
+                      : "Valider le niveau"}
+                </Button>
               </div>
             ))}
           </CardContent>
@@ -228,6 +263,39 @@ function ApprenantDetail() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Résultats des quiz</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {apprenant.quizs.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Aucun quiz passé pour l'instant.
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {apprenant.quizs.map((q) => (
+                <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium">{q.quizTitre}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {q.formationTitre ?? "—"} · {formatDate(q.date)} · Tentative{" "}
+                      {q.nbTentative}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{q.pourcentage}%</span>
+                    <Badge variant={q.reussi ? "secondary" : "outline"}>
+                      {q.reussi ? "Réussi" : "À retravailler"}
+                    </Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </>
   );
 }

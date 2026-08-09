@@ -8,9 +8,19 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Accordion,
   AccordionContent,
@@ -28,6 +38,16 @@ import {
   type Support,
 } from "@/api/cours";
 import {
+  checkEnrollment,
+  createEnrollment,
+  payerEnrollment,
+  EnrollmentsApiError,
+  type CheckEnrollmentResult,
+} from "@/api/enrollments";
+import { formatFCFA } from "@/lib/format";
+import { toast } from "sonner";
+import { OfflineDownloadButton } from "@/components/offline-download-button";
+import {
   ArrowLeft,
   FileText,
   FileAudio,
@@ -41,6 +61,12 @@ import {
   Loader2,
   AlertCircle,
   BookOpen,
+  CheckCircle2,
+  UserPlus,
+  CreditCard,
+  Smartphone,
+  Landmark,
+  Wallet,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id")({
@@ -134,10 +160,140 @@ function VideoPreviewDialog({
 }
 
 // ─────────────────────────────────────────────
+// DIALOG : Paiement d'inscription (US-014)
+// ─────────────────────────────────────────────
+
+const METHODES_PAIEMENT = [
+  {
+    value: "MOBILE_MONEY",
+    label: "Mobile Money (MVola, Orange Money)",
+    icon: <Smartphone className="h-4 w-4" />,
+  },
+  { value: "CARD", label: "Carte bancaire", icon: <CreditCard className="h-4 w-4" /> },
+  { value: "BANK_TRANSFER", label: "Virement bancaire", icon: <Landmark className="h-4 w-4" /> },
+  { value: "MANUAL", label: "Manuel / Espèces", icon: <Wallet className="h-4 w-4" /> },
+];
+
+function PaymentDialog({
+  open,
+  onOpenChange,
+  enrollmentId,
+  amount,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  enrollmentId: string;
+  amount?: number | null;
+  onSuccess: () => void;
+}) {
+  const [method, setMethod] = useState("MOBILE_MONEY");
+  const [transactionId, setTransactionId] = useState("");
+  const [paying, setPaying] = useState(false);
+
+  const handlePay = async () => {
+    setPaying(true);
+    try {
+      await payerEnrollment(enrollmentId, {
+        paymentMethod: method,
+        transactionId: transactionId.trim() || undefined,
+      });
+      toast.success("Paiement effectué. Tu as maintenant accès à la formation.");
+      onSuccess();
+      onOpenChange(false);
+    } catch (err: any) {
+      toast.error(
+        err instanceof EnrollmentsApiError ? err.message : "Erreur lors du paiement.",
+      );
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Payer ton inscription</DialogTitle>
+          <DialogDescription>
+            {amount ? (
+              <>
+                Montant à régler : <span className="font-medium text-foreground">{formatFCFA(amount)}</span>.
+              </>
+            ) : (
+              "Finalise le règlement pour débloquer l'accès à la formation."
+            )}{" "}
+            Paiement simulé (démo) — aucun montant ne sera réellement débité.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Méthode de paiement</Label>
+            <Select value={method} onValueChange={setMethod}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Choisir une méthode" />
+              </SelectTrigger>
+              <SelectContent>
+                {METHODES_PAIEMENT.map((m) => (
+                  <SelectItem key={m.value} value={m.value} className="gap-2">
+                    <span className="flex items-center gap-2">
+                      {m.icon}
+                      {m.label}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Référence de transaction (optionnel)</Label>
+            <Input
+              placeholder="Ex : MV-8A2F91..."
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={paying}>
+            Annuler
+          </Button>
+          <Button onClick={handlePay} disabled={paying}>
+            {paying ? (
+              <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+            ) : (
+              <CreditCard className="mr-1 h-4 w-4" />
+            )}
+            Payer {amount ? formatFCFA(amount) : ""}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
 // COMPOSANT : Carte support (lecture apprenant)
 // ─────────────────────────────────────────────
 
-function SupportRow({ support, locked }: { support: Support; locked: boolean }) {
+function SupportRow({
+  support,
+  locked,
+  coursId,
+  coursTitre,
+  moduleTitre,
+  formationTitre,
+}: {
+  support: Support;
+  locked: boolean;
+  coursId?: string | null;
+  coursTitre?: string | null;
+  moduleTitre?: string | null;
+  formationTitre?: string | null;
+}) {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const cfg = TYPE_SUPPORT_CONFIG[support.type?.toUpperCase()] ?? {
@@ -199,6 +355,16 @@ function SupportRow({ support, locked }: { support: Support; locked: boolean }) 
             {accessCfg.icon}
             {accessCfg.label}
           </Badge>
+          <OfflineDownloadButton
+            support={support}
+            coursId={coursId}
+            coursTitre={coursTitre}
+            moduleTitre={moduleTitre}
+            formationTitre={formationTitre}
+            showLabel={false}
+            size="icon"
+            variant="ghost"
+          />
         </div>
       </div>
 
@@ -213,7 +379,15 @@ function SupportRow({ support, locked }: { support: Support; locked: boolean }) 
 // COMPOSANT : Ligne cours + ses supports
 // ─────────────────────────────────────────────
 
-function CoursRow({ cours }: { cours: CoursDetail }) {
+function CoursRow({
+  cours,
+  moduleTitre,
+  formationTitre,
+}: {
+  cours: CoursDetail;
+  moduleTitre?: string | null;
+  formationTitre?: string | null;
+}) {
   const locked = !cours.estDebloque && !cours.estGratuit;
 
   return (
@@ -247,7 +421,15 @@ function CoursRow({ cours }: { cours: CoursDetail }) {
           {[...cours.supports]
             .sort((a, b) => a.ordre - b.ordre)
             .map((s) => (
-              <SupportRow key={s.id} support={s} locked={locked} />
+              <SupportRow
+                key={s.id}
+                support={s}
+                locked={locked}
+                coursId={cours.id}
+                coursTitre={cours.titre}
+                moduleTitre={moduleTitre}
+                formationTitre={formationTitre}
+              />
             ))}
         </div>
       ) : (
@@ -276,6 +458,44 @@ function FormationDetail() {
   const [coursByModule, setCoursByModule] = useState<Record<string, CoursDetail[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [enrollment, setEnrollment] = useState<CheckEnrollmentResult | null>(null);
+  const [enrolling, setEnrolling] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+
+  useEffect(() => {
+    if (isModuleChild) return;
+    checkEnrollment(id)
+      .then(setEnrollment)
+      .catch(() => setEnrollment(null));
+  }, [id, isModuleChild]);
+
+  async function handleEnroll() {
+    setEnrolling(true);
+    try {
+      await createEnrollment(id);
+      const fresh = await checkEnrollment(id);
+      setEnrollment(fresh);
+      if (fresh?.isEnrolled && fresh.paymentStatus === "PENDING") {
+        toast.success("Inscription enregistrée. Il reste le paiement à régler.");
+        setPayOpen(true);
+      } else {
+        toast.success("Inscription réussie ! Tu as accès à la formation.");
+      }
+    } catch (err: any) {
+      toast.error(
+        err instanceof EnrollmentsApiError ? err.message : "Erreur lors de l'inscription.",
+      );
+    } finally {
+      setEnrolling(false);
+    }
+  }
+
+  const handlePaymentSuccess = () => {
+    checkEnrollment(id)
+      .then(setEnrollment)
+      .catch(() => undefined);
+  };
 
   useEffect(() => {
     if (isModuleChild) return;
@@ -356,6 +576,50 @@ function FormationDetail() {
         </div>
       )}
 
+      {!loading && !error && formation?.statut === "PUBLIE" && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className="min-w-0">
+              <div className="font-medium">
+                {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING" ? (
+                  <span className="flex items-center gap-2 text-amber-600">
+                    <CreditCard className="h-5 w-5" /> Paiement en attente
+                  </span>
+                ) : enrollment?.isEnrolled ? (
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600" /> Tu es inscrit à cette formation
+                  </span>
+                ) : (
+                  "Rejoins cette formation pour accéder à tous les modules."
+                )}
+              </div>
+              <div className="mt-0.5 text-sm text-muted-foreground">
+                {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING"
+                  ? "Ton inscription est en attente de paiement. Une fois réglée, l'accès aux modules sera débloqué."
+                  : enrollment?.isEnrolled
+                    ? "Tu peux maintenant lire les modules et suivre ta progression."
+                    : "L'inscription est gratuite et donne un accès immédiat."}
+              </div>
+            </div>
+            {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING" ? (
+              <Button onClick={() => setPayOpen(true)}>
+                <CreditCard className="mr-1 h-4 w-4" />
+                Payer maintenant
+              </Button>
+            ) : !enrollment?.isEnrolled ? (
+              <Button onClick={handleEnroll} disabled={enrolling}>
+                {enrolling ? (
+                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                ) : (
+                  <UserPlus className="mr-1 h-4 w-4" />
+                )}
+                S'inscrire
+              </Button>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
+
       {!loading && !error && (
         <Card>
           <CardContent className="p-2">
@@ -390,7 +654,12 @@ function FormationDetail() {
                       ) : (
                         <div className="divide-y rounded-md border">
                           {cours.map((c) => (
-                            <CoursRow key={c.id} cours={c} />
+                            <CoursRow
+                              key={c.id}
+                              cours={c}
+                              moduleTitre={module.titre}
+                              formationTitre={formation?.titre}
+                            />
                           ))}
                         </div>
                       )}
@@ -401,6 +670,16 @@ function FormationDetail() {
             </Accordion>
           </CardContent>
         </Card>
+      )}
+
+      {enrollment?.isEnrolled && enrollment.enrollmentId && (
+        <PaymentDialog
+          open={payOpen}
+          onOpenChange={setPayOpen}
+          enrollmentId={enrollment.enrollmentId}
+          amount={enrollment.amountPaid}
+          onSuccess={handlePaymentSuccess}
+        />
       )}
     </>
   );

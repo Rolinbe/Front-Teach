@@ -15,6 +15,8 @@ import {
 } from "@/api/cours";
 import { PdfPreview } from "@/components/pdf-preview";
 import { CreateQuizDialog } from "@/components/quiz-create-dialog";
+import { OfflineDownloadButton } from "@/components/offline-download-button";
+import { getOfflineSupport } from "@/lib/offline";
 import { useRole } from "@/lib/role-context";
 import {
   FileText,
@@ -32,6 +34,7 @@ import {
   FileDown,
   BookOpenCheck,
   HelpCircle,
+  WifiOff,
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id/modules/$moduleId")({
@@ -76,10 +79,12 @@ function SupportReader({ support }: { support: Support }) {
 
   const [text, setText] = useState<string | null>(null);
   const [textError, setTextError] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     setText(null);
     setTextError(false);
+    setOffline(false);
     if (type !== "TEXTE" || !url) return;
 
     let cancelled = false;
@@ -92,13 +97,28 @@ function SupportReader({ support }: { support: Support }) {
         if (!cancelled) setText(content);
       })
       .catch(() => {
-        if (!cancelled) setTextError(true);
+        if (cancelled) return;
+        // Repli hors-ligne : lire le contenu téléchargé dans IndexedDB
+        getOfflineSupport(support.id)
+          .then((record) => {
+            if (!record) throw new Error("non enregistré");
+            return record.blob.text();
+          })
+          .then((content) => {
+            if (!cancelled) {
+              setText(content);
+              setOffline(true);
+            }
+          })
+          .catch(() => {
+            if (!cancelled) setTextError(true);
+          });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [url, type]);
+  }, [url, type, support.id]);
 
   if (!url) {
     return (
@@ -167,9 +187,16 @@ function SupportReader({ support }: { support: Support }) {
     }
 
     return (
-      <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-lg border bg-muted/20 p-5 font-mono text-sm leading-relaxed">
-        {text}
-      </pre>
+      <div className="space-y-2">
+        {offline && (
+          <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-700">
+            <WifiOff className="h-3.5 w-3.5" /> Affiché depuis ta copie hors-ligne.
+          </div>
+        )}
+        <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-lg border bg-muted/20 p-5 font-mono text-sm leading-relaxed">
+          {text}
+        </pre>
+      </div>
     );
   }
 
@@ -362,10 +389,18 @@ function ModulePage() {
                       .sort((a, b) => a.ordre - b.ordre)
                       .map((support) => (
                         <div key={support.id} className="space-y-1.5">
-                          <p className="flex items-center gap-2 text-sm font-medium">
-                            {iconForSupportType(support.type)}
-                            {support.titre}
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="flex items-center gap-2 text-sm font-medium">
+                              {iconForSupportType(support.type)}
+                              {support.titre}
+                            </p>
+                            <OfflineDownloadButton
+                              support={support}
+                              coursId={active.id}
+                              coursTitre={active.titre}
+                              moduleTitre={module?.titre}
+                            />
+                          </div>
                           <SupportReader support={support} />
                         </div>
                       ))}

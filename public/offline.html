@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hors-ligne — Teach</title>
+    <meta name="theme-color" content="#0f172a" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: linear-gradient(180deg, #0f172a, #123c4e);
+        color: #e2e8f0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        text-align: center;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        padding: 40px 32px;
+      }
+      .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #1e3a5f, #14b8a6);
+        font-size: 36px;
+        font-weight: 800;
+        color: #fff;
+      }
+      h1 { margin: 0 0 10px; font-size: 20px; }
+      p { margin: 0 0 24px; color: #94a3b8; font-size: 14px; line-height: 1.6; }
+      .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: #14b8a6;
+        color: #042f2e;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      a { color: #5eead4; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="logo">T</div>
+      <h1>Tu es hors-ligne</h1>
+      <p>
+        La connexion internet est momentanément indisponible. Tes contenus téléchargés restent
+        accessibles depuis la page «&nbsp;Accès hors-ligne&nbsp;».
+      </p>
+      <a class="btn" href="/app/offline">Accéder à mes contenus hors-ligne</a>
+    </div>
+  </body>
+</html>

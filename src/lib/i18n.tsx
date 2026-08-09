@@ -1,0 +1,65 @@
+// src/lib/i18n.tsx
+// Contexte de traduction Français / Malagasy (US-023).
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { fetchTraductions, type Locale } from "@/api/i18n";
+
+const LOCALE_KEY = "teach_locale";
+
+interface I18nCtx {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: (cle: string) => string;
+}
+
+const Ctx = createContext<I18nCtx | null>(null);
+
+function readLocale(): Locale {
+  if (typeof window === "undefined") return "FR";
+  try {
+    return window.localStorage.getItem(LOCALE_KEY) === "MG" ? "MG" : "FR";
+  } catch {
+    return "FR";
+  }
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(readLocale);
+  const [traductions, setTraductions] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (locale === "FR") {
+      setTraductions({});
+      return;
+    }
+    let cancelled = false;
+    fetchTraductions(locale)
+      .then((data) => {
+        if (!cancelled) setTraductions(data.traductions);
+      })
+      .catch(() => {
+        if (!cancelled) setTraductions({});
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
+
+  const setLocale = (l: Locale) => {
+    try {
+      window.localStorage.setItem(LOCALE_KEY, l);
+    } catch {
+      // stockage indisponible : on garde la locale en mémoire
+    }
+    setLocaleState(l);
+  };
+
+  const t = (cle: string) => traductions[cle] ?? cle;
+
+  return <Ctx.Provider value={{ locale, setLocale, t }}>{children}</Ctx.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
+  return ctx;
+}
