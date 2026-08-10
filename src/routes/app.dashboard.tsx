@@ -16,11 +16,13 @@ import {
   progression,
 } from "@/lib/mock/data";
 import { formatFCFA, formatDateTime } from "@/lib/format";
+import { listConsignes, type Consigne } from "@/api/consignes";
 import {
-  listConsignes,
-  type Consigne,
-} from "@/api/consignes";
-import { listApprenants, listMyFeedbacks, type CoachApprenant, type CoachFeedback } from "@/api/coach";
+  listApprenants,
+  listMyFeedbacks,
+  type CoachApprenant,
+  type CoachFeedback,
+} from "@/api/coach";
 import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
 import { listNotifications, type AppNotification } from "@/api/notifications";
 import { listFormations, listMyFormations, type Formation } from "@/api/formations";
@@ -474,7 +476,13 @@ function DashMentor() {
       <WelcomeBanner
         titre="Espace mentor"
         description="Vue d'ensemble de tes formations et de tes apprenants."
-      />
+      >
+        <Button asChild size="sm" className="bg-white text-primary shadow hover:bg-white/90">
+          <Link to="/app/mentor/formations">
+            Gérer mes formations <ArrowRight className="ml-1 h-3 w-3" />
+          </Link>
+        </Button>
+      </WelcomeBanner>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Apprenants suivis"
@@ -515,9 +523,7 @@ function DashMentor() {
                     <Badge variant="secondary">{f.niveau}</Badge>
                   </div>
                   <div className="mt-1 truncate font-medium">{f.titre}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {f.totalInscrits} inscrit(s)
-                  </div>
+                  <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formations/$id" params={{ id: f.id }}>
@@ -527,7 +533,12 @@ function DashMentor() {
               </div>
             ))
           ) : (
-            <div className="text-sm text-muted-foreground">Tu n'as pas encore de formation.</div>
+            <div className="flex flex-col items-center justify-center gap-2 py-4 text-muted-foreground">
+              <p className="text-sm">Tu n'as pas encore de formation.</p>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/app/mentor/formations">Créer ta première formation</Link>
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -553,9 +564,7 @@ function DashFormateur() {
   }, []);
 
   const totalInscrits =
-    myFormations !== null
-      ? myFormations.reduce((acc, f) => acc + f.totalInscrits, 0)
-      : null;
+    myFormations !== null ? myFormations.reduce((acc, f) => acc + f.totalInscrits, 0) : null;
   const notes = myFormations !== null ? myFormations.filter((f) => f.noteMoyenne != null) : null;
   const noteMoyenne =
     notes !== null
@@ -617,14 +626,10 @@ function DashFormateur() {
                     <Badge variant="secondary">{f.niveau}</Badge>
                   </div>
                   <div className="mt-1 truncate font-medium">{f.titre}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {f.totalInscrits} inscrit(s)
-                  </div>
+                  <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
-                  <Link to="/app/formateur/formations">
-                    Gérer
-                  </Link>
+                  <Link to="/app/formateur/formations">Gérer</Link>
                 </Button>
               </div>
             ))
@@ -632,9 +637,7 @@ function DashFormateur() {
             <div className="flex flex-col items-center justify-center gap-2 py-4 text-muted-foreground">
               <p className="text-sm">Tu n'as pas encore de formation.</p>
               <Button asChild size="sm" variant="outline">
-                <Link to="/app/formateur/formations">
-                  Créer ta première formation
-                </Link>
+                <Link to="/app/formateur/formations">Créer ta première formation</Link>
               </Button>
             </div>
           )}

@@ -38,6 +38,7 @@ import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id
 import { Route as AppForumPostIdRouteImport } from './routes/app.forum.$postId'
 import { Route as AppMentorContenusRouteImport } from './routes/app.mentor.contenus'
 import { Route as AppMentorFeedbackRouteImport } from './routes/app.mentor.feedback'
+import { Route as AppMentorFormationsRouteImport } from './routes/app.mentor.formations'
 import { Route as AppMentorApprenantsIndexRouteImport } from './routes/app.mentor.apprenants.index'
 import { Route as AppMentorApprenantsIdRouteImport } from './routes/app.mentor.apprenants.$id'
 import { Route as AppFormationsIdModulesModuleIdRouteImport } from './routes/app.formations.$id.modules.$moduleId'
@@ -188,6 +189,11 @@ const AppMentorFeedbackRoute = AppMentorFeedbackRouteImport.update({
   path: '/mentor/feedback',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMentorFormationsRoute = AppMentorFormationsRouteImport.update({
+  id: '/mentor/formations',
+  path: '/mentor/formations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMentorApprenantsIndexRoute =
   AppMentorApprenantsIndexRouteImport.update({
     id: '/mentor/apprenants/',
@@ -241,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
@@ -275,6 +282,7 @@ export interface FileRoutesByTo {
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants': typeof AppMentorApprenantsIndexRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
@@ -348,6 +357,7 @@ export interface FileRouteTypes {
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
@@ -382,6 +392,7 @@ export interface FileRouteTypes {
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants'
@@ -417,6 +428,7 @@ export interface FileRouteTypes {
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
@@ -636,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMentorFeedbackRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/mentor/formations': {
+      id: '/app/mentor/formations'
+      path: '/mentor/formations'
+      fullPath: '/app/mentor/formations'
+      preLoaderRoute: typeof AppMentorFormationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/mentor/apprenants/': {
       id: '/app/mentor/apprenants/'
       path: '/mentor/apprenants'
@@ -731,6 +750,7 @@ interface AppRouteChildren {
   AppFormationsIdRoute: typeof AppFormationsIdRouteWithChildren
   AppMentorContenusRoute: typeof AppMentorContenusRoute
   AppMentorFeedbackRoute: typeof AppMentorFeedbackRoute
+  AppMentorFormationsRoute: typeof AppMentorFormationsRoute
   AppFormationsIndexRoute: typeof AppFormationsIndexRoute
   AppMentorApprenantsIdRoute: typeof AppMentorApprenantsIdRoute
   AppMentorApprenantsIndexRoute: typeof AppMentorApprenantsIndexRoute
@@ -760,6 +780,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFormationsIdRoute: AppFormationsIdRouteWithChildren,
   AppMentorContenusRoute: AppMentorContenusRoute,
   AppMentorFeedbackRoute: AppMentorFeedbackRoute,
+  AppMentorFormationsRoute: AppMentorFormationsRoute,
   AppFormationsIndexRoute: AppFormationsIndexRoute,
   AppMentorApprenantsIdRoute: AppMentorApprenantsIdRoute,
   AppMentorApprenantsIndexRoute: AppMentorApprenantsIndexRoute,

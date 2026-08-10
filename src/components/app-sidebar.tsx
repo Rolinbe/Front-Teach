@@ -58,6 +58,7 @@ const itemsMentor = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Mes apprenants", url: "/app/mentor/apprenants", icon: Users },
   { titre: "Feedback", url: "/app/mentor/feedback", icon: ClipboardList },
+  { titre: "Mes formations", url: "/app/mentor/formations", icon: BookOpen },
   { titre: "Contenus", url: "/app/mentor/contenus", icon: FileText },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
   { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
