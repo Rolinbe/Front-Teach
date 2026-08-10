@@ -16,7 +16,11 @@ import {
   progression,
 } from "@/lib/mock/data";
 import { formatFCFA, formatDateTime } from "@/lib/format";
-import { listConsignes, type Consigne } from "@/api/consignes";
+import {
+  listConsignes,
+  type Consigne,
+} from "@/api/consignes";
+import { listApprenants, listMyFeedbacks, type CoachApprenant, type CoachFeedback } from "@/api/coach";
 import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
 import { listNotifications, type AppNotification } from "@/api/notifications";
 import { listFormations, listMyFormations, type Formation } from "@/api/formations";
@@ -36,6 +40,7 @@ import {
   TrendingUp,
   ArrowRight,
   Loader2,
+  MessageSquareText,
 } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
@@ -147,6 +152,7 @@ function Dashboard() {
 
   if (role === "apprenant") return <DashApprenant userName={userName} />;
   if (role === "mentor") return <DashMentor />;
+  if (role === "formateur") return <DashFormateur />;
   return <DashAdmin />;
 }
 
@@ -159,6 +165,7 @@ function DashApprenant({ userName }: { userName: string }) {
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [formationsById, setFormationsById] = useState<Record<string, Formation>>({});
   const [notifs, setNotifs] = useState<AppNotification[] | null>(null);
+  const [feedbacks, setFeedbacks] = useState<CoachFeedback[] | null>(null);
   const [nextConsigne, setNextConsigne] = useState<Consigne | null>(null);
   const [consignesLoaded, setConsignesLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -170,14 +177,16 @@ function DashApprenant({ userName }: { userName: string }) {
       listFormations({ page: 1, limit: 100 }),
       listNotifications(),
       listConsignes(),
+      listMyFeedbacks(),
     ]).then((results) => {
       if (!mounted) return;
-      const [enrollRes, formRes, notifRes, consRes] = results;
+      const [enrollRes, formRes, notifRes, consRes, feedbackRes] = results;
       if (enrollRes.status === "fulfilled") setEnrollments(enrollRes.value.enrollments);
       if (formRes.status === "fulfilled") {
         setFormationsById(Object.fromEntries(formRes.value.data.map((f) => [f.id, f])));
       }
       if (notifRes.status === "fulfilled") setNotifs(notifRes.value);
+      if (feedbackRes.status === "fulfilled") setFeedbacks(feedbackRes.value);
       if (consRes.status === "fulfilled") {
         setConsignesLoaded(true);
         const now = new Date();
@@ -372,6 +381,35 @@ function DashApprenant({ userName }: { userName: string }) {
               )}
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <MessageSquareText className="h-4 w-4" /> Retours de mon mentor
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {feedbacks && feedbacks.length ? (
+                feedbacks.slice(0, 3).map((f) => (
+                  <div key={f.id} className="rounded-lg border p-3 text-sm">
+                    <div className="font-medium">{f.coachNom}</div>
+                    {f.formationTitre ? (
+                      <div className="text-xs text-muted-foreground">{f.formationTitre}</div>
+                    ) : null}
+                    <p className="mt-1 text-muted-foreground">{f.contenu}</p>
+                    <div className="mt-1 text-xs text-muted-foreground/70">
+                      {formatDateTime(f.createdAt)}
+                    </div>
+                  </div>
+                ))
+              ) : feedbacks ? (
+                <div className="text-sm text-muted-foreground">Aucun retour pour l'instant.</div>
+              ) : (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </>
@@ -381,25 +419,26 @@ function DashApprenant({ userName }: { userName: string }) {
 function DashMentor() {
   const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
   const [sessions, setSessions] = useState<Consigne[] | null>(null);
+  const [apprenants, setApprenants] = useState<CoachApprenant[] | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    Promise.allSettled([listMyFormations({ page: 1, limit: 50 }), listConsignes()]).then(
-      (results) => {
-        if (!mounted) return;
-        const [fRes, cRes] = results;
-        if (fRes.status === "fulfilled") setMyFormations(fRes.value.data);
-        if (cRes.status === "fulfilled") setSessions(cRes.value);
-      },
-    );
+    Promise.allSettled([
+      listMyFormations({ page: 1, limit: 50 }),
+      listConsignes(),
+      listApprenants(),
+    ]).then((results) => {
+      if (!mounted) return;
+      const [fRes, cRes, aRes] = results;
+      if (fRes.status === "fulfilled") setMyFormations(fRes.value.data);
+      if (cRes.status === "fulfilled") setSessions(cRes.value);
+      if (aRes.status === "fulfilled") setApprenants(aRes.value);
+    });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const apprenantsSuivis = myFormations
-    ? myFormations.reduce((acc, f) => acc + (f.totalInscrits || 0), 0)
-    : null;
   const sessionsSemaine = sessions
     ? sessions.filter((c) => {
         const d = new Date(c.date);
@@ -428,13 +467,7 @@ function DashMentor() {
         niveau: f.niveau,
         totalInscrits: f.totalInscrits,
       }))
-    : formations.slice(0, 4).map((f) => ({
-        id: f.id,
-        titre: f.titre,
-        volet: f.volet,
-        niveau: f.niveau,
-        totalInscrits: 0,
-      }));
+    : [];
 
   return (
     <>
@@ -445,24 +478,20 @@ function DashMentor() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Apprenants suivis"
-          value={
-            apprenantsSuivis !== null
-              ? String(apprenantsSuivis)
-              : String(users.filter((u) => u.role === "apprenant").length)
-          }
+          value={apprenants !== null ? String(apprenants.length) : "…"}
           icon={Users}
           tone="teal"
-          hint={apprenantsSuivis !== null ? "Inscrits à tes formations" : undefined}
+          hint={apprenants !== null ? "Liés par consigne ou formation" : undefined}
         />
         <Stat
           label="Formations"
-          value={myFormations ? String(myFormations.length) : String(formations.length)}
+          value={myFormations !== null ? String(myFormations.length) : "…"}
           icon={BookOpen}
           tone="blue"
         />
         <Stat
           label="Sessions cette semaine"
-          value={sessionsSemaine !== null ? String(sessionsSemaine) : "3"}
+          value={sessionsSemaine !== null ? String(sessionsSemaine) : "…"}
           icon={Clock}
           tone="amber"
         />
@@ -472,7 +501,9 @@ function DashMentor() {
           <CardTitle className="text-base">Mes formations</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {myFormationsList.length ? (
+          {myFormations === null ? (
+            <div className="text-sm text-muted-foreground">Chargement…</div>
+          ) : myFormationsList.length ? (
             myFormationsList.map((f) => (
               <div
                 key={f.id}
@@ -484,11 +515,9 @@ function DashMentor() {
                     <Badge variant="secondary">{f.niveau}</Badge>
                   </div>
                   <div className="mt-1 truncate font-medium">{f.titre}</div>
-                  {myFormations ? (
-                    <div className="text-xs text-muted-foreground">
-                      {f.totalInscrits} inscrit(s)
-                    </div>
-                  ) : null}
+                  <div className="text-xs text-muted-foreground">
+                    {f.totalInscrits} inscrit(s)
+                  </div>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formations/$id" params={{ id: f.id }}>
@@ -499,6 +528,115 @@ function DashMentor() {
             ))
           ) : (
             <div className="text-sm text-muted-foreground">Tu n'as pas encore de formation.</div>
+          )}
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+function DashFormateur() {
+  const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    listMyFormations({ page: 1, limit: 50 })
+      .then((res) => {
+        if (mounted) setMyFormations(res.data);
+      })
+      .catch(() => {
+        if (mounted) setMyFormations([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const totalInscrits =
+    myFormations !== null
+      ? myFormations.reduce((acc, f) => acc + f.totalInscrits, 0)
+      : null;
+  const notes = myFormations !== null ? myFormations.filter((f) => f.noteMoyenne != null) : null;
+  const noteMoyenne =
+    notes !== null
+      ? notes.length
+        ? Math.round((notes.reduce((a, f) => a + (f.noteMoyenne ?? 0), 0) / notes.length) * 10) / 10
+        : 0
+      : null;
+
+  return (
+    <>
+      <WelcomeBanner
+        titre="Espace formateur"
+        description="Vue d'ensemble de tes formations et de tes inscrits."
+      >
+        <Button asChild size="sm" className="bg-white text-primary shadow hover:bg-white/90">
+          <Link to="/app/formateur/formations">
+            Gérer mes formations <ArrowRight className="ml-1 h-3 w-3" />
+          </Link>
+        </Button>
+      </WelcomeBanner>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat
+          label="Formations"
+          value={myFormations !== null ? String(myFormations.length) : "…"}
+          icon={BookOpen}
+          tone="blue"
+        />
+        <Stat
+          label="Inscrits cumulés"
+          value={totalInscrits !== null ? String(totalInscrits) : "…"}
+          icon={Users}
+          tone="teal"
+        />
+        <Stat
+          label="Note moyenne"
+          value={noteMoyenne !== null ? noteMoyenne.toFixed(1) : "…"}
+          icon={TrendingUp}
+          tone="amber"
+        />
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Mes formations</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {myFormations === null ? (
+            <div className="text-sm text-muted-foreground">Chargement…</div>
+          ) : myFormations.length ? (
+            myFormations.slice(0, 5).map((f) => (
+              <div
+                key={f.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={voletBadge[voletLabel(f.volet)] ?? "secondary"}>
+                      {voletLabel(f.volet)}
+                    </Badge>
+                    <Badge variant="secondary">{f.niveau}</Badge>
+                  </div>
+                  <div className="mt-1 truncate font-medium">{f.titre}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {f.totalInscrits} inscrit(s)
+                  </div>
+                </div>
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/app/formateur/formations">
+                    Gérer
+                  </Link>
+                </Button>
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-2 py-4 text-muted-foreground">
+              <p className="text-sm">Tu n'as pas encore de formation.</p>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/app/formateur/formations">
+                  Créer ta première formation
+                </Link>
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>

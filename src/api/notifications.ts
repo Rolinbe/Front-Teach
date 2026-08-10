@@ -50,6 +50,34 @@ export async function listNotifications(): Promise<AppNotification[]> {
   return (data?.data ?? data ?? []) as AppNotification[];
 }
 
+export async function getUnreadCount(): Promise<number> {
+  let response: Response;
+  try {
+    response = await apiFetch("/notifications/unread-count", {
+      method: "GET",
+      credentials: "include",
+    });
+  } catch {
+    throw new NotificationsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: { error?: string; data?: { count?: number } };
+  try {
+    data = (await response.json()) as { error?: string; data?: { count?: number } };
+  } catch {
+    throw new NotificationsApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new NotificationsApiError(
+      data?.error || "Erreur lors de la récupération du nombre de notifications non lues.",
+      response.status,
+    );
+  }
+
+  return Number(data?.data?.count ?? 0);
+}
+
 export async function markNotificationRead(id: string): Promise<void> {
   let response: Response;
   try {

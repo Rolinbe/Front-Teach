@@ -32,6 +32,7 @@ import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.forma
 import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
 import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
 import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
+import { Route as AppFormateurFormationsRouteImport } from './routes/app.formateur.formations'
 import { Route as AppFormationsIndexRouteImport } from './routes/app.formations.index'
 import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id'
 import { Route as AppForumPostIdRouteImport } from './routes/app.forum.$postId'
@@ -157,6 +158,11 @@ const AppAdminUtilisateursRoute = AppAdminUtilisateursRouteImport.update({
   path: '/admin/utilisateurs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFormateurFormationsRoute = AppFormateurFormationsRouteImport.update({
+  id: '/formateur/formations',
+  path: '/formateur/formations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFormationsIndexRoute = AppFormationsIndexRouteImport.update({
   id: '/formations/',
   path: '/formations/',
@@ -230,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
@@ -582,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUtilisateursRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/formateur/formations': {
+      id: '/app/formateur/formations'
+      path: '/formateur/formations'
+      fullPath: '/app/formateur/formations'
+      preLoaderRoute: typeof AppFormateurFormationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/formations/': {
       id: '/app/formations/'
       path: '/formations'
@@ -708,6 +727,7 @@ interface AppRouteChildren {
   AppAdminPaiementsRoute: typeof AppAdminPaiementsRoute
   AppAdminStatistiquesRoute: typeof AppAdminStatistiquesRoute
   AppAdminUtilisateursRoute: typeof AppAdminUtilisateursRoute
+  AppFormateurFormationsRoute: typeof AppFormateurFormationsRoute
   AppFormationsIdRoute: typeof AppFormationsIdRouteWithChildren
   AppMentorContenusRoute: typeof AppMentorContenusRoute
   AppMentorFeedbackRoute: typeof AppMentorFeedbackRoute
@@ -736,6 +756,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminPaiementsRoute: AppAdminPaiementsRoute,
   AppAdminStatistiquesRoute: AppAdminStatistiquesRoute,
   AppAdminUtilisateursRoute: AppAdminUtilisateursRoute,
+  AppFormateurFormationsRoute: AppFormateurFormationsRoute,
   AppFormationsIdRoute: AppFormationsIdRouteWithChildren,
   AppMentorContenusRoute: AppMentorContenusRoute,
   AppMentorFeedbackRoute: AppMentorFeedbackRoute,

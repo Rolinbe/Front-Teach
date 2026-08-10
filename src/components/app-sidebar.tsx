@@ -64,6 +64,14 @@ const itemsMentor = [
   { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
 ];
 
+const itemsFormateur = [
+  { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
+  { titre: "Mes formations", url: "/app/formateur/formations", icon: BookOpen },
+  { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
+  { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
+  { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
+];
+
 const itemsAdmin = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Utilisateurs", url: "/app/admin/utilisateurs", icon: Users },
@@ -81,11 +89,24 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const items = role === "admin" ? itemsAdmin : role === "mentor" ? itemsMentor : itemsApprenant;
+  const items =
+    role === "admin"
+      ? itemsAdmin
+      : role === "formateur"
+        ? itemsFormateur
+        : role === "mentor"
+          ? itemsMentor
+          : itemsApprenant;
   const isActive = (url: string) =>
     url === "/app/dashboard" ? pathname === url : pathname.startsWith(url);
   const sectionLabel = t(
-    role === "admin" ? "Administration" : role === "mentor" ? "Espace mentor" : "Mon espace",
+    role === "admin"
+      ? "Administration"
+      : role === "formateur"
+        ? "Espace formateur"
+        : role === "mentor"
+          ? "Espace mentor"
+          : "Mon espace",
   );
 
   const handleLogout = async () => {

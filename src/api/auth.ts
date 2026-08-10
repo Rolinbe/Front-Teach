@@ -11,12 +11,13 @@ export class AuthError extends Error {
   }
 }
 
-function mapRole(backendRole: string): "apprenant" | "mentor" | "admin" {
+function mapRole(backendRole: string): "apprenant" | "mentor" | "formateur" | "admin" {
   switch (backendRole) {
     case "ADMIN":
       return "admin";
-    case "MENTOR":
     case "FORMATEUR":
+      return "formateur";
+    case "MENTOR":
       return "mentor";
     case "ABONNE":
     case "PREMIUM":
@@ -60,7 +61,7 @@ export async function login(email: string, password: string) {
       user: {
         id: string;
         email: string;
-        role: "apprenant" | "mentor" | "admin";
+        role: "apprenant" | "mentor" | "formateur" | "admin";
         statut: string;
         volet: string | null;
         nom: string;
@@ -141,7 +142,7 @@ export async function registerUser(payload: RegisterPayload) {
       user: {
         id: string;
         email: string;
-        role: "apprenant" | "mentor" | "admin";
+        role: "apprenant" | "mentor" | "formateur" | "admin";
         statut: string;
         volet: string | null;
         nom: string;

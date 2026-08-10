@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +23,7 @@ import {
 } from "@/api/coach";
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
-import { BadgeCheck, Send } from "lucide-react";
+import { BadgeCheck, Send, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/app/mentor/apprenants/$id")({
   head: () => ({ meta: [{ title: "Apprenant — Teach" }] }),
@@ -113,6 +113,16 @@ function ApprenantDetail() {
       <PageHeader
         titre={fullName}
         description={`${apprenant.email} · Volet ${apprenant.volet ?? "—"}`}
+        action={
+          <Button asChild size="sm" variant="outline">
+            <Link
+              to="/app/mentorat"
+              search={{ avec: apprenant.id, nom: fullName }}
+            >
+              <MessageSquare className="mr-1 h-4 w-4" /> Discuter
+            </Link>
+          </Button>
+        }
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

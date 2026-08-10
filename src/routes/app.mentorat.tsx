@@ -28,6 +28,10 @@ import { Loader2, MessageSquare, CalendarClock, Send, UserPlus, CalendarX2, Vide
 export const Route = createFileRoute("/app/mentorat")({
   head: () => ({ meta: [{ title: "Mentorat — Teach" }] }),
   component: Mentorat,
+  validateSearch: (search: Record<string, unknown>) => ({
+    avec: typeof search.avec === "string" ? search.avec : undefined,
+    nom: typeof search.nom === "string" ? search.nom : undefined,
+  }),
 });
 
 const RDV_STATUT_LABEL: Record<RdvStatut, string> = {
@@ -53,6 +57,7 @@ function initials(prenom: string | null, nom: string | null): string {
 function Mentorat() {
   const { role } = useRole();
   const isApprenant = role === "apprenant";
+  const { avec, nom: interlocuteurNom } = Route.useSearch();
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [mentors, setMentors] = useState<MentorContact[]>([]);
@@ -114,12 +119,16 @@ function Mentorat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
+  useEffect(() => {
+    if (avec) setActiveId(avec);
+  }, [avec]);
+
   const active = conversations.find((c) => c.interlocuteur.id === activeId) ?? null;
   const activeNom = active
     ? `${active.interlocuteur.prenom} ${active.interlocuteur.nom}`
     : mentors.find((m) => m.id === activeId)
       ? `${mentors.find((m) => m.id === activeId)!.prenom} ${mentors.find((m) => m.id === activeId)!.nom}`
-      : "Mentor";
+      : interlocuteurNom ?? "Mentor";
 
   const conversationIds = new Set(conversations.map((c) => c.interlocuteur.id));
   const mentorsDisponibles = isApprenant
@@ -190,6 +199,7 @@ function Mentorat() {
   };
 
   const sortedRdvs = [...rdvs].sort((a, b) => a.dateRdv.localeCompare(b.dateRdv));
+  const hasActiveChat = conversations.length > 0 || mentorsDisponibles.length > 0 || Boolean(avec && activeId);
 
   return (
     <>
@@ -204,7 +214,7 @@ function Mentorat() {
         </div>
       ) : (
         <div className="space-y-4">
-          {conversations.length === 0 && mentorsDisponibles.length === 0 ? (
+          {!hasActiveChat ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
                 <MessageSquare className="h-8 w-8 text-muted-foreground" />

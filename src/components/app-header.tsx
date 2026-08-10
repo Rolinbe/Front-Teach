@@ -1,4 +1,5 @@
 import { Bell, LogOut, Search, Languages } from "lucide-react";
+import { useEffect, useState } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,38 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useRole } from "@/lib/role-context";
 import { useI18n } from "@/lib/i18n";
 import { logout } from "@/api/auth";
+import { getUnreadCount } from "@/api/notifications";
 import { getOptimizedImageUrl } from "@/api/cloudinary";
 
 export function AppHeader() {
   const { user, userName, clearUser } = useRole();
   const { locale, setLocale, t } = useI18n();
   const navigate = useNavigate();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    const refresh = async () => {
+      try {
+        const count = await getUnreadCount();
+        if (active) setUnreadCount(count);
+      } catch {
+        // silencieux : la cloche ne bloque pas la navigation
+      }
+    };
+
+    refresh();
+    const interval = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("notifications-changed", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("notifications-changed", refresh);
+    };
+  }, []);
 
   const initials = userName
     .split(" ")
@@ -53,7 +80,13 @@ export function AppHeader() {
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">
             <Bell className="h-4 w-4" />
-            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.16_230)]" />
+            {unreadCount > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            ) : (
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.16_230)]" />
+            )}
           </Link>
         </Button>
         <DropdownMenu>
