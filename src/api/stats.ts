@@ -202,3 +202,73 @@ export async function exportStatsCsv(): Promise<void> {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+export type PeriodeInsertion = "3mois" | "6mois" | "12mois" | "all";
+
+export interface InsertionMois {
+  mois: string;
+  libelle: string;
+  nbInscrits: number;
+  nbTermines: number;
+  nbCertifies: number;
+  tauxCompletion: number;
+}
+
+export interface InsertionReport {
+  periode: string;
+  dateDebut: string;
+  dateFin: string;
+  nbInscrits: number;
+  nbTermines: number;
+  nbCertifies: number;
+  tauxCompletion: number;
+  tauxInsertion: number;
+  tauxValidationMentor: number;
+  parMois: InsertionMois[];
+}
+
+export const PERIODES_INSERTION: { value: PeriodeInsertion; label: string }[] = [
+  { value: "3mois", label: "3 mois" },
+  { value: "6mois", label: "6 mois" },
+  { value: "12mois", label: "12 mois" },
+  { value: "all", label: "Tout" },
+];
+
+export async function getInsertionReport(periode: PeriodeInsertion): Promise<InsertionReport> {
+  const res = await request<{ success: boolean; data: InsertionReport }>(
+    `/admin/analytics/insertion?periode=${periode}`,
+  );
+  return res.data;
+}
+
+export async function exportInsertionCsv(periode: PeriodeInsertion): Promise<void> {
+  const API_URL = import.meta.env.VITE_API_URL;
+  const response = await fetch(`${API_URL}/admin/analytics/insertion/export.csv?periode=${periode}`, {
+    credentials: "include",
+  });
+  if (!response.ok) {
+    let data: { error?: string } | null = null;
+    try {
+      data = await response.json();
+    } catch {
+      /* ignore */
+    }
+    throw new StatsApiError(data?.error || `Erreur ${response.status}`, response.status);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `teach-rapport-insertion-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export async function sendInsertionReport(periode: PeriodeInsertion): Promise<void> {
+  await request<{ success: boolean }>("/admin/analytics/insertion/envoyer", {
+    method: "POST",
+    body: JSON.stringify({ periode }),
+  });
+}

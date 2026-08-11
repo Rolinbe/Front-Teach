@@ -15,10 +15,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppCalendrierRouteImport } from './routes/app.calendrier'
+import { Route as AppCertificatsRouteImport } from './routes/app.certificats'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppForumRouteImport } from './routes/app.forum'
+import { Route as AppGamificationRouteImport } from './routes/app.gamification'
 import { Route as AppMentoratRouteImport } from './routes/app.mentorat'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppOfflineRouteImport } from './routes/app.offline'
 import { Route as AppPortfolioRouteImport } from './routes/app.portfolio'
 import { Route as AppProfilRouteImport } from './routes/app.profil'
 import { Route as AppProgressionRouteImport } from './routes/app.progression'
@@ -69,6 +72,11 @@ const AppCalendrierRoute = AppCalendrierRouteImport.update({
   path: '/calendrier',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCertificatsRoute = AppCertificatsRouteImport.update({
+  id: '/certificats',
+  path: '/certificats',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -79,6 +87,11 @@ const AppForumRoute = AppForumRouteImport.update({
   path: '/forum',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGamificationRoute = AppGamificationRouteImport.update({
+  id: '/gamification',
+  path: '/gamification',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMentoratRoute = AppMentoratRouteImport.update({
   id: '/mentorat',
   path: '/mentorat',
@@ -87,6 +100,11 @@ const AppMentoratRoute = AppMentoratRouteImport.update({
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfflineRoute = AppOfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPortfolioRoute = AppPortfolioRouteImport.update({
@@ -194,10 +212,13 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
+  '/app/certificats': typeof AppCertificatsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/forum': typeof AppForumRouteWithChildren
+  '/app/gamification': typeof AppGamificationRoute
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/offline': typeof AppOfflineRoute
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
@@ -224,10 +245,13 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
+  '/app/certificats': typeof AppCertificatsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/forum': typeof AppForumRouteWithChildren
+  '/app/gamification': typeof AppGamificationRoute
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/offline': typeof AppOfflineRoute
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
@@ -256,10 +280,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/app/calendrier': typeof AppCalendrierRoute
+  '/app/certificats': typeof AppCertificatsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/forum': typeof AppForumRouteWithChildren
+  '/app/gamification': typeof AppGamificationRoute
   '/app/mentorat': typeof AppMentoratRoute
   '/app/notifications': typeof AppNotificationsRoute
+  '/app/offline': typeof AppOfflineRoute
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
@@ -289,10 +316,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/app/calendrier'
+    | '/app/certificats'
     | '/app/dashboard'
     | '/app/forum'
+    | '/app/gamification'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/offline'
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
@@ -319,10 +349,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/app/calendrier'
+    | '/app/certificats'
     | '/app/dashboard'
     | '/app/forum'
+    | '/app/gamification'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/offline'
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
@@ -350,10 +383,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/app/calendrier'
+    | '/app/certificats'
     | '/app/dashboard'
     | '/app/forum'
+    | '/app/gamification'
     | '/app/mentorat'
     | '/app/notifications'
+    | '/app/offline'
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
@@ -427,6 +463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCalendrierRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/certificats': {
+      id: '/app/certificats'
+      path: '/certificats'
+      fullPath: '/app/certificats'
+      preLoaderRoute: typeof AppCertificatsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/dashboard': {
       id: '/app/dashboard'
       path: '/dashboard'
@@ -441,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppForumRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/gamification': {
+      id: '/app/gamification'
+      path: '/gamification'
+      fullPath: '/app/gamification'
+      preLoaderRoute: typeof AppGamificationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/mentorat': {
       id: '/app/mentorat'
       path: '/mentorat'
@@ -453,6 +503,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/app/notifications'
       preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/offline': {
+      id: '/app/offline'
+      path: '/offline'
+      fullPath: '/app/offline'
+      preLoaderRoute: typeof AppOfflineRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/portfolio': {
@@ -633,10 +690,13 @@ const AppFormationsIdRouteWithChildren = AppFormationsIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppCalendrierRoute: typeof AppCalendrierRoute
+  AppCertificatsRoute: typeof AppCertificatsRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppForumRoute: typeof AppForumRouteWithChildren
+  AppGamificationRoute: typeof AppGamificationRoute
   AppMentoratRoute: typeof AppMentoratRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
+  AppOfflineRoute: typeof AppOfflineRoute
   AppPortfolioRoute: typeof AppPortfolioRoute
   AppProfilRoute: typeof AppProfilRoute
   AppProgressionRoute: typeof AppProgressionRoute
@@ -658,10 +718,13 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppCalendrierRoute: AppCalendrierRoute,
+  AppCertificatsRoute: AppCertificatsRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppForumRoute: AppForumRouteWithChildren,
+  AppGamificationRoute: AppGamificationRoute,
   AppMentoratRoute: AppMentoratRoute,
   AppNotificationsRoute: AppNotificationsRoute,
+  AppOfflineRoute: AppOfflineRoute,
   AppPortfolioRoute: AppPortfolioRoute,
   AppProfilRoute: AppProfilRoute,
   AppProgressionRoute: AppProgressionRoute,

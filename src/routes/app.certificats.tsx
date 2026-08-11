@@ -1,0 +1,242 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Award, ShieldCheck, Loader2, FileDown } from "lucide-react";
+import { toast } from "sonner";
+import { formatDate } from "@/lib/format";
+import {
+  listCertificats,
+  genererCertificat,
+  verifierCertificat,
+  CertificatsApiError,
+  type Certificat,
+  type VerificationResult,
+} from "@/api/certificats";
+import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
+
+export const Route = createFileRoute("/app/certificats")({
+  head: () => ({ meta: [{ title: "Certificats — Teach" }] }),
+  component: Certificats,
+});
+
+function Certificats() {
+  const [certificats, setCertificats] = useState<Certificat[] | null>(null);
+  const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [generatingId, setGeneratingId] = useState<string | null>(null);
+
+  const load = async () => {
+    setError(null);
+    try {
+      const [certs, enrolls] = await Promise.all([
+        listCertificats(),
+        listMyEnrollments({ page: 1, limit: 50 }),
+      ]);
+      setCertificats(certs);
+      setEnrollments(enrolls.enrollments);
+    } catch (err: any) {
+      setError(
+        err instanceof CertificatsApiError
+          ? err.message
+          : "Impossible de charger les certificats.",
+      );
+      setCertificats([]);
+      setEnrollments([]);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const codesCertificats = new Set(certificats?.map((c) => c.formationId) ?? []);
+  const terminees = (enrollments ?? []).filter(
+    (e) => e.progressPercent >= 100 && !codesCertificats.has(e.formationId),
+  );
+
+  async function handleGenerer(enrollmentId: string) {
+    setGeneratingId(enrollmentId);
+    try {
+      await genererCertificat(enrollmentId);
+      toast.success("Certificat généré avec succès !");
+      load();
+    } catch (err: any) {
+      toast.error(
+        err instanceof CertificatsApiError
+          ? err.message
+          : "Erreur lors de la génération du certificat.",
+      );
+    } finally {
+      setGeneratingId(null);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        titre="Mes certificats"
+        description="Tes attestations de réussite et leur vérification."
+      />
+
+      {certificats === null ? (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Chargement de tes certificats…
+        </div>
+      ) : error ? (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-sm text-destructive">{error}</p>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => load()}>
+              Réessayer
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {terminees.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Formations terminées — génère ton certificat
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {terminees.map((e) => (
+                  <div
+                    key={e.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium">{e.formationTitre}</div>
+                      <div className="text-sm text-muted-foreground">
+                        Progression 100% — certificat disponible
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => handleGenerer(e.id)} disabled={generatingId === e.id}>
+                      {generatingId === e.id ? (
+                        <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Award className="mr-1 h-3.5 w-3.5" />
+                      )}
+                      Générer le certificat
+                    </Button>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {certificats.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
+                <Award className="h-8 w-8" />
+                Aucun certificat pour le moment. Termine une formation pour en obtenir un.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {certificats.map((c) => (
+                <Card key={c.id} className="flex flex-col">
+                  <CardContent className="flex flex-1 flex-col items-center gap-2 p-5 text-center">
+                    <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+                      <Award className="h-6 w-6" />
+                    </div>
+                    <div className="mt-1 font-semibold">{c.formationTitre ?? "Formation"}</div>
+                    {c.nomComplet ? (
+                      <div className="text-sm text-muted-foreground">{c.nomComplet}</div>
+                    ) : null}
+                    <div className="text-xs text-muted-foreground">
+                      Émis le {formatDate(c.dateEmission)}
+                    </div>
+                    <Badge variant="secondary" className="mt-1 font-mono">
+                      {c.code}
+                    </Badge>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          <VerifSection />
+        </div>
+      )}
+    </>
+  );
+}
+
+function VerifSection() {
+  const [code, setCode] = useState("");
+  const [result, setResult] = useState<VerificationResult | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  async function handleVerifier() {
+    if (!code.trim()) return;
+    setChecking(true);
+    try {
+      const r = await verifierCertificat(code.trim());
+      setResult(r);
+    } catch (err: any) {
+      toast.error(
+        err instanceof CertificatsApiError
+          ? err.message
+          : "Erreur lors de la vérification du certificat.",
+      );
+      setResult(null);
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <ShieldCheck className="h-4 w-4" /> Vérifier un certificat
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            placeholder="Ex : TEACH-XXXX-XXXX-XXXX"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleVerifier();
+            }}
+            className="max-w-xs font-mono"
+          />
+          <Button size="sm" onClick={handleVerifier} disabled={checking || !code.trim()}>
+            {checking ? (
+              <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <ShieldCheck className="mr-1 h-3.5 w-3.5" />
+            )}
+            Vérifier
+          </Button>
+        </div>
+        {result ? (
+          result.valide && result.data ? (
+            <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+              <FileDown className="mt-0.5 h-4 w-4 shrink-0" />
+              <div>
+                <div className="font-medium">Certificat valide</div>
+                <div>
+                  {result.data.nomComplet ?? "Le titulaire"} — {result.data.formationTitre ?? "une formation"} — émis le{" "}
+                  {formatDate(result.data.dateEmission)}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+              {result.message ?? "Certificat invalide."}
+            </div>
+          )
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}

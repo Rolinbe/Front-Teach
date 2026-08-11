@@ -23,6 +23,7 @@ export interface Consigne {
   apprenantId: string | null;
   formationId: string | null;
   mentorNom: string | null;
+  apprenantNom: string | null;
   formationTitre: string | null;
   createdAt: string;
 }

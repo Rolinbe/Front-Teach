@@ -30,6 +30,7 @@ export interface CoachApprenant {
 }
 
 export interface ApprenantProgression {
+  progressionId: string;
   formationId: string;
   formationTitre: string;
   pourcentage: number;
@@ -55,6 +56,20 @@ export interface ApprenantFeedback {
   createdAt: string;
 }
 
+export interface ApprenantQuiz {
+  id: string;
+  quizId: string;
+  quizTitre: string;
+  formationId: string | null;
+  formationTitre: string | null;
+  score: number;
+  maxScore: number;
+  pourcentage: number;
+  reussi: boolean;
+  nbTentative: number;
+  date: string;
+}
+
 export interface CoachApprenantDetail {
   id: string;
   nom: string;
@@ -70,6 +85,7 @@ export interface CoachApprenantDetail {
   progressions: ApprenantProgression[];
   consignes: ApprenantConsigne[];
   feedbacks: ApprenantFeedback[];
+  quizs: ApprenantQuiz[];
 }
 
 export interface CoachFeedback {
@@ -114,6 +130,34 @@ export async function listApprenants(): Promise<CoachApprenant[]> {
   if (!response.ok) {
     throw new CoachApiError(
       data?.error || "Erreur lors de la récupération des apprenants.",
+      response.status,
+    );
+  }
+
+  return (data?.data ?? []) as CoachApprenant[];
+}
+
+export async function searchApprenants(q: string): Promise<CoachApprenant[]> {
+  let response: Response;
+  try {
+    response = await apiFetch(
+      `/coach/apprenants/recherche?q=${encodeURIComponent(q)}`,
+      { method: "GET", credentials: "include" },
+    );
+  } catch {
+    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: ErrorResponse | null = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CoachApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new CoachApiError(
+      data?.error || "Erreur lors de la recherche d'apprenants.",
       response.status,
     );
   }
@@ -199,4 +243,42 @@ export async function sendFeedback(payload: SendFeedbackPayload): Promise<CoachF
   }
 
   return data?.data as CoachFeedback;
+}
+
+export interface ValidateProgressionPayload {
+  valide: boolean;
+  niveau?: string;
+}
+
+export async function validateProgression(
+  progressionId: string,
+  payload: ValidateProgressionPayload,
+): Promise<ApprenantProgression> {
+  let response: Response;
+  try {
+    response = await apiFetch(`/coach/progressions/${progressionId}/validation`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: ErrorResponse | null = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CoachApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new CoachApiError(
+      data?.error || "Erreur lors de la validation de la progression.",
+      response.status,
+    );
+  }
+
+  return data?.data as ApprenantProgression;
 }
