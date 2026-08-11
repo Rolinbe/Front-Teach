@@ -29,6 +29,23 @@ export interface CreateDisponibilitePayload {
   heureFin: string;
 }
 
+export interface ReserverDisponibilitePayload {
+  motif?: string | null;
+  formationId?: string | null;
+}
+
+export interface RdvReserve {
+  id: string;
+  mentorId: string;
+  abonneId: string;
+  dateRdv: string;
+  dureeMinute: number;
+  type: string;
+  statut: string;
+  motif: string | null;
+  lienVisio: string | null;
+}
+
 interface ErrorResponse {
   error?: string;
   success?: boolean;
@@ -115,4 +132,36 @@ export async function deleteDisponibilite(id: string): Promise<void> {
       response.status,
     );
   }
+}
+
+export async function reserverDisponibilite(
+  id: string,
+  payload: ReserverDisponibilitePayload = {},
+): Promise<RdvReserve> {
+  let response: Response;
+  try {
+    response = await apiFetch(`/disponibilites/${id}/reserver`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new DisponibiliteApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: ErrorResponse | null = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new DisponibiliteApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new DisponibiliteApiError(
+      data?.error || "Erreur lors de la réservation du créneau.",
+      response.status,
+    );
+  }
+
+  return data?.data as RdvReserve;
 }

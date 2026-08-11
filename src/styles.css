@@ -211,3 +211,13 @@
     animation: none;
   }
 }
+
+/* Espace apprenant : masquer la barre de défilement (le défilement reste fonctionnel) */
+.sidebar-dark,
+.sidebar-dark * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar-dark ::-webkit-scrollbar {
+  display: none;
+}

@@ -46,7 +46,7 @@ export function CreateQuizDialog({
   const [open, setOpen] = useState(false);
   const [titre, setTitre] = useState("");
   const [dureeMinute, setDureeMinute] = useState(10);
-  const [seuilReussite, setSeuilReussite] = useState(50);
+  const [seuilReussite, setSeuilReussite] = useState(70);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
   const [submitting, setSubmitting] = useState(false);
 

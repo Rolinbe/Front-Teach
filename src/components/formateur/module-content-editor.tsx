@@ -748,7 +748,10 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <BookOpen className="h-6 w-6" />
             <p className="text-sm font-medium">Aucun cours</p>
-            <p className="text-xs">Créez votre premier cours pour ce module.</p>
+            <p className="text-xs max-w-sm text-center">
+              Créez votre premier cours via « Nouveau cours », puis cliquez sur
+              « Supports » dans la ligne du cours pour ajouter vidéo, PDF ou texte.
+            </p>
           </div>
         ) : cours ? (
           <div className="max-h-96 overflow-y-auto rounded-lg border">
@@ -830,17 +833,28 @@ interface FormationContentDialogProps {
   formationId: string;
   formationTitre: string;
   onChanged: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function FormationContentDialog({
   formationId,
   formationTitre,
   onChanged,
+  open,
+  onOpenChange,
 }: FormationContentDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [modules, setModules] = useState<Module[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const isControlled = open !== undefined && onOpenChange !== undefined;
+  const currentOpen = isControlled ? open : internalOpen;
+  const setCurrentOpen = (o: boolean) => {
+    if (isControlled) onOpenChange(o);
+    else setInternalOpen(o);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -856,16 +870,18 @@ export function FormationContentDialog({
   }, [formationId]);
 
   useEffect(() => {
-    if (open) load();
-  }, [open, load]);
+    if (currentOpen) load();
+  }, [currentOpen, load]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" title="Gérer le contenu (cours et supports)">
-          <Layers className="mr-1.5 h-4 w-4" /> Contenu
-        </Button>
-      </DialogTrigger>
+    <Dialog open={currentOpen} onOpenChange={setCurrentOpen}>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button size="sm" variant="outline" title="Gérer le contenu (cours et supports)">
+            <Layers className="mr-1.5 h-4 w-4" /> Contenu
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Contenu de la formation</DialogTitle>
@@ -929,7 +945,7 @@ export function FormationContentDialog({
         ) : null}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button variant="outline" onClick={() => setCurrentOpen(false)}>
             Fermer
           </Button>
         </DialogFooter>

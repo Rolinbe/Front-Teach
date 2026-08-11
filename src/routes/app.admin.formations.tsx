@@ -65,6 +65,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   listFormations,
   createFormation,
+  updateFormation,
   submitFormation,
   publishFormation,
   requestRectification,
@@ -73,11 +74,6 @@ import {
   archiveFormation,
   restoreFormation,
   FormationError,
-  type Formation,
-  type PaginatedFormations,
-  type Statut,
-  type Volet,
-  type Niveau,
 } from "@/api/formations";
 import { createModule, ModuleError } from "@/api/modules";
 import { uploadImageToCloudinary, CloudinaryError } from "@/api/cloudinary";
@@ -86,7 +82,13 @@ import { uploadImageToCloudinary, CloudinaryError } from "@/api/cloudinary";
 // TYPES (calqués sur les DTOs backend)
 // ─────────────────────────────────────────────
 
-type Statut = "DRAFT" | "SOUMIS" | "PUBLIE" | "ARCHIVE" | "RECTIFICATION" | "REJETE" | "MAINTENANCE";
+type Statut =
+  | "BROUILLON"
+  | "EN_REVUE"
+  | "PUBLIE"
+  | "ARCHIVE"
+  | "EN_MAINTENANCE"
+  | "RECTIFIE";
 type Volet = "BUSINESS" | "FREELANCE";
 type Niveau = "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
 
@@ -133,13 +135,12 @@ const STATUT_CONFIG: Record<
   Statut,
   { label: string; variant: "default" | "secondary" | "outline" | "destructive"; className: string }
 > = {
-  DRAFT:         { label: "Brouillon",     variant: "secondary", className: "bg-slate-100 text-slate-600 border-slate-200" },
-  SOUMIS:        { label: "En révision",   variant: "outline",   className: "bg-blue-50 text-blue-700 border-blue-200" },
+  BROUILLON:     { label: "Brouillon",     variant: "secondary", className: "bg-slate-100 text-slate-600 border-slate-200" },
+  EN_REVUE:      { label: "En révision",   variant: "outline",   className: "bg-blue-50 text-blue-700 border-blue-200" },
   PUBLIE:        { label: "Publié",        variant: "default",   className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   ARCHIVE:       { label: "Archivé",       variant: "secondary", className: "bg-amber-50 text-amber-700 border-amber-200" },
-  RECTIFICATION: { label: "Rectification", variant: "outline",   className: "bg-orange-50 text-orange-700 border-orange-200" },
-  REJETE:        { label: "Rejeté",        variant: "destructive", className: "bg-red-50 text-red-700 border-red-200" },
-  MAINTENANCE:   { label: "Maintenance",  variant: "outline",   className: "bg-purple-50 text-purple-700 border-purple-200" },
+  RECTIFIE:      { label: "Rectification", variant: "outline",   className: "bg-orange-50 text-orange-700 border-orange-200" },
+  EN_MAINTENANCE: { label: "Maintenance",  variant: "outline",   className: "bg-purple-50 text-purple-700 border-purple-200" },
 };
 
 function StatutBadge({ statut }: { statut: Statut }) {
@@ -388,11 +389,12 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
     ordre: "",
     duree: "",
     estGratuit: false,
+    validationHumaine: false,
   });
 
   const reset = () => {
     setImage(null);
-    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false });
+    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false, validationHumaine: false });
   };
 
   const handleSubmit = async () => {
@@ -415,6 +417,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
         duree: Number(form.duree),
         image: uploaded.url,
         estGratuit: form.estGratuit,
+        validationHumaine: form.validationHumaine,
       });
 
       toast.success("Module créé avec succès");
@@ -523,6 +526,19 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
               Module gratuit (accessible sans abonnement)
             </Label>
           </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id={`module-validationHumaine-${formationId}`}
+              checked={form.validationHumaine}
+              onChange={(e) => setForm((f) => ({ ...f, validationHumaine: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label htmlFor={`module-validationHumaine-${formationId}`} className="cursor-pointer font-normal">
+              Validation par un mentor requise (après réussite du quiz)
+            </Label>
+          </div>
         </div>
 
         <DialogFooter>
@@ -530,6 +546,172 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             {uploadProgress !== null && uploadProgress < 100 ? `Upload... ${uploadProgress}%` : "Créer le module"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Modifier une formation
+// ─────────────────────────────────────────────
+
+interface EditFormationDialogProps {
+  formation: Formation;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved: () => void;
+}
+
+function EditFormationDialog({ formation, open, onOpenChange, onSaved }: EditFormationDialogProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    objectifs: "",
+    volet: "FREELANCE" as Volet,
+    niveau: "DEBUTANT" as Niveau,
+    dureeEstimee: "",
+  });
+
+  useEffect(() => {
+    if (open) {
+      setForm({
+        titre: formation.titre,
+        description: formation.description,
+        objectifs: (formation.objectifs ?? []).join("\n"),
+        volet: formation.volet,
+        niveau: formation.niveau,
+        dureeEstimee: formation.dureeEstimee ? String(formation.dureeEstimee) : "",
+      });
+    }
+  }, [open, formation]);
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3) {
+      toast.error("Le titre doit contenir au moins 3 caractères");
+      return;
+    }
+    if (form.description.trim().length < 10) {
+      toast.error("La description doit contenir au moins 10 caractères");
+      return;
+    }
+
+    const objectifs = form.objectifs
+      .split("\n")
+      .map((o) => o.trim())
+      .filter(Boolean);
+    if (objectifs.length === 0) {
+      toast.error("Au moins un objectif est requis");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await updateFormation(formation.id, {
+        titre: form.titre.trim(),
+        description: form.description.trim(),
+        objectifs,
+        volet: form.volet,
+        niveau: form.niveau,
+        dureeEstimee: Number(form.dureeEstimee) || 0,
+      });
+
+      toast.success("Formation mise à jour avec succès");
+      onOpenChange(false);
+      onSaved();
+    } catch (err) {
+      const message = err instanceof FormationError ? err.message : "Erreur lors de la mise à jour";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Modifier la formation</DialogTitle>
+          <DialogDescription>
+            Modifiez les informations de cette formation.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Titre <span className="text-destructive">*</span></Label>
+            <Input
+              placeholder="Ex. : Créer son activité freelance"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Volet</Label>
+              <Select value={form.volet} onValueChange={(v) => setForm((f) => ({ ...f, volet: v as Volet }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FREELANCE">Freelance</SelectItem>
+                  <SelectItem value="BUSINESS">Business</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Niveau</Label>
+              <Select value={form.niveau} onValueChange={(v) => setForm((f) => ({ ...f, niveau: v as Niveau }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DEBUTANT">Débutant</SelectItem>
+                  <SelectItem value="INTERMEDIAIRE">Intermédiaire</SelectItem>
+                  <SelectItem value="AVANCE">Avancé</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Durée estimée (minutes)</Label>
+            <Input
+              type="number"
+              min={1}
+              placeholder="Ex. : 120"
+              value={form.dureeEstimee}
+              onChange={(e) => setForm((f) => ({ ...f, dureeEstimee: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description <span className="text-destructive">*</span></Label>
+            <Textarea
+              rows={3}
+              placeholder="Décrivez cette formation en quelques phrases..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Objectifs <span className="text-muted-foreground text-xs">(un par ligne)</span></Label>
+            <Textarea
+              rows={3}
+              placeholder={"Comprendre les bases du freelance\nRédiger ses premiers devis\nTrouver ses premiers clients"}
+              value={form.objectifs}
+              onChange={(e) => setForm((f) => ({ ...f, objectifs: e.target.value }))}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Enregistrer
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -559,26 +741,26 @@ const WORKFLOW_ACTIONS: WorkflowAction[] = [
     label: "Soumettre à validation",
     icon: <SendHorizonal className="h-4 w-4" />,
     call: submitFormation,
-    statuts: ["DRAFT", "RECTIFICATION"],
+    statuts: ["BROUILLON", "RECTIFIE"],
   },
   {
     label: "Publier",
     icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
     call: publishFormation,
-    statuts: ["SOUMIS"],
+    statuts: ["EN_REVUE"],
   },
   {
     label: "Demander rectification",
     icon: <Wrench className="h-4 w-4 text-orange-500" />,
     call: requestRectification,
-    statuts: ["SOUMIS"],
+    statuts: ["EN_REVUE"],
   },
   {
     label: "Rejeter",
     icon: <XCircle className="h-4 w-4 text-red-500" />,
     call: rejectFormation,
     confirm: "Confirmer le rejet de cette formation ?",
-    statuts: ["SOUMIS"],
+    statuts: ["EN_REVUE"],
   },
   {
     label: "Mettre en maintenance",
@@ -591,7 +773,7 @@ const WORKFLOW_ACTIONS: WorkflowAction[] = [
     icon: <Archive className="h-4 w-4 text-amber-500" />,
     call: archiveFormation,
     confirm: "Archiver cette formation ? Elle ne sera plus visible.",
-    statuts: ["PUBLIE", "MAINTENANCE"],
+    statuts: ["PUBLIE", "EN_MAINTENANCE"],
   },
   {
     label: "Restaurer",
@@ -601,13 +783,9 @@ const WORKFLOW_ACTIONS: WorkflowAction[] = [
   },
 ];
 
-// Patch pour les endpoints dynamiques
-function getEndpoint(action: WorkflowAction, id: string): string {
-  return (action.endpoint as any)(id);
-}
-
 function WorkflowDropdown({ formation, onAction }: WorkflowDropdownProps) {
   const [loading, setLoading] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const availableActions = WORKFLOW_ACTIONS.filter((a) =>
     a.statuts.includes(formation.statut)
@@ -648,7 +826,7 @@ function WorkflowDropdown({ formation, onAction }: WorkflowDropdownProps) {
 
         {/* Action d'édition toujours disponible */}
         <DropdownMenuItem
-          onClick={() => toast.info("Édition à venir")}
+          onClick={() => setEditOpen(true)}
           className="gap-2"
         >
           <Pencil className="h-4 w-4" />
@@ -683,6 +861,13 @@ function WorkflowDropdown({ formation, onAction }: WorkflowDropdownProps) {
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
+
+      <EditFormationDialog
+        formation={formation}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onSaved={onAction}
+      />
     </DropdownMenu>
   );
 }
@@ -781,13 +966,12 @@ function AdminFormations() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Tous les statuts</SelectItem>
-            <SelectItem value="DRAFT">Brouillon</SelectItem>
-            <SelectItem value="SOUMIS">En révision</SelectItem>
+            <SelectItem value="BROUILLON">Brouillon</SelectItem>
+            <SelectItem value="EN_REVUE">En révision</SelectItem>
             <SelectItem value="PUBLIE">Publié</SelectItem>
-            <SelectItem value="RECTIFICATION">Rectification</SelectItem>
-            <SelectItem value="REJETE">Rejeté</SelectItem>
+            <SelectItem value="RECTIFIE">Rectification</SelectItem>
             <SelectItem value="ARCHIVE">Archivé</SelectItem>
-            <SelectItem value="MAINTENANCE">Maintenance</SelectItem>
+            <SelectItem value="EN_MAINTENANCE">Maintenance</SelectItem>
           </SelectContent>
         </Select>
 

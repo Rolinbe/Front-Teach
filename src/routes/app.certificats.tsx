@@ -5,13 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Award, ShieldCheck, Loader2, FileDown } from "lucide-react";
+import { Award, ShieldCheck, Loader2, FileDown, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
 import {
   listCertificats,
   genererCertificat,
   verifierCertificat,
+  getCertificatQrUrl,
   CertificatsApiError,
   type Certificat,
   type VerificationResult,
@@ -28,6 +29,7 @@ function Certificats() {
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [generatingId, setGeneratingId] = useState<string | null>(null);
+  const [qrCode, setQrCode] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -155,6 +157,41 @@ function Certificats() {
                     <Badge variant="secondary" className="mt-1 font-mono">
                       {c.code}
                     </Badge>
+
+                    {qrCode === c.code ? (
+                      <div className="mt-2 flex flex-col items-center gap-2">
+                        <img
+                          src={getCertificatQrUrl(c.code)}
+                          alt={`QR code du certificat ${c.code}`}
+                          className="h-36 w-36 rounded-lg border bg-white p-2"
+                        />
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={getCertificatQrUrl(c.code)}
+                            download={`certificat-${c.code}.png`}
+                          >
+                            <Button size="sm" variant="outline">
+                              <FileDown className="mr-1 h-3.5 w-3.5" /> Télécharger
+                            </Button>
+                          </a>
+                          <Button size="sm" variant="ghost" onClick={() => setQrCode(null)}>
+                            Fermer
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Scanne ce QR pour vérifier l'authenticité du certificat.
+                        </p>
+                      </div>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        onClick={() => setQrCode(c.code)}
+                      >
+                        <QrCode className="mr-1 h-3.5 w-3.5" /> Afficher le QR code
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ))}

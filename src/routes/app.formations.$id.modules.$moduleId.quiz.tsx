@@ -220,6 +220,26 @@ function QuizResult({
           />
         </div>
 
+        {result.moduleEtat === "TERMINE" && (
+          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
+            <CheckCircle2 className="h-4 w-4" /> Module terminé ! Tu peux passer au module suivant.
+          </div>
+        )}
+
+        {result.moduleEtat === "EN_ATTENTE_VALIDATION" && (
+          <div className="flex items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-700">
+            <Clock className="h-4 w-4" /> Module validé par le quiz — en attente de validation par
+            ton mentor.
+          </div>
+        )}
+
+        {result.moduleEtat === "BLOQUE" && !result.reussi && (
+          <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
+            <AlertCircle className="h-4 w-4" /> Module bloqué — atteins le seuil de{" "}
+            {result.seuilReussite}% pour le valider.
+          </div>
+        )}
+
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Correction
@@ -259,7 +279,11 @@ function QuizResult({
           <Button variant="ghost" onClick={onBack}>
             Retour aux quiz
           </Button>
-          <Button onClick={onRetry}>Recommencer</Button>
+          <Button onClick={onRetry}>
+            {!result.reussi && result.moduleEtat === "BLOQUE"
+              ? "Reprendre le quiz"
+              : "Recommencer"}
+          </Button>
         </div>
       </CardContent>
     </Card>

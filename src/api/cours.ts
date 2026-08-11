@@ -217,6 +217,33 @@ export async function listCoursByModule(moduleId: string): Promise<Cours[]> {
   return res.cours ?? [];
 }
 
+export type ModuleEtat =
+  | "EN_COURS"
+  | "BLOQUE"
+  | "EN_ATTENTE_VALIDATION"
+  | "TERMINE";
+
+export interface ModuleEtatInfo {
+  moduleId: string;
+  titre: string;
+  etat: ModuleEtat;
+  aQuiz: boolean;
+  quizReussi: boolean;
+  quizTente: boolean;
+  nbEchecs: number;
+  nbCoursTotal: number;
+  nbCoursLus: number;
+  validationHumaine: boolean;
+  validationMentor: boolean;
+}
+
+export async function getModuleEtat(moduleId: string): Promise<ModuleEtatInfo | null> {
+  const res = await request<{ success: boolean; data: ModuleEtatInfo | null }>(
+    `/progression/module/${moduleId}/etat`,
+  );
+  return res.data ?? null;
+}
+
 export async function getCoursDetail(coursId: string): Promise<CoursDetail> {
   const res = await request<{ success: boolean; data: CoursDetail }>(`/cours/${coursId}`);
   return res.data;

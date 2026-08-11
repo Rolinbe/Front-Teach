@@ -10,7 +10,9 @@ import {
   getCoursDetail,
   markCoursVu,
   saveSupportProgression,
+  getModuleEtat,
   type Module,
+  type ModuleEtatInfo,
   type CoursDetail,
   type Support,
 } from "@/api/cours";
@@ -35,6 +37,8 @@ import {
   FileDown,
   BookOpenCheck,
   HelpCircle,
+  Hourglass,
+  RotateCcw,
   WifiOff,
 } from "lucide-react";
 
@@ -364,6 +368,7 @@ function ModulePage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [moduleEtat, setModuleEtat] = useState<ModuleEtatInfo | null>(null);
 
   useEffect(() => {
     if (isQuizChild) return;
@@ -393,6 +398,14 @@ function ModulePage() {
         const valid = details.filter((d): d is CoursDetail => d !== null);
         setCoursList(valid);
         setActiveId(valid[0]?.id ?? null);
+
+        getModuleEtat(moduleId)
+          .then((etat) => {
+            if (mounted) setModuleEtat(etat);
+          })
+          .catch(() => {
+            if (mounted) setModuleEtat(null);
+          });
       } catch (err: unknown) {
         if (mounted)
           setError(err instanceof Error ? err.message : "Erreur lors du chargement du module.");
@@ -481,6 +494,37 @@ function ModulePage() {
           </div>
         }
       />
+
+      {moduleEtat?.etat === "TERMINE" && (
+        <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
+          <CheckCircle2 className="h-4 w-4" /> Module terminé
+          {moduleEtat.validationHumaine && moduleEtat.validationMentor && (
+            <span className="text-xs text-emerald-600">— validé par ton mentor</span>
+          )}
+        </div>
+      )}
+
+      {moduleEtat?.etat === "EN_ATTENTE_VALIDATION" && (
+        <div className="flex items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-700">
+          <Hourglass className="h-4 w-4" /> Quiz réussi — module en attente de validation par ton
+          mentor.
+        </div>
+      )}
+
+      {moduleEtat?.etat === "BLOQUE" && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
+          <AlertCircle className="h-4 w-4" />
+          <span>
+            Module bloqué — réussis le quiz du module pour le valider
+            {moduleEtat.nbEchecs > 0 ? ` · ${moduleEtat.nbEchecs} échec(s)` : ""}.
+          </span>
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
+              <RotateCcw className="h-3.5 w-3.5" /> Reprendre le quiz
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {moduleLu && (
         <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
