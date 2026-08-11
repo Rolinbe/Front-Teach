@@ -1,6 +1,7 @@
 // src/api/quiz.ts
 
 import { apiFetch } from "./fetch-client";
+import type { ModuleEtat } from "./cours";
 
 // ─────────────────────────────────────────────
 // ERREUR
@@ -65,6 +66,7 @@ export interface QuizAttemptResult {
   date: string;
   seuilReussite: number;
   correction: QuizCorrection[];
+  moduleEtat?: ModuleEtat | null;
 }
 
 export interface QuizAttemptSummary {

@@ -20,8 +20,10 @@ import { listConsignes, type Consigne } from "@/api/consignes";
 import {
   listApprenants,
   listMyFeedbacks,
+  getCoachStats,
   type CoachApprenant,
   type CoachFeedback,
+  type CoachStatsData,
 } from "@/api/coach";
 import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
 import { listNotifications, type AppNotification } from "@/api/notifications";
@@ -43,6 +45,8 @@ import {
   ArrowRight,
   Loader2,
   MessageSquareText,
+  Award,
+  ClipboardList,
 } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
@@ -422,6 +426,7 @@ function DashMentor() {
   const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
   const [sessions, setSessions] = useState<Consigne[] | null>(null);
   const [apprenants, setApprenants] = useState<CoachApprenant[] | null>(null);
+  const [stats, setStats] = useState<CoachStatsData | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -429,12 +434,14 @@ function DashMentor() {
       listMyFormations({ page: 1, limit: 50 }),
       listConsignes(),
       listApprenants(),
+      getCoachStats(),
     ]).then((results) => {
       if (!mounted) return;
-      const [fRes, cRes, aRes] = results;
+      const [fRes, cRes, aRes, sRes] = results;
       if (fRes.status === "fulfilled") setMyFormations(fRes.value.data);
       if (cRes.status === "fulfilled") setSessions(cRes.value);
       if (aRes.status === "fulfilled") setApprenants(aRes.value);
+      if (sRes.status === "fulfilled") setStats(sRes.value);
     });
     return () => {
       mounted = false;
@@ -489,7 +496,7 @@ function DashMentor() {
           value={apprenants !== null ? String(apprenants.length) : "…"}
           icon={Users}
           tone="teal"
-          hint={apprenants !== null ? "Liés par consigne ou formation" : undefined}
+          hint={apprenants !== null ? "Liés par consigne, formation ou assignation" : undefined}
         />
         <Stat
           label="Formations"
@@ -504,6 +511,82 @@ function DashMentor() {
           tone="amber"
         />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Statistiques de ma cohorte</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {stats === null ? (
+            <div className="text-sm text-muted-foreground">Chargement…</div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Stat
+                  label="Progression moyenne"
+                  value={`${stats.progressionMoyenne}%`}
+                  icon={TrendingUp}
+                  tone="teal"
+                />
+                <Stat
+                  label="Réussite aux quiz"
+                  value={`${stats.tauxReussiteQuiz}%`}
+                  icon={Award}
+                  tone="blue"
+                />
+                <Stat
+                  label="Validations en attente"
+                  value={String(stats.validationsEnAttente)}
+                  icon={ClipboardList}
+                  tone="amber"
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Consignes envoyées</div>
+                  <div className="mt-1 text-xl font-semibold">{stats.consignesEnvoyees}</div>
+                </div>
+                <div className="rounded-lg border p-3">
+                  <div className="text-xs text-muted-foreground">Retours envoyés</div>
+                  <div className="mt-1 text-xl font-semibold">{stats.feedbacksEnvoyes}</div>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 text-sm font-medium">Prochains rendez-vous</div>
+                {stats.prochainsRdvs.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucun RDV à venir.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {stats.prochainsRdvs.map((r) => (
+                      <li
+                        key={r.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                      >
+                        <div>
+                          <div className="font-medium">{r.abonneNom}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {formatDateTime(r.dateRdv)} · {r.dureeMinute} min
+                          </div>
+                        </div>
+                        <Badge
+                          className={
+                            r.statut === "CONFIRME"
+                              ? "bg-emerald-500/15 text-emerald-700"
+                              : "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]"
+                          }
+                        >
+                          {r.statut === "CONFIRME" ? "Confirmé" : "En attente"}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Mes formations</CardTitle>

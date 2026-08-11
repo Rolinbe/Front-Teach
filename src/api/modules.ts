@@ -22,6 +22,7 @@ export interface ModuleDTO {
   image: string;
   prerequisIds: string[];
   estGratuit: boolean;
+  validationHumaine: boolean;
   createdAt: string;
 }
 
@@ -34,6 +35,7 @@ export interface CreateModulePayload {
   image: string;
   prerequisIds?: string[];
   estGratuit?: boolean;
+  validationHumaine?: boolean;
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {

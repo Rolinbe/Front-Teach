@@ -1,6 +1,8 @@
 // src/api/certificats.ts
 import { apiFetch } from "./fetch-client";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export class CertificatsApiError extends Error {
   constructor(
     message: string,
@@ -25,6 +27,10 @@ export interface VerificationResult {
   valide: boolean;
   message?: string;
   data?: Certificat;
+}
+
+export function getCertificatQrUrl(code: string): string {
+  return `${API_URL}/certificats/qr/${encodeURIComponent(code)}`;
 }
 
 export async function listCertificats(): Promise<Certificat[]> {

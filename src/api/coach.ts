@@ -307,3 +307,47 @@ export async function validateProgression(
 
   return data?.data as ApprenantProgression;
 }
+
+export interface CoachProchainRdv {
+  id: string;
+  dateRdv: string;
+  dureeMinute: number;
+  statut: string;
+  abonneNom: string;
+  mentorNom: string;
+}
+
+export interface CoachStatsData {
+  totalApprenants: number;
+  progressionMoyenne: number;
+  tauxReussiteQuiz: number;
+  validationsEnAttente: number;
+  consignesEnvoyees: number;
+  feedbacksEnvoyes: number;
+  prochainsRdvs: CoachProchainRdv[];
+}
+
+export async function getCoachStats(): Promise<CoachStatsData> {
+  let response: Response;
+  try {
+    response = await apiFetch("/coach/stats", { method: "GET" });
+  } catch {
+    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: ErrorResponse | null = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CoachApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new CoachApiError(
+      data?.error || "Erreur lors du chargement des statistiques.",
+      response.status,
+    );
+  }
+
+  return data?.data as CoachStatsData;
+}

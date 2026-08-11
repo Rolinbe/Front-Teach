@@ -7,14 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -30,7 +22,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Loader2, AlertCircle, Pencil, Layers, ExternalLink, Send } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Plus,
+  Loader2,
+  AlertCircle,
+  Pencil,
+  Layers,
+  ExternalLink,
+  Send,
+  MoreHorizontal,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -42,6 +59,7 @@ import {
   type Formation,
   type Volet,
   type Niveau,
+  type CreateFormationPayload,
 } from "@/api/formations";
 import { createModule, ModuleError } from "@/api/modules";
 import { uploadImageToCloudinary, CloudinaryError } from "@/api/cloudinary";
@@ -89,10 +107,12 @@ function formatDuree(minutes: number): string {
 interface FormationFormProps {
   initial?: Formation;
   onDone: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-function FormationDialog({ initial, onDone }: FormationFormProps) {
-  const [open, setOpen] = useState(false);
+function FormationDialog({ initial, onDone, open, onOpenChange }: FormationFormProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     titre: "",
@@ -103,10 +123,17 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
     dureeEstimee: "",
   });
 
+  const isControlled = open !== undefined && onOpenChange !== undefined;
+  const currentOpen = isControlled ? open : internalOpen;
+  const setCurrentOpen = (o: boolean) => {
+    if (isControlled) onOpenChange(o);
+    else setInternalOpen(o);
+  };
+
   const isEdit = !!initial;
 
   useEffect(() => {
-    if (open && initial) {
+    if (currentOpen && initial) {
       setForm({
         titre: initial.titre,
         description: initial.description,
@@ -116,7 +143,7 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
         dureeEstimee: initial.dureeEstimee ? String(initial.dureeEstimee) : "",
       });
     }
-  }, [open, initial]);
+  }, [currentOpen, initial]);
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
@@ -145,14 +172,14 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
 
     setSubmitting(true);
     try {
-      const payload = {
+      const payload: CreateFormationPayload = {
         titre: form.titre.trim(),
         description: form.description.trim(),
         objectifs,
         volet: form.volet,
         niveau: form.niveau,
-        dureeEstimee: duree,
       };
+      if (duree > 0) payload.dureeEstimee = duree;
 
       if (isEdit) {
         await updateFormation(initial.id, payload);
@@ -161,7 +188,7 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
         await createFormation(payload);
         toast.success("Formation créée avec succès");
       }
-      setOpen(false);
+      setCurrentOpen(false);
       onDone();
     } catch (err) {
       const message =
@@ -177,18 +204,20 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {isEdit ? (
-          <Button size="sm" variant="outline">
-            <Pencil className="mr-1.5 h-4 w-4" /> Modifier
-          </Button>
-        ) : (
-          <Button>
-            <Plus className="mr-1.5 h-4 w-4" /> Nouvelle formation
-          </Button>
-        )}
-      </DialogTrigger>
+    <Dialog open={currentOpen} onOpenChange={setCurrentOpen}>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          {isEdit ? (
+            <Button size="sm" variant="outline">
+              <Pencil className="mr-1.5 h-4 w-4" /> Modifier
+            </Button>
+          ) : (
+            <Button>
+              <Plus className="mr-1.5 h-4 w-4" /> Nouvelle formation
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier la formation" : "Nouvelle formation"}</DialogTitle>
@@ -288,7 +317,7 @@ function FormationDialog({ initial, onDone }: FormationFormProps) {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+          <Button variant="outline" onClick={() => setCurrentOpen(false)} disabled={submitting}>
             Annuler
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
@@ -309,10 +338,18 @@ interface CreateModuleDialogProps {
   formationId: string;
   formationTitre: string;
   onCreated: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateModuleDialogProps) {
-  const [open, setOpen] = useState(false);
+function CreateModuleDialog({
+  formationId,
+  formationTitre,
+  onCreated,
+  open,
+  onOpenChange,
+}: CreateModuleDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -322,11 +359,19 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
     ordre: "",
     duree: "",
     estGratuit: false,
+    validationHumaine: false,
   });
 
   const reset = () => {
     setImage(null);
-    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false });
+    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false, validationHumaine: false });
+  };
+
+  const isControlled = open !== undefined && onOpenChange !== undefined;
+  const currentOpen = isControlled ? open : internalOpen;
+  const setCurrentOpen = (o: boolean) => {
+    if (isControlled) onOpenChange(o);
+    else setInternalOpen(o);
   };
 
   const handleSubmit = async () => {
@@ -364,10 +409,11 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
         duree: Number(form.duree),
         image: uploaded.url,
         estGratuit: form.estGratuit,
+        validationHumaine: form.validationHumaine,
       });
 
       toast.success("Module créé avec succès");
-      setOpen(false);
+      setCurrentOpen(false);
       reset();
       onCreated();
     } catch (err: unknown) {
@@ -385,12 +431,14 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" title="Ajouter un module">
-          <Layers className="mr-1.5 h-4 w-4" /> Module
-        </Button>
-      </DialogTrigger>
+    <Dialog open={currentOpen} onOpenChange={setCurrentOpen}>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button size="sm" variant="outline" title="Ajouter un module">
+            <Layers className="mr-1.5 h-4 w-4" /> Module
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Nouveau module</DialogTitle>
@@ -506,10 +554,26 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
               Module gratuit (accessible sans abonnement)
             </Label>
           </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id={`module-validationHumaine-${formationId}`}
+              checked={form.validationHumaine}
+              onChange={(e) => setForm((f) => ({ ...f, validationHumaine: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label
+              htmlFor={`module-validationHumaine-${formationId}`}
+              className="cursor-pointer font-normal"
+            >
+              Validation par un mentor requise (après réussite du quiz)
+            </Label>
+          </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+          <Button variant="outline" onClick={() => setCurrentOpen(false)} disabled={submitting}>
             Annuler
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
@@ -531,19 +595,30 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
 function SubmitFormationButton({
   formation,
   onDone,
+  open,
+  onOpenChange,
 }: {
   formation: Formation;
   onDone: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
+  const [internalOpen, setInternalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [open, setOpen] = useState(false);
+
+  const isControlled = open !== undefined && onOpenChange !== undefined;
+  const currentOpen = isControlled ? open : internalOpen;
+  const setCurrentOpen = (o: boolean) => {
+    if (isControlled) onOpenChange(o);
+    else setInternalOpen(o);
+  };
 
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
       await submitFormation(formation.id);
       toast.success("Formation soumise à la validation");
-      setOpen(false);
+      setCurrentOpen(false);
       onDone();
     } catch (err: unknown) {
       const message = err instanceof FormationError ? err.message : "Erreur lors de la soumission";
@@ -554,12 +629,14 @@ function SubmitFormationButton({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" title="Soumettre à la validation">
-          <Send className="mr-1.5 h-4 w-4" /> Soumettre
-        </Button>
-      </DialogTrigger>
+    <Dialog open={currentOpen} onOpenChange={setCurrentOpen}>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button size="sm" title="Soumettre à la validation">
+            <Send className="mr-1.5 h-4 w-4" /> Soumettre
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Soumettre à la validation</DialogTitle>
@@ -569,7 +646,7 @@ function SubmitFormationButton({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+          <Button variant="outline" onClick={() => setCurrentOpen(false)} disabled={submitting}>
             Annuler
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
@@ -579,6 +656,96 @@ function SubmitFormationButton({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// MENU « … » DES ACTIONS D'UNE FORMATION
+// ─────────────────────────────────────────────
+
+function FormationRowActions({
+  formation,
+  onChanged,
+}: {
+  formation: Formation;
+  onChanged: () => void;
+}) {
+  const [editOpen, setEditOpen] = useState(false);
+  const [contentOpen, setContentOpen] = useState(false);
+  const [submitOpen, setSubmitOpen] = useState(false);
+  const [moduleOpen, setModuleOpen] = useState(false);
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="text-xs text-muted-foreground font-normal truncate">
+            {formation.titre}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="gap-2" onClick={() => setEditOpen(true)}>
+            <Pencil className="h-4 w-4" />
+            Modifier
+          </DropdownMenuItem>
+          <DropdownMenuItem className="gap-2" asChild>
+            <Link to="/app/formations/$id" params={{ id: formation.id }}>
+              <ExternalLink className="h-4 w-4" />
+              Consulter
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="gap-2" onClick={() => setContentOpen(true)}>
+            <Layers className="h-4 w-4" />
+            Contenu
+          </DropdownMenuItem>
+          {(formation.statut as string) === "BROUILLON" ||
+          (formation.statut as string) === "RECTIFIE" ? (
+            <DropdownMenuItem className="gap-2" onClick={() => setSubmitOpen(true)}>
+              <Send className="h-4 w-4" />
+              Soumettre à validation
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem className="gap-2" onClick={() => setModuleOpen(true)}>
+            <Layers className="h-4 w-4" />
+            Ajouter un module
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <FormationDialog
+        initial={formation}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        onDone={onChanged}
+      />
+      <FormationContentDialog
+        formationId={formation.id}
+        formationTitre={formation.titre}
+        open={contentOpen}
+        onOpenChange={setContentOpen}
+        onChanged={onChanged}
+      />
+      {(formation.statut as string) === "BROUILLON" ||
+      (formation.statut as string) === "RECTIFIE" ? (
+        <SubmitFormationButton
+          formation={formation}
+          open={submitOpen}
+          onOpenChange={setSubmitOpen}
+          onDone={onChanged}
+        />
+      ) : null}
+      <CreateModuleDialog
+        formationId={formation.id}
+        formationTitre={formation.titre}
+        open={moduleOpen}
+        onOpenChange={setModuleOpen}
+        onCreated={onChanged}
+      />
+    </>
   );
 }
 
@@ -696,28 +863,7 @@ export function FormationsPage() {
                       {f.noteMoyenne != null ? f.noteMoyenne.toFixed(1) : "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <FormationContentDialog
-                          formationId={f.id}
-                          formationTitre={f.titre}
-                          onChanged={fetchFormations}
-                        />
-                        {(f.statut as string) === "BROUILLON" ||
-                        (f.statut as string) === "RECTIFIE" ? (
-                          <SubmitFormationButton formation={f} onDone={fetchFormations} />
-                        ) : null}
-                        <FormationDialog initial={f} onDone={fetchFormations} />
-                        <CreateModuleDialog
-                          formationId={f.id}
-                          formationTitre={f.titre}
-                          onCreated={fetchFormations}
-                        />
-                        <Button asChild size="sm" variant="ghost">
-                          <Link to="/app/formations/$id" params={{ id: f.id }}>
-                            <ExternalLink className="mr-1.5 h-4 w-4" /> Consulter
-                          </Link>
-                        </Button>
-                      </div>
+                      <FormationRowActions formation={f} onChanged={fetchFormations} />
                     </TableCell>
                   </TableRow>
                 ))}

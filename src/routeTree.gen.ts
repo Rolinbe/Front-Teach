@@ -25,10 +25,12 @@ import { Route as AppOfflineRouteImport } from './routes/app.offline'
 import { Route as AppPortfolioRouteImport } from './routes/app.portfolio'
 import { Route as AppProfilRouteImport } from './routes/app.profil'
 import { Route as AppProgressionRouteImport } from './routes/app.progression'
+import { Route as AppRendusRouteImport } from './routes/app.rendus'
 import { Route as AppAdminAuditRouteImport } from './routes/app.admin.audit'
 import { Route as AppAdminContenusRouteImport } from './routes/app.admin.contenus'
 import { Route as AppAdminCoursRouteImport } from './routes/app.admin.cours'
 import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.formations'
+import { Route as AppAdminMentorsRouteImport } from './routes/app.admin.mentors'
 import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
 import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
 import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
@@ -124,6 +126,11 @@ const AppProgressionRoute = AppProgressionRouteImport.update({
   path: '/progression',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRendusRoute = AppRendusRouteImport.update({
+  id: '/rendus',
+  path: '/rendus',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminAuditRoute = AppAdminAuditRouteImport.update({
   id: '/admin/audit',
   path: '/admin/audit',
@@ -142,6 +149,11 @@ const AppAdminCoursRoute = AppAdminCoursRouteImport.update({
 const AppAdminFormationsRoute = AppAdminFormationsRouteImport.update({
   id: '/admin/formations',
   path: '/admin/formations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminMentorsRoute = AppAdminMentorsRouteImport.update({
+  id: '/admin/mentors',
+  path: '/admin/mentors',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminPaiementsRoute = AppAdminPaiementsRouteImport.update({
@@ -234,11 +246,13 @@ export interface FileRoutesByFullPath {
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
+  '/app/rendus': typeof AppRendusRoute
   '/app/': typeof AppIndexRoute
   '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
+  '/app/admin/mentors': typeof AppAdminMentorsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
@@ -269,11 +283,13 @@ export interface FileRoutesByTo {
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
+  '/app/rendus': typeof AppRendusRoute
   '/app': typeof AppIndexRoute
   '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
+  '/app/admin/mentors': typeof AppAdminMentorsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
@@ -306,11 +322,13 @@ export interface FileRoutesById {
   '/app/portfolio': typeof AppPortfolioRoute
   '/app/profil': typeof AppProfilRoute
   '/app/progression': typeof AppProgressionRoute
+  '/app/rendus': typeof AppRendusRoute
   '/app/': typeof AppIndexRoute
   '/app/admin/audit': typeof AppAdminAuditRoute
   '/app/admin/contenus': typeof AppAdminContenusRoute
   '/app/admin/cours': typeof AppAdminCoursRoute
   '/app/admin/formations': typeof AppAdminFormationsRoute
+  '/app/admin/mentors': typeof AppAdminMentorsRoute
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
@@ -344,11 +362,13 @@ export interface FileRouteTypes {
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
+    | '/app/rendus'
     | '/app/'
     | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
+    | '/app/admin/mentors'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
@@ -379,11 +399,13 @@ export interface FileRouteTypes {
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
+    | '/app/rendus'
     | '/app'
     | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
+    | '/app/admin/mentors'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
@@ -415,11 +437,13 @@ export interface FileRouteTypes {
     | '/app/portfolio'
     | '/app/profil'
     | '/app/progression'
+    | '/app/rendus'
     | '/app/'
     | '/app/admin/audit'
     | '/app/admin/contenus'
     | '/app/admin/cours'
     | '/app/admin/formations'
+    | '/app/admin/mentors'
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
@@ -557,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProgressionRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/rendus': {
+      id: '/app/rendus'
+      path: '/rendus'
+      fullPath: '/app/rendus'
+      preLoaderRoute: typeof AppRendusRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/admin/audit': {
       id: '/app/admin/audit'
       path: '/admin/audit'
@@ -583,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/formations'
       fullPath: '/app/admin/formations'
       preLoaderRoute: typeof AppAdminFormationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/mentors': {
+      id: '/app/admin/mentors'
+      path: '/admin/mentors'
+      fullPath: '/app/admin/mentors'
+      preLoaderRoute: typeof AppAdminMentorsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/paiements': {
@@ -738,11 +776,13 @@ interface AppRouteChildren {
   AppPortfolioRoute: typeof AppPortfolioRoute
   AppProfilRoute: typeof AppProfilRoute
   AppProgressionRoute: typeof AppProgressionRoute
+  AppRendusRoute: typeof AppRendusRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminAuditRoute: typeof AppAdminAuditRoute
   AppAdminContenusRoute: typeof AppAdminContenusRoute
   AppAdminCoursRoute: typeof AppAdminCoursRoute
   AppAdminFormationsRoute: typeof AppAdminFormationsRoute
+  AppAdminMentorsRoute: typeof AppAdminMentorsRoute
   AppAdminPaiementsRoute: typeof AppAdminPaiementsRoute
   AppAdminStatistiquesRoute: typeof AppAdminStatistiquesRoute
   AppAdminUtilisateursRoute: typeof AppAdminUtilisateursRoute
@@ -768,11 +808,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppPortfolioRoute: AppPortfolioRoute,
   AppProfilRoute: AppProfilRoute,
   AppProgressionRoute: AppProgressionRoute,
+  AppRendusRoute: AppRendusRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminAuditRoute: AppAdminAuditRoute,
   AppAdminContenusRoute: AppAdminContenusRoute,
   AppAdminCoursRoute: AppAdminCoursRoute,
   AppAdminFormationsRoute: AppAdminFormationsRoute,
+  AppAdminMentorsRoute: AppAdminMentorsRoute,
   AppAdminPaiementsRoute: AppAdminPaiementsRoute,
   AppAdminStatistiquesRoute: AppAdminStatistiquesRoute,
   AppAdminUtilisateursRoute: AppAdminUtilisateursRoute,

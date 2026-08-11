@@ -21,7 +21,13 @@ import {
   type MentorContact,
 } from "@/api/messages";
 import { listRdvs, createRdv, updateRdvStatut, RdvApiError, type Rdv, type RdvStatut } from "@/api/rdv";
-import { formatDateTime } from "@/lib/format";
+import {
+  listDisponibilites,
+  reserverDisponibilite,
+  DisponibiliteApiError,
+  type Disponibilite,
+} from "@/api/disponibilites";
+import { formatDateTime, formatDate } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2, MessageSquare, CalendarClock, Send, UserPlus, CalendarX2, Video } from "lucide-react";
 
@@ -76,6 +82,11 @@ function Mentorat() {
   const [rdvSaving, setRdvSaving] = useState(false);
   const [cancellingRdv, setCancellingRdv] = useState<string | null>(null);
 
+  // Créneaux disponibles (apprenant)
+  const [slots, setSlots] = useState<Disponibilite[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [booking, setBooking] = useState<string | null>(null);
+
   const loadData = () => {
     setLoading(true);
     Promise.allSettled([listConversations(), listMentors(), listRdvs()])
@@ -122,6 +133,42 @@ function Mentorat() {
   useEffect(() => {
     if (avec) setActiveId(avec);
   }, [avec]);
+
+  useEffect(() => {
+    if (!isApprenant || !activeId) {
+      setSlots([]);
+      return;
+    }
+    setSlotsLoading(true);
+    listDisponibilites(activeId)
+      .then((data) => setSlots(data.filter((s) => s.statut === "LIBRE")))
+      .catch((err) =>
+        toast.error(
+          err instanceof DisponibiliteApiError
+            ? err.message
+            : "Erreur lors du chargement des créneaux.",
+        ),
+      )
+      .finally(() => setSlotsLoading(false));
+  }, [isApprenant, activeId]);
+
+  const handleBookSlot = async (slot: Disponibilite) => {
+    setBooking(slot.id);
+    try {
+      await reserverDisponibilite(slot.id, { motif: rdvMotif.trim() || null });
+      toast.success("Créneau réservé. Le mentor a été notifié.");
+      setRdvs(await listRdvs());
+      setSlots((prev) => prev.filter((s) => s.id !== slot.id));
+    } catch (err) {
+      toast.error(
+        err instanceof DisponibiliteApiError
+          ? err.message
+          : "Erreur lors de la réservation du créneau.",
+      );
+    } finally {
+      setBooking(null);
+    }
+  };
 
   const active = conversations.find((c) => c.interlocuteur.id === activeId) ?? null;
   const activeNom = active
@@ -332,13 +379,42 @@ function Mentorat() {
               {showRdv && (
                 <div className="mx-4 space-y-3 rounded-lg border bg-muted/40 p-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="rdv-date">Date & heure</Label>
-                    <Input
-                      id="rdv-date"
-                      type="datetime-local"
-                      value={rdvDate}
-                      onChange={(e) => setRdvDate(e.target.value)}
-                    />
+                    <Label>Céneaux libres de {activeNom}</Label>
+                    {slotsLoading ? (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin" /> Chargement des créneaux…
+                      </div>
+                    ) : slots.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">
+                        Aucun créneau libre publié par ce mentor pour le moment.
+                      </p>
+                    ) : (
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {slots.map((s) => (
+                          <li key={s.id} className="flex items-center justify-between gap-2 rounded-lg border bg-background p-2.5">
+                            <div>
+                              <div className="text-sm font-medium">
+                                {formatDate(s.date)}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {s.heureDebut} → {s.heureFin}
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              disabled={booking === s.id}
+                              onClick={() => handleBookSlot(s)}
+                            >
+                              {booking === s.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                "Réserver"
+                              )}
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="rdv-motif">Motif (optionnel)</Label>
@@ -348,6 +424,15 @@ function Mentorat() {
                       placeholder="Objet du rendez-vous…"
                       value={rdvMotif}
                       onChange={(e) => setRdvMotif(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5 border-t pt-3">
+                    <Label htmlFor="rdv-date">Ou demande une date précise</Label>
+                    <Input
+                      id="rdv-date"
+                      type="datetime-local"
+                      value={rdvDate}
+                      onChange={(e) => setRdvDate(e.target.value)}
                     />
                   </div>
                   <div className="flex justify-end">

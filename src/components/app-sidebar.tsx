@@ -21,6 +21,8 @@ import {
   Award,
   Trophy,
   Download,
+  UserRound,
+  ClipboardCheck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -48,6 +50,7 @@ const itemsApprenant = [
   { titre: "Hors-ligne", url: "/app/offline", icon: Download },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
   { titre: "Mentorat", url: "/app/mentorat", icon: MessageCircle },
+  { titre: "Rendus", url: "/app/rendus", icon: ClipboardCheck },
   { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
   { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
   { titre: "Notifications", url: "/app/notifications", icon: Bell },
@@ -58,8 +61,9 @@ const itemsMentor = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Mes apprenants", url: "/app/mentor/apprenants", icon: Users },
   { titre: "Feedback", url: "/app/mentor/feedback", icon: ClipboardList },
-  { titre: "Mes formations", url: "/app/mentor/formations", icon: BookOpen },
+  { titre: "Rendus", url: "/app/rendus", icon: ClipboardCheck },
   { titre: "Contenus", url: "/app/mentor/contenus", icon: FileText },
+  { titre: "Mentorat", url: "/app/mentorat", icon: MessageCircle },
   { titre: "Calendrier", url: "/app/calendrier", icon: Calendar },
   { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
   { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
@@ -76,6 +80,7 @@ const itemsFormateur = [
 const itemsAdmin = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Utilisateurs", url: "/app/admin/utilisateurs", icon: Users },
+  { titre: "Assignation mentors", url: "/app/admin/mentors", icon: UserRound },
   { titre: "Formations", url: "/app/admin/formations", icon: BookOpen },
   { titre: "Cours & Supports", url: "/app/admin/cours", icon: PlaySquare },
   { titre: "Paiements", url: "/app/admin/paiements", icon: CreditCard },

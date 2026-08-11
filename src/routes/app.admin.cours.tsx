@@ -46,6 +46,8 @@ import {
   Unlock,
   Gift,
   ExternalLink,
+  Pencil,
+  Trash2,
   Image as ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -56,7 +58,11 @@ import {
   listCoursByModule,
   getCoursDetail,
   createCours,
+  updateCours,
+  deleteCours,
   createSupport,
+  updateSupport,
+  deleteSupport,
   type FormationSummary,
   type Module,
   type Cours,
@@ -617,10 +623,444 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 }
 
 // ─────────────────────────────────────────────
+// DIALOG : Modifier un cours
+// ─────────────────────────────────────────────
+
+interface EditCoursDialogProps {
+  cours: Cours;
+  onSaved: () => void;
+}
+
+function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    resume: "",
+    ordre: "",
+    dureeMinutes: "",
+    typeCours: "THEORIQUE",
+    estGratuit: false,
+  });
+
+  useEffect(() => {
+    if (open) {
+      setForm({
+        titre: cours.titre,
+        description: cours.description ?? "",
+        resume: cours.resume ?? "",
+        ordre: String(cours.ordre),
+        dureeMinutes: String(cours.dureeMinutes),
+        typeCours: cours.typeCours,
+        estGratuit: cours.estGratuit,
+      });
+    }
+  }, [open, cours]);
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3) {
+      toast.error("Titre trop court (min. 3 caractères)");
+      return;
+    }
+    if (!form.ordre || Number(form.ordre) < 1) {
+      toast.error("L'ordre doit être ≥ 1");
+      return;
+    }
+    if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) {
+      toast.error("Durée invalide");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await updateCours(cours.id, {
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        resume: form.resume.trim() || null,
+        ordre: Number(form.ordre),
+        dureeMinutes: Number(form.dureeMinutes),
+        typeCours: form.typeCours,
+        estGratuit: form.estGratuit,
+      });
+      toast.success("Cours mis à jour avec succès");
+      setOpen(false);
+      onSaved();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de la mise à jour");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="icon" variant="ghost" className="h-7 w-7" title="Modifier le cours">
+          <Pencil className="h-3.5 w-3.5" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Modifier le cours</DialogTitle>
+          <DialogDescription>
+            Dans le module : <span className="font-medium text-foreground">{cours.titre}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              placeholder="Ex. : Introduction à Node.js"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label>
+                Ordre <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="1"
+                value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>
+                Durée (min) <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={180}
+                placeholder="15"
+                value={form.dureeMinutes}
+                onChange={(e) => setForm((f) => ({ ...f, dureeMinutes: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>
+                Type <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                value={form.typeCours}
+                onValueChange={(v) => setForm((f) => ({ ...f, typeCours: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="THEORIQUE">Théorique</SelectItem>
+                  <SelectItem value="PRATIQUE">Pratique</SelectItem>
+                  <SelectItem value="QUIZ">Quiz</SelectItem>
+                  <SelectItem value="PROJET">Projet</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>
+              Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span>
+            </Label>
+            <Input
+              placeholder="Aperçu court du cours"
+              value={form.resume}
+              onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea
+              rows={3}
+              placeholder="Description détaillée..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id={`edit-estGratuit-${cours.id}`}
+              checked={form.estGratuit}
+              onChange={(e) => setForm((f) => ({ ...f, estGratuit: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label htmlFor={`edit-estGratuit-${cours.id}`} className="cursor-pointer font-normal">
+              Cours gratuit (accessible sans abonnement)
+            </Label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Enregistrer
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// BOUTON : Supprimer un cours
+// ─────────────────────────────────────────────
+
+interface DeleteCoursButtonProps {
+  cours: Cours;
+  onDeleted: () => void;
+}
+
+function DeleteCoursButton({ cours, onDeleted }: DeleteCoursButtonProps) {
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Supprimer le cours « ${cours.titre} » ? Ses supports seront aussi supprimés.`)) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteCours(cours.id);
+      toast.success("Cours supprimé");
+      onDeleted();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de la suppression");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="h-7 w-7 text-destructive hover:text-destructive"
+      title="Supprimer le cours"
+      onClick={handleDelete}
+      disabled={deleting}
+    >
+      {deleting ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <Trash2 className="h-3.5 w-3.5" />
+      )}
+    </Button>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Modifier un support
+// ─────────────────────────────────────────────
+
+interface EditSupportDialogProps {
+  support: Support;
+  onSaved: () => void;
+}
+
+function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    ordre: "",
+    accessLevel: "FREE",
+  });
+
+  useEffect(() => {
+    if (open) {
+      setForm({
+        titre: support.titre,
+        description: support.description ?? "",
+        ordre: String(support.ordre),
+        accessLevel: support.accessLevel,
+      });
+    }
+  }, [open, support]);
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3) {
+      toast.error("Titre trop court (min. 3 caractères)");
+      return;
+    }
+    if (!form.ordre || Number(form.ordre) < 1) {
+      toast.error("L'ordre doit être ≥ 1");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await updateSupport(support.id, {
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        ordre: Number(form.ordre),
+        accessLevel: form.accessLevel,
+      });
+      toast.success("Support mis à jour avec succès");
+      setOpen(false);
+      onSaved();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de la mise à jour");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="icon" variant="ghost" className="h-7 w-7" title="Modifier le support">
+          <Pencil className="h-3.5 w-3.5" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Modifier le support</DialogTitle>
+          <DialogDescription>
+            {support.titre} — {TYPE_SUPPORT_CONFIG[support.type]?.label ?? support.type}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              placeholder="Ex. : Vidéo d'introduction"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>
+                Ordre <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="1"
+                value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Accès</Label>
+              <Select
+                value={form.accessLevel}
+                onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FREE">Gratuit</SelectItem>
+                  <SelectItem value="PREMIUM">Premium</SelectItem>
+                  <SelectItem value="VIP">VIP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea
+              rows={2}
+              placeholder="Description optionnelle..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Enregistrer
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// BOUTON : Supprimer un support
+// ─────────────────────────────────────────────
+
+interface DeleteSupportButtonProps {
+  support: Support;
+  onDeleted: () => void;
+}
+
+function DeleteSupportButton({ support, onDeleted }: DeleteSupportButtonProps) {
+  const [deleting, setDeleting] = useState(false);
+  const published = support.status === "PUBLIE";
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Supprimer le support « ${support.titre} » ?`)) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteSupport(support.id);
+      toast.success("Support supprimé");
+      onDeleted();
+    } catch (err: any) {
+      toast.error(err.message || "Erreur lors de la suppression");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="h-7 w-7 text-destructive hover:text-destructive"
+      title={published ? "Un support publié doit d'abord être archivé" : "Supprimer le support"}
+      onClick={handleDelete}
+      disabled={deleting || published}
+    >
+      {deleting ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <Trash2 className="h-3.5 w-3.5" />
+      )}
+    </Button>
+  );
+}
+
+// ─────────────────────────────────────────────
 // COMPOSANT : Carte support
 // ─────────────────────────────────────────────
 
-function SupportCard({ support }: { support: Support }) {
+function SupportCard({
+  support,
+  onChanged,
+}: {
+  support: Support;
+  onChanged?: () => void;
+}) {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const cfg = TYPE_SUPPORT_CONFIG[support.type] ?? {
@@ -695,6 +1135,12 @@ function SupportCard({ support }: { support: Support }) {
             {accessCfg.icon}
             {accessCfg.label}
           </Badge>
+          {onChanged && (
+            <>
+              <EditSupportDialog support={support} onSaved={onChanged} />
+              <DeleteSupportButton support={support} onDeleted={onChanged} />
+            </>
+          )}
         </div>
       </div>
 
@@ -822,47 +1268,51 @@ function ModuleCours({ module }: ModuleCoursProps) {
               return (
                 <div key={c.id} className="rounded-md border bg-card overflow-hidden">
                   {/* ── Ligne cours ── */}
-                  <button
-                    onClick={() => handleToggleCours(c.id)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-muted/40 transition-colors text-left"
-                  >
-                    <span className="text-xs tabular-nums text-muted-foreground w-5 shrink-0 text-right">
-                      {c.ordre}.
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="text-sm font-medium truncate block">{c.titre}</span>
-                      {c.resume && (
-                        <span className="text-xs text-muted-foreground truncate block">
-                          {c.resume}
-                        </span>
-                      )}
-                    </span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {c.estGratuit && (
-                        <Badge
-                          variant="outline"
-                          className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
-                        >
-                          <Gift className="h-2.5 w-2.5" /> Gratuit
+                  <div className="flex items-center gap-1 pr-1">
+                    <button
+                      onClick={() => handleToggleCours(c.id)}
+                      className="flex-1 min-w-0 flex items-center gap-3 px-3 py-2.5 hover:bg-muted/40 transition-colors text-left"
+                    >
+                      <span className="text-xs tabular-nums text-muted-foreground w-5 shrink-0 text-right">
+                        {c.ordre}.
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="text-sm font-medium truncate block">{c.titre}</span>
+                        {c.resume && (
+                          <span className="text-xs text-muted-foreground truncate block">
+                            {c.resume}
+                          </span>
+                        )}
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {c.estGratuit && (
+                          <Badge
+                            variant="outline"
+                            className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
+                          >
+                            <Gift className="h-2.5 w-2.5" /> Gratuit
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className={`text-xs gap-1 ${typeCfg.color}`}>
+                          {typeCfg.icon}
+                          {typeCfg.label}
                         </Badge>
-                      )}
-                      <Badge variant="outline" className={`text-xs gap-1 ${typeCfg.color}`}>
-                        {typeCfg.icon}
-                        {typeCfg.label}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {formatDuree(c.dureeMinutes)}
-                      </span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
-                        {c.vueCount}
-                      </span>
-                      <ChevronRight
-                        className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`}
-                      />
-                    </div>
-                  </button>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {formatDuree(c.dureeMinutes)}
+                        </span>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Eye className="h-3 w-3" />
+                          {c.vueCount}
+                        </span>
+                        <ChevronRight
+                          className={`h-4 w-4 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                        />
+                      </div>
+                    </button>
+                    <EditCoursDialog cours={c} onSaved={fetchCours} />
+                    <DeleteCoursButton cours={c} onDeleted={fetchCours} />
+                  </div>
 
                   {/* ── Panneau supports ── */}
                   {isExpanded && (
@@ -887,7 +1337,11 @@ function ModuleCours({ module }: ModuleCoursProps) {
                           {[...supports]
                             .sort((a, b) => a.ordre - b.ordre)
                             .map((s) => (
-                              <SupportCard key={s.id} support={s} />
+                              <SupportCard
+                                key={s.id}
+                                support={s}
+                                onChanged={() => handleSupportCreated(c.id)}
+                              />
                             ))}
                         </div>
                       ) : (

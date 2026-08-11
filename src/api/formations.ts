@@ -17,7 +17,12 @@ export class FormationError extends Error {
 // ─────────────────────────────────────────────
 
 export type Statut =
-  "DRAFT" | "SOUMIS" | "PUBLIE" | "ARCHIVE" | "RECTIFICATION" | "REJETE" | "MAINTENANCE";
+  | "BROUILLON"
+  | "EN_REVUE"
+  | "PUBLIE"
+  | "ARCHIVE"
+  | "EN_MAINTENANCE"
+  | "RECTIFIE";
 
 export type Volet = "BUSINESS" | "FREELANCE";
 export type Niveau = "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
@@ -65,7 +70,7 @@ export interface CreateFormationPayload {
   objectifs: string[];
   volet: Volet;
   niveau: Niveau;
-  dureeEstimee: number;
+  dureeEstimee?: number;
 }
 
 export type UpdateFormationPayload = Partial<CreateFormationPayload>;
