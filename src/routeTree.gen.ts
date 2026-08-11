@@ -32,11 +32,13 @@ import { Route as AppAdminFormationsRouteImport } from './routes/app.admin.forma
 import { Route as AppAdminPaiementsRouteImport } from './routes/app.admin.paiements'
 import { Route as AppAdminStatistiquesRouteImport } from './routes/app.admin.statistiques'
 import { Route as AppAdminUtilisateursRouteImport } from './routes/app.admin.utilisateurs'
+import { Route as AppFormateurFormationsRouteImport } from './routes/app.formateur.formations'
 import { Route as AppFormationsIndexRouteImport } from './routes/app.formations.index'
 import { Route as AppFormationsIdRouteImport } from './routes/app.formations.$id'
 import { Route as AppForumPostIdRouteImport } from './routes/app.forum.$postId'
 import { Route as AppMentorContenusRouteImport } from './routes/app.mentor.contenus'
 import { Route as AppMentorFeedbackRouteImport } from './routes/app.mentor.feedback'
+import { Route as AppMentorFormationsRouteImport } from './routes/app.mentor.formations'
 import { Route as AppMentorApprenantsIndexRouteImport } from './routes/app.mentor.apprenants.index'
 import { Route as AppMentorApprenantsIdRouteImport } from './routes/app.mentor.apprenants.$id'
 import { Route as AppFormationsIdModulesModuleIdRouteImport } from './routes/app.formations.$id.modules.$moduleId'
@@ -157,6 +159,11 @@ const AppAdminUtilisateursRoute = AppAdminUtilisateursRouteImport.update({
   path: '/admin/utilisateurs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFormateurFormationsRoute = AppFormateurFormationsRouteImport.update({
+  id: '/formateur/formations',
+  path: '/formateur/formations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFormationsIndexRoute = AppFormationsIndexRouteImport.update({
   id: '/formations/',
   path: '/formations/',
@@ -180,6 +187,11 @@ const AppMentorContenusRoute = AppMentorContenusRouteImport.update({
 const AppMentorFeedbackRoute = AppMentorFeedbackRouteImport.update({
   id: '/mentor/feedback',
   path: '/mentor/feedback',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMentorFormationsRoute = AppMentorFormationsRouteImport.update({
+  id: '/mentor/formations',
+  path: '/mentor/formations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMentorApprenantsIndexRoute =
@@ -230,10 +242,12 @@ export interface FileRoutesByFullPath {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
@@ -263,10 +277,12 @@ export interface FileRoutesByTo {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants': typeof AppMentorApprenantsIndexRoute
@@ -298,10 +314,12 @@ export interface FileRoutesById {
   '/app/admin/paiements': typeof AppAdminPaiementsRoute
   '/app/admin/statistiques': typeof AppAdminStatistiquesRoute
   '/app/admin/utilisateurs': typeof AppAdminUtilisateursRoute
+  '/app/formateur/formations': typeof AppFormateurFormationsRoute
   '/app/formations/$id': typeof AppFormationsIdRouteWithChildren
   '/app/forum/$postId': typeof AppForumPostIdRoute
   '/app/mentor/contenus': typeof AppMentorContenusRoute
   '/app/mentor/feedback': typeof AppMentorFeedbackRoute
+  '/app/mentor/formations': typeof AppMentorFormationsRoute
   '/app/formations/': typeof AppFormationsIndexRoute
   '/app/mentor/apprenants/$id': typeof AppMentorApprenantsIdRoute
   '/app/mentor/apprenants/': typeof AppMentorApprenantsIndexRoute
@@ -334,10 +352,12 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
@@ -367,10 +387,12 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants'
@@ -401,10 +423,12 @@ export interface FileRouteTypes {
     | '/app/admin/paiements'
     | '/app/admin/statistiques'
     | '/app/admin/utilisateurs'
+    | '/app/formateur/formations'
     | '/app/formations/$id'
     | '/app/forum/$postId'
     | '/app/mentor/contenus'
     | '/app/mentor/feedback'
+    | '/app/mentor/formations'
     | '/app/formations/'
     | '/app/mentor/apprenants/$id'
     | '/app/mentor/apprenants/'
@@ -582,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUtilisateursRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/formateur/formations': {
+      id: '/app/formateur/formations'
+      path: '/formateur/formations'
+      fullPath: '/app/formateur/formations'
+      preLoaderRoute: typeof AppFormateurFormationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/formations/': {
       id: '/app/formations/'
       path: '/formations'
@@ -615,6 +646,13 @@ declare module '@tanstack/react-router' {
       path: '/mentor/feedback'
       fullPath: '/app/mentor/feedback'
       preLoaderRoute: typeof AppMentorFeedbackRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/mentor/formations': {
+      id: '/app/mentor/formations'
+      path: '/mentor/formations'
+      fullPath: '/app/mentor/formations'
+      preLoaderRoute: typeof AppMentorFormationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/mentor/apprenants/': {
@@ -708,9 +746,11 @@ interface AppRouteChildren {
   AppAdminPaiementsRoute: typeof AppAdminPaiementsRoute
   AppAdminStatistiquesRoute: typeof AppAdminStatistiquesRoute
   AppAdminUtilisateursRoute: typeof AppAdminUtilisateursRoute
+  AppFormateurFormationsRoute: typeof AppFormateurFormationsRoute
   AppFormationsIdRoute: typeof AppFormationsIdRouteWithChildren
   AppMentorContenusRoute: typeof AppMentorContenusRoute
   AppMentorFeedbackRoute: typeof AppMentorFeedbackRoute
+  AppMentorFormationsRoute: typeof AppMentorFormationsRoute
   AppFormationsIndexRoute: typeof AppFormationsIndexRoute
   AppMentorApprenantsIdRoute: typeof AppMentorApprenantsIdRoute
   AppMentorApprenantsIndexRoute: typeof AppMentorApprenantsIndexRoute
@@ -736,9 +776,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminPaiementsRoute: AppAdminPaiementsRoute,
   AppAdminStatistiquesRoute: AppAdminStatistiquesRoute,
   AppAdminUtilisateursRoute: AppAdminUtilisateursRoute,
+  AppFormateurFormationsRoute: AppFormateurFormationsRoute,
   AppFormationsIdRoute: AppFormationsIdRouteWithChildren,
   AppMentorContenusRoute: AppMentorContenusRoute,
   AppMentorFeedbackRoute: AppMentorFeedbackRoute,
+  AppMentorFormationsRoute: AppMentorFormationsRoute,
   AppFormationsIndexRoute: AppFormationsIndexRoute,
   AppMentorApprenantsIdRoute: AppMentorApprenantsIdRoute,
   AppMentorApprenantsIndexRoute: AppMentorApprenantsIndexRoute,

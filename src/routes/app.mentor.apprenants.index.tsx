@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { listApprenants, type CoachApprenant } from "@/api/coach";
 import { toast } from "sonner";
-import { Users } from "lucide-react";
+import { Users, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/app/mentor/apprenants/")({
   head: () => ({ meta: [{ title: "Mes apprenants — Teach" }] }),
@@ -102,11 +102,21 @@ function ApprenantsList() {
                     <div className="text-xs text-muted-foreground">
                       {a.nbFormations} formation{a.nbFormations > 1 ? "s" : ""}
                     </div>
-                    <Button asChild size="sm" variant="outline">
-                      <Link to="/app/mentor/apprenants/$id" params={{ id: a.id }}>
-                        Voir
-                      </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          to="/app/mentorat"
+                          search={{ avec: a.id, nom: `${a.prenom} ${a.nom}` }}
+                        >
+                          <MessageSquare className="mr-1 h-3.5 w-3.5" /> Discuter
+                        </Link>
+                      </Button>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/app/mentor/apprenants/$id" params={{ id: a.id }}>
+                          Voir
+                        </Link>
+                      </Button>
+                    </div>
                   </div>
                 </li>
               ))}

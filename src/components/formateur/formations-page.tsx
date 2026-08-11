@@ -1,0 +1,731 @@
+import { Link } from "@tanstack/react-router";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus, Loader2, AlertCircle, Pencil, Layers, ExternalLink, Send } from "lucide-react";
+import { toast } from "sonner";
+import { useState, useEffect, useCallback } from "react";
+import {
+  listMyFormations,
+  createFormation,
+  updateFormation,
+  submitFormation,
+  FormationError,
+  type Formation,
+  type Volet,
+  type Niveau,
+} from "@/api/formations";
+import { createModule, ModuleError } from "@/api/modules";
+import { uploadImageToCloudinary, CloudinaryError } from "@/api/cloudinary";
+import { FormationContentDialog } from "@/components/formateur/module-content-editor";
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+
+type FormationStatut =
+  "BROUILLON" | "EN_REVUE" | "PUBLIE" | "ARCHIVE" | "EN_MAINTENANCE" | "RECTIFIE";
+
+const STATUT_CONFIG: Record<FormationStatut, { label: string; className: string }> = {
+  BROUILLON: { label: "Brouillon", className: "bg-slate-100 text-slate-600 border-slate-200" },
+  EN_REVUE: { label: "En révision", className: "bg-blue-50 text-blue-700 border-blue-200" },
+  PUBLIE: { label: "Publié", className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  ARCHIVE: { label: "Archivé", className: "bg-amber-50 text-amber-700 border-amber-200" },
+  RECTIFIE: { label: "Rectification", className: "bg-orange-50 text-orange-700 border-orange-200" },
+  EN_MAINTENANCE: {
+    label: "Maintenance",
+    className: "bg-purple-50 text-purple-700 border-purple-200",
+  },
+};
+
+function StatutBadge({ statut }: { statut: FormationStatut }) {
+  const cfg = STATUT_CONFIG[statut] ?? { label: statut, className: "" };
+  return (
+    <Badge variant="outline" className={`text-xs font-medium ${cfg.className}`}>
+      {cfg.label}
+    </Badge>
+  );
+}
+
+function formatDuree(minutes: number): string {
+  if (!minutes) return "—";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h${m > 0 ? m : ""}` : `${m}min`;
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Créer / modifier une formation
+// ─────────────────────────────────────────────
+
+interface FormationFormProps {
+  initial?: Formation;
+  onDone: () => void;
+}
+
+function FormationDialog({ initial, onDone }: FormationFormProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    objectifs: "",
+    volet: "FREELANCE" as Volet,
+    niveau: "DEBUTANT" as Niveau,
+    dureeEstimee: "",
+  });
+
+  const isEdit = !!initial;
+
+  useEffect(() => {
+    if (open && initial) {
+      setForm({
+        titre: initial.titre,
+        description: initial.description,
+        objectifs: (initial.objectifs ?? []).join("\n"),
+        volet: initial.volet,
+        niveau: initial.niveau,
+        dureeEstimee: initial.dureeEstimee ? String(initial.dureeEstimee) : "",
+      });
+    }
+  }, [open, initial]);
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3) {
+      toast.error("Le titre doit contenir au moins 3 caractères");
+      return;
+    }
+    if (form.description.trim().length < 10) {
+      toast.error("La description doit contenir au moins 10 caractères");
+      return;
+    }
+
+    const objectifs = form.objectifs
+      .split("\n")
+      .map((o) => o.trim())
+      .filter(Boolean);
+    if (objectifs.length === 0) {
+      toast.error("Au moins un objectif est requis");
+      return;
+    }
+
+    const duree = Number(form.dureeEstimee) || 0;
+    if (duree > 0 && (duree < 120 || duree > 6000)) {
+      toast.error("La durée doit être comprise entre 120 et 6000 minutes");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = {
+        titre: form.titre.trim(),
+        description: form.description.trim(),
+        objectifs,
+        volet: form.volet,
+        niveau: form.niveau,
+        dureeEstimee: duree,
+      };
+
+      if (isEdit) {
+        await updateFormation(initial.id, payload);
+        toast.success("Formation mise à jour avec succès");
+      } else {
+        await createFormation(payload);
+        toast.success("Formation créée avec succès");
+      }
+      setOpen(false);
+      onDone();
+    } catch (err) {
+      const message =
+        err instanceof FormationError
+          ? err.message
+          : isEdit
+            ? "Erreur lors de la mise à jour"
+            : "Erreur lors de la création";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {isEdit ? (
+          <Button size="sm" variant="outline">
+            <Pencil className="mr-1.5 h-4 w-4" /> Modifier
+          </Button>
+        ) : (
+          <Button>
+            <Plus className="mr-1.5 h-4 w-4" /> Nouvelle formation
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Modifier la formation" : "Nouvelle formation"}</DialogTitle>
+          <DialogDescription>
+            {isEdit
+              ? "Modifiez les informations de cette formation."
+              : "La formation sera créée en brouillon. Vous pourrez la soumettre à la validation ensuite."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              placeholder="Ex. : Créer son activité freelance"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Volet</Label>
+              <Select
+                value={form.volet}
+                onValueChange={(v) => setForm((f) => ({ ...f, volet: v as Volet }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FREELANCE">Freelance</SelectItem>
+                  <SelectItem value="BUSINESS">Business</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Niveau</Label>
+              <Select
+                value={form.niveau}
+                onValueChange={(v) => setForm((f) => ({ ...f, niveau: v as Niveau }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DEBUTANT">Débutant</SelectItem>
+                  <SelectItem value="INTERMEDIAIRE">Intermédiaire</SelectItem>
+                  <SelectItem value="AVANCE">Avancé</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>
+              Durée estimée (minutes){" "}
+              <span className="text-muted-foreground text-xs">(120 – 6000)</span>
+            </Label>
+            <Input
+              type="number"
+              min={120}
+              max={6000}
+              placeholder="Ex. : 120"
+              value={form.dureeEstimee}
+              onChange={(e) => setForm((f) => ({ ...f, dureeEstimee: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>
+              Description <span className="text-destructive">*</span>
+            </Label>
+            <Textarea
+              rows={3}
+              placeholder="Décrivez cette formation en quelques phrases..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>
+              Objectifs <span className="text-muted-foreground text-xs">(un par ligne)</span>
+            </Label>
+            <Textarea
+              rows={3}
+              placeholder={
+                "Comprendre les bases du freelance\nRédiger ses premiers devis\nTrouver ses premiers clients"
+              }
+              value={form.objectifs}
+              onChange={(e) => setForm((f) => ({ ...f, objectifs: e.target.value }))}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            {isEdit ? "Enregistrer" : "Créer"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Nouveau module
+// ─────────────────────────────────────────────
+
+interface CreateModuleDialogProps {
+  formationId: string;
+  formationTitre: string;
+  onCreated: () => void;
+}
+
+function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateModuleDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    titre: "",
+    description: "",
+    ordre: "",
+    duree: "",
+    estGratuit: false,
+  });
+
+  const reset = () => {
+    setImage(null);
+    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false });
+  };
+
+  const handleSubmit = async () => {
+    if (form.titre.trim().length < 3) {
+      toast.error("Le titre doit contenir au moins 3 caractères");
+      return;
+    }
+    if (!form.ordre || Number(form.ordre) <= 0) {
+      toast.error("L'ordre doit être un nombre supérieur à 0");
+      return;
+    }
+    if (!form.duree || Number(form.duree) <= 0) {
+      toast.error("La durée doit être un nombre supérieur à 0");
+      return;
+    }
+    if (Number(form.duree) > 600) {
+      toast.error("La durée ne peut pas dépasser 600 minutes (10h)");
+      return;
+    }
+    if (!image) {
+      toast.error("Une image de couverture est requise");
+      return;
+    }
+
+    setSubmitting(true);
+    setUploadProgress(0);
+    try {
+      const uploaded = await uploadImageToCloudinary(image, setUploadProgress);
+
+      await createModule({
+        formationId,
+        titre: form.titre.trim(),
+        description: form.description.trim() || null,
+        ordre: Number(form.ordre),
+        duree: Number(form.duree),
+        image: uploaded.url,
+        estGratuit: form.estGratuit,
+      });
+
+      toast.success("Module créé avec succès");
+      setOpen(false);
+      reset();
+      onCreated();
+    } catch (err: unknown) {
+      if (err instanceof CloudinaryError) {
+        toast.error(`Échec de l'upload de l'image : ${err.message}`);
+      } else if (err instanceof ModuleError) {
+        toast.error(err.message);
+      } else {
+        toast.error("Erreur lors de la création du module");
+      }
+    } finally {
+      setSubmitting(false);
+      setUploadProgress(null);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" title="Ajouter un module">
+          <Layers className="mr-1.5 h-4 w-4" /> Module
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nouveau module</DialogTitle>
+          <DialogDescription>
+            Dans la formation :{" "}
+            <span className="font-medium text-foreground">{formationTitre}</span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>
+              Titre <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              placeholder="Ex. : Les bases du freelancing"
+              value={form.titre}
+              onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>
+                Ordre <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="1"
+                value={form.ordre}
+                onChange={(e) => setForm((f) => ({ ...f, ordre: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>
+                Durée (min) <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={600}
+                placeholder="60"
+                value={form.duree}
+                onChange={(e) => setForm((f) => ({ ...f, duree: e.target.value }))}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Description</Label>
+            <Textarea
+              rows={3}
+              placeholder="Description du module..."
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>
+              Image de couverture <span className="text-destructive">*</span>
+            </Label>
+            <div
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
+                ${image ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/30"}`}
+              onClick={() => document.getElementById(`module-image-input-${formationId}`)?.click()}
+            >
+              <input
+                id={`module-image-input-${formationId}`}
+                type="file"
+                className="hidden"
+                accept="image/*"
+                onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+              />
+              {image ? (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-primary truncate">{image.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {(image.size / 1024 / 1024).toFixed(2)} Mo
+                  </p>
+                  <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Cliquer pour choisir une image</p>
+              )}
+            </div>
+            {uploadProgress !== null && (
+              <div className="space-y-1">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground text-right">{uploadProgress}%</p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id={`module-estGratuit-${formationId}`}
+              checked={form.estGratuit}
+              onChange={(e) => setForm((f) => ({ ...f, estGratuit: e.target.checked }))}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            <Label
+              htmlFor={`module-estGratuit-${formationId}`}
+              className="cursor-pointer font-normal"
+            >
+              Module gratuit (accessible sans abonnement)
+            </Label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            {uploadProgress !== null && uploadProgress < 100
+              ? `Upload... ${uploadProgress}%`
+              : "Créer le module"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIALOG : Soumettre à validation
+// ─────────────────────────────────────────────
+
+function SubmitFormationButton({
+  formation,
+  onDone,
+}: {
+  formation: Formation;
+  onDone: () => void;
+}) {
+  const [submitting, setSubmitting] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    try {
+      await submitFormation(formation.id);
+      toast.success("Formation soumise à la validation");
+      setOpen(false);
+      onDone();
+    } catch (err: unknown) {
+      const message = err instanceof FormationError ? err.message : "Erreur lors de la soumission";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" title="Soumettre à la validation">
+          <Send className="mr-1.5 h-4 w-4" /> Soumettre
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Soumettre à la validation</DialogTitle>
+          <DialogDescription>
+            La formation « {formation.titre} » sera transmise pour validation. Elle ne pourra plus
+            être modifiée tant qu'elle est en révision.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
+            Annuler
+          </Button>
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            Confirmer la soumission
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─────────────────────────────────────────────
+// COMPOSANT PRINCIPAL
+// ─────────────────────────────────────────────
+
+export function FormationsPage() {
+  const [data, setData] = useState<Formation[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchFormations = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await listMyFormations({ page: 1, limit: 50 });
+      setData(result.data);
+    } catch (err) {
+      const message = err instanceof FormationError ? err.message : "Erreur lors du chargement";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchFormations();
+  }, [fetchFormations]);
+
+  const formations = data ?? [];
+
+  return (
+    <>
+      <PageHeader
+        titre="Mes formations"
+        description={
+          data
+            ? `${data.length} formation${data.length > 1 ? "s" : ""} créée${data.length > 1 ? "s" : ""}`
+            : "Créez et gérez vos cours."
+        }
+        action={<FormationDialog onDone={fetchFormations} />}
+      />
+
+      <Card>
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="flex items-center justify-center py-20 text-muted-foreground gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Chargement...
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-3 text-destructive">
+              <AlertCircle className="h-6 w-6" />
+              <p className="text-sm">{error}</p>
+              <Button variant="outline" size="sm" onClick={fetchFormations}>
+                Réessayer
+              </Button>
+            </div>
+          ) : formations.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-2 text-muted-foreground">
+              <p className="text-sm font-medium">Aucune formation</p>
+              <p className="text-xs">
+                Cliquez sur « Nouvelle formation » pour créer votre premier cours.
+              </p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[35%]">Titre</TableHead>
+                  <TableHead>Volet</TableHead>
+                  <TableHead>Niveau</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Modules</TableHead>
+                  <TableHead>Inscrits</TableHead>
+                  <TableHead>Durée</TableHead>
+                  <TableHead>Note</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {formations.map((f) => (
+                  <TableRow key={f.id}>
+                    <TableCell className="font-medium">
+                      <span className="line-clamp-2 leading-snug">{f.titre}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="text-xs">
+                        {f.volet === "FREELANCE" ? "Freelance" : "Business"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {f.niveau === "DEBUTANT"
+                          ? "Débutant"
+                          : f.niveau === "INTERMEDIAIRE"
+                            ? "Intermédiaire"
+                            : "Avancé"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <StatutBadge statut={f.statut as FormationStatut} />
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">
+                      {f.nombreModules}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">
+                      {f.totalInscrits}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {formatDuree(f.dureeEstimee)}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground text-sm">
+                      {f.noteMoyenne != null ? f.noteMoyenne.toFixed(1) : "—"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <FormationContentDialog
+                          formationId={f.id}
+                          formationTitre={f.titre}
+                          onChanged={fetchFormations}
+                        />
+                        {(f.statut as string) === "BROUILLON" ||
+                        (f.statut as string) === "RECTIFIE" ? (
+                          <SubmitFormationButton formation={f} onDone={fetchFormations} />
+                        ) : null}
+                        <FormationDialog initial={f} onDone={fetchFormations} />
+                        <CreateModuleDialog
+                          formationId={f.id}
+                          formationTitre={f.titre}
+                          onCreated={fetchFormations}
+                        />
+                        <Button asChild size="sm" variant="ghost">
+                          <Link to="/app/formations/$id" params={{ id: f.id }}>
+                            <ExternalLink className="mr-1.5 h-4 w-4" /> Consulter
+                          </Link>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </>
+  );
+}

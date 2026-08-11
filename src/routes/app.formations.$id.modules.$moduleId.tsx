@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {
   listCoursByModule,
   getCoursDetail,
   markCoursVu,
+  saveSupportProgression,
   type Module,
   type CoursDetail,
   type Support,
@@ -73,7 +74,125 @@ function primarySupport(supports: Support[] | undefined): Support | null {
 // LECTURE INLINE D'UN SUPPORT
 // ─────────────────────────────────────────────
 
-function SupportReader({ support }: { support: Support }) {
+// Seuil de complétion : on considère une vidéo/audio terminé(e) à partir de 95 %.
+const COMPLETION_THRESHOLD = 0.95;
+const POSITION_SAVE_INTERVAL = 10; // secondes
+
+function MediaSupportPlayer({
+  support,
+  coursId,
+  type,
+  onCompleted,
+}: {
+  support: Support;
+  coursId: string;
+  type: "VIDEO" | "AUDIO";
+  onCompleted: (coursId: string) => void;
+}) {
+  const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement | null>(null);
+  const doneRef = useRef(support.termine === true);
+  const lastSavedRef = useRef(0);
+  const [completed, setCompleted] = useState(support.termine === true);
+
+  const persist = useCallback(
+    (positionSecondes: number, termine: boolean) => {
+      saveSupportProgression(coursId, support.id, { positionSecondes, termine }).catch(() => {
+        // Non bloquant : la lecture reste possible même si la sauvegarde échoue.
+      });
+    },
+    [coursId, support.id],
+  );
+
+  // Sauvegarde la position courante à la fermeture du support.
+  useEffect(() => {
+    const media = mediaRef.current;
+    return () => {
+      if (media && !doneRef.current && media.currentTime > 0) {
+        persist(Math.round(media.currentTime), false);
+      }
+    };
+  }, [persist]);
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setCompleted(true);
+    const media = mediaRef.current;
+    persist(Math.round(media?.duration ?? 0), true);
+    onCompleted(coursId);
+  }, [coursId, onCompleted, persist]);
+
+  const handleLoadedMetadata = useCallback(() => {
+    const media = mediaRef.current;
+    if (!media || doneRef.current) return;
+    const pos = support.positionSecondes ?? 0;
+    const d = media.duration || 0;
+    // Reprendre là où l'apprenant s'est arrêté (sauf si déjà terminé).
+    if (pos > 0 && d > 0 && pos < d - 2) {
+      media.currentTime = Math.min(pos, d - 1);
+    }
+  }, [support.positionSecondes]);
+
+  const handleTimeUpdate = useCallback(() => {
+    const media = mediaRef.current;
+    if (!media || doneRef.current) return;
+    const t = media.currentTime;
+    const d = media.duration || 0;
+    if (t > 0 && d > 0) {
+      if (t - lastSavedRef.current >= POSITION_SAVE_INTERVAL) {
+        lastSavedRef.current = t;
+        persist(Math.round(t), false);
+      }
+      if (t >= d * COMPLETION_THRESHOLD) {
+        finish();
+      }
+    }
+  }, [finish, persist]);
+
+  const handlePause = useCallback(() => {
+    const media = mediaRef.current;
+    if (!media || doneRef.current) return;
+    persist(Math.round(media.currentTime || 0), false);
+  }, [persist]);
+
+  const handleEnded = useCallback(() => finish(), [finish]);
+
+  const Tag = type === "VIDEO" ? "video" : "audio";
+
+  return (
+    <div>
+      <Tag
+        key={support.id}
+        ref={(el) => {
+          mediaRef.current = el;
+        }}
+        src={support.urlFichier}
+        controls
+        preload="metadata"
+        className={type === "VIDEO" ? "aspect-video w-full rounded-lg bg-black" : "w-full"}
+        onLoadedMetadata={handleLoadedMetadata}
+        onTimeUpdate={handleTimeUpdate}
+        onPause={handlePause}
+        onEnded={handleEnded}
+      />
+      {completed && (
+        <div className="mt-2 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700">
+          <CheckCircle2 className="h-3.5 w-3.5" /> Visionnage terminé — cours marqué comme lu.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SupportReader({
+  support,
+  coursId,
+  onCompleted,
+}: {
+  support: Support;
+  coursId: string;
+  onCompleted: (coursId: string) => void;
+}) {
   const type = (support.type || "").toUpperCase();
   const url = support.urlFichier;
 
@@ -133,20 +252,23 @@ function SupportReader({ support }: { support: Support }) {
 
   if (type === "VIDEO") {
     return (
-      <video
-        key={support.id}
-        src={url}
-        controls
-        className="aspect-video w-full rounded-lg bg-black"
+      <MediaSupportPlayer
+        support={support}
+        coursId={coursId}
+        type="VIDEO"
+        onCompleted={onCompleted}
       />
     );
   }
 
   if (type === "AUDIO") {
     return (
-      <div className="rounded-lg border bg-muted/30 px-4 py-6">
-        <audio src={url} controls className="w-full" />
-      </div>
+      <MediaSupportPlayer
+        support={support}
+        coursId={coursId}
+        type="AUDIO"
+        onCompleted={onCompleted}
+      />
     );
   }
 
@@ -298,11 +420,19 @@ function ModulePage() {
   }, [modules, moduleId]);
 
   // ─── Marquage automatique : ouvrir un cours → le marquer comme "lu" ───
+  // Les cours vidéo/audio ne sont marqués "lu" qu'après visionnage complet
+  // (géré par MediaSupportPlayer / handleCoursCompleted).
   useEffect(() => {
     const target = coursList.find((c) => c.id === activeId);
     if (!target) return;
     const locked = !target.estDebloque && !target.estGratuit;
     if (locked || target.lu) return;
+
+    const hasMedia = target.supports?.some((s) => {
+      const t = (s.type || "").toUpperCase();
+      return t === "VIDEO" || t === "AUDIO";
+    });
+    if (hasMedia) return;
 
     let cancelled = false;
     markCoursVu(target.id)
@@ -319,6 +449,11 @@ function ModulePage() {
       cancelled = true;
     };
   }, [activeId, coursList]);
+
+  // ─── Visionnage complet d'une vidéo/audio → le cours est marqué "lu" ───
+  const handleCoursCompleted = useCallback((coursId: string) => {
+    setCoursList((prev) => prev.map((c) => (c.id === coursId ? { ...c, lu: true } : c)));
+  }, []);
 
   if (isQuizChild) {
     return <Outlet />;
@@ -401,7 +536,11 @@ function ModulePage() {
                               moduleTitre={module?.titre}
                             />
                           </div>
-                          <SupportReader support={support} />
+                          <SupportReader
+                            support={support}
+                            coursId={active.id}
+                            onCompleted={handleCoursCompleted}
+                          />
                         </div>
                       ))}
                   </>

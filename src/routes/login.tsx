@@ -37,6 +37,7 @@ const CONSTELLATION_LINES = [
 const ROLE_REDIRECTS: Record<string, string> = {
   admin: "/app/admin/statistiques",
   mentor: "/app/mentor/apprenants",
+  formateur: "/app/formateur/formations",
   apprenant: "/app/dashboard",
 };
 

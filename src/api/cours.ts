@@ -55,6 +55,8 @@ export interface Support {
   status?: string;
   version?: number;
   createdAt?: string;
+  positionSecondes?: number | null;
+  termine?: boolean | null;
 }
 
 export interface SupportContexte {
@@ -164,10 +166,10 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new CoursError("Impossible de contacter le serveur. Vérifie ta connexion.");
   }
 
-  let data: any = null;
+  let data: { error?: string; message?: string } | null = null;
   try {
     const text = await response.text();
-    data = text ? JSON.parse(text) : null;
+    data = text ? (JSON.parse(text) as { error?: string; message?: string }) : null;
   } catch {
     throw new CoursError("Réponse invalide du serveur.");
   }
@@ -203,7 +205,7 @@ export async function listModules(formationId: string): Promise<Module[]> {
   >(`/formations/${formationId}/modules`);
 
   const raw = res.data;
-  return Array.isArray(raw) ? raw : ((raw as any)?.modules ?? []);
+  return Array.isArray(raw) ? raw : ((raw as { modules: Module[] } | undefined)?.modules ?? []);
 }
 
 // ─────────────────────────────────────────────
@@ -233,6 +235,32 @@ export async function markCoursVu(coursId: string): Promise<MarquerVuResult> {
   return res.data;
 }
 
+export interface SaveSupportProgressionPayload {
+  positionSecondes: number;
+  termine?: boolean;
+}
+
+export interface SupportProgressionResult {
+  supportId: string;
+  positionSecondes: number;
+  termine: boolean;
+}
+
+export async function saveSupportProgression(
+  coursId: string,
+  supportId: string,
+  payload: SaveSupportProgressionPayload,
+): Promise<SupportProgressionResult> {
+  const res = await request<{ success: boolean; data: SupportProgressionResult }>(
+    `/cours/${coursId}/supports/${supportId}/progression`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+  return res.data;
+}
+
 export interface PdfInfoResult {
   supportId: string;
   pageCount: number;
@@ -253,6 +281,19 @@ export async function createCours(payload: CreateCoursPayload): Promise<Cours> {
   });
 }
 
+export type UpdateCoursPayload = Partial<CreateCoursPayload>;
+
+export async function updateCours(id: string, payload: UpdateCoursPayload): Promise<Cours> {
+  return request<Cours>(`/cours/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCours(id: string): Promise<void> {
+  await request<unknown>(`/cours/${id}`, { method: "DELETE" });
+}
+
 // ─────────────────────────────────────────────
 // SUPPORTS
 // ─────────────────────────────────────────────
@@ -263,6 +304,20 @@ export async function createSupport(payload: CreateSupportPayload): Promise<Supp
     body: JSON.stringify(payload),
   });
   return res.data;
+}
+
+export type UpdateSupportPayload = Partial<CreateSupportPayload>;
+
+export async function updateSupport(id: string, payload: UpdateSupportPayload): Promise<Support> {
+  const res = await request<{ success: boolean; data: Support }>(`/supports/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function deleteSupport(id: string): Promise<void> {
+  await request<unknown>(`/supports/${id}`, { method: "DELETE" });
 }
 
 export interface ListSupportsParams {

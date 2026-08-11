@@ -68,6 +68,8 @@ export interface CreateFormationPayload {
   dureeEstimee: number;
 }
 
+export type UpdateFormationPayload = Partial<CreateFormationPayload>;
+
 // ─────────────────────────────────────────────
 // HELPER INTERNE (même comportement try/catch que login/logout,
 // mutualisé ici car on a 9 endpoints à exposer)
@@ -142,6 +144,13 @@ export async function listMyFormations(params?: {
 export async function createFormation(payload: CreateFormationPayload): Promise<Formation> {
   return request<Formation>("/formations", {
     method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateFormation(id: string, payload: UpdateFormationPayload): Promise<Formation> {
+  return request<Formation>(`/formations/${id}`, {
+    method: "PATCH",
     body: JSON.stringify(payload),
   });
 }

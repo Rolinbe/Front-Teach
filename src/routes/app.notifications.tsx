@@ -52,6 +52,7 @@ function Notifs() {
           prev?.map((p) => (p.id === n.id ? { ...p, readAt: new Date().toISOString() } : p)) ??
           prev,
       );
+      window.dispatchEvent(new Event("notifications-changed"));
     } catch (err: any) {
       toast.error(
         err instanceof NotificationsApiError

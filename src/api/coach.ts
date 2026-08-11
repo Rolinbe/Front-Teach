@@ -218,6 +218,31 @@ export async function listFeedbacks(): Promise<CoachFeedback[]> {
   return (data?.data ?? []) as CoachFeedback[];
 }
 
+export async function listMyFeedbacks(): Promise<CoachFeedback[]> {
+  let response: Response;
+  try {
+    response = await apiFetch("/coach/feedbacks/moi", { method: "GET", credentials: "include" });
+  } catch {
+    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+  }
+
+  let data: ErrorResponse | null = null;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CoachApiError("Réponse invalide du serveur.");
+  }
+
+  if (!response.ok) {
+    throw new CoachApiError(
+      data?.error || "Erreur lors de la récupération de vos retours.",
+      response.status,
+    );
+  }
+
+  return (data?.data ?? []) as CoachFeedback[];
+}
+
 export async function sendFeedback(payload: SendFeedbackPayload): Promise<CoachFeedback> {
   let response: Response;
   try {

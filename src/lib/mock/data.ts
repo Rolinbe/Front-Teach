@@ -1,5 +1,5 @@
 // Données simulées pour la plateforme Teach
-export type Role = "apprenant" | "mentor" | "admin";
+export type Role = "apprenant" | "mentor" | "formateur" | "admin";
 export type BackendRole = "ABONNE" | "PREMIUM" | "VIP" | "MENTOR" | "FORMATEUR" | "ADMIN";
 export type Volet = "Business" | "Freelance";
 
