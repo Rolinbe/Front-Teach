@@ -54,7 +54,11 @@ import {
   RotateCcw,
   XCircle,
   Layers,
+<<<<<<< HEAD
   ExternalLink,
+=======
+  Eye,
+>>>>>>> ver9
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -1073,6 +1077,11 @@ function AdminFormations() {
                     </TableCell> */}
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Button asChild size="icon" variant="ghost" title="Accéder à la formation">
+                          <Link to="/app/formations/$id" params={{ id: f.id }}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                        </Button>
                         <CreateModuleDialog
                           formationId={f.id}
                           formationTitre={f.titre}
