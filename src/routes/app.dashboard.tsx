@@ -110,24 +110,11 @@ function WelcomeBanner({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[oklch(0.24_0.045_255)] via-[oklch(0.45_0.17_258)] to-[oklch(0.62_0.16_230)] p-6 text-white shadow-lg shadow-primary/20 sm:p-8">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 animate-float rounded-full bg-accent/30 blur-2xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-24 right-24 h-44 w-44 animate-float-delay rounded-full bg-[oklch(0.78_0.12_70)]/20 blur-2xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] skew-x-[-15deg] animate-sheen bg-gradient-to-r from-transparent via-white/15 to-transparent"
-        style={{ animationDelay: "2s" }}
-      />
+    <div className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{titre}</h1>
-          <p className="mt-1 text-sm text-white/80">{description}</p>
+          <p className="mt-1 text-sm text-primary-foreground/80">{description}</p>
         </div>
         {children}
       </div>

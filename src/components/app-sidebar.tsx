@@ -125,7 +125,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-white/10">
       <SidebarHeader>
         <Link to="/app/dashboard" className="flex items-center gap-2 px-2 py-2">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-primary-foreground shadow-md shadow-primary/40">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
             <GraduationCapIcon className="h-4 w-4" />
             {/* <img src={teachLogo} alt="Teach Logo" className="relative z-10 h-36 w-auto self-start object-contain" /> */}
           </div>
@@ -148,7 +148,7 @@ export function AppSidebar() {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}
-                    className="data-[active=true]:bg-white/10 data-[active=true]:text-white data-[active=true]:shadow-none [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:scale-110"
+                    className="data-[active=true]:bg-white/10 data-[active=true]:text-white data-[active=true]:shadow-none"
                   >
                     <Link to={item.url} className="flex items-center gap-2">
                       <item.icon className="h-4 w-4" />
@@ -163,7 +163,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        <div className="mx-2 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+        <div className="mx-2 h-px bg-white/15" />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

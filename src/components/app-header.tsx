@@ -60,11 +60,11 @@ export function AppHeader() {
   }
 
   return (
-    <header className="relative flex h-14 items-center gap-3 border-b bg-gradient-to-b from-background to-secondary/20 px-3 sm:px-4">
+    <header className="relative flex h-14 items-center gap-3 border-b bg-background px-3 sm:px-4">
       <SidebarTrigger />
       <div className="relative hidden flex-1 max-w-md sm:block">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input placeholder={t("Rechercher une formation, un module…")} className="pl-8 bg-white/70" />
+        <Input placeholder={t("Rechercher une formation, un module…")} className="pl-8" />
       </div>
       <div className="ml-auto flex items-center gap-2">
         <Button
@@ -85,7 +85,7 @@ export function AppHeader() {
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             ) : (
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.16_230)]" />
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
             )}
           </Link>
         </Button>
@@ -102,7 +102,7 @@ export function AppHeader() {
                     alt="Photo de profil"
                   />
                 ) : (
-                  <AvatarFallback className="bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-xs text-primary-foreground">
+                  <AvatarFallback className="bg-primary text-xs text-primary-foreground">
                     {initials}
                   </AvatarFallback>
                 )}

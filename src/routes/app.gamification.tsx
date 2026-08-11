@@ -85,7 +85,7 @@ function Gamification() {
             <Card className="overflow-hidden">
               <CardContent className="p-6">
                 <div className="flex flex-wrap items-center gap-4">
-                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-[oklch(0.62_0.16_230)] text-white shadow-md shadow-primary/40">
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
                     <Star className="h-8 w-8" />
                   </div>
                   <div className="min-w-0 flex-1">
