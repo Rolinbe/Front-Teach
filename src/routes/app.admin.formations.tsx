@@ -54,11 +54,8 @@ import {
   RotateCcw,
   XCircle,
   Layers,
-<<<<<<< HEAD
   ExternalLink,
-=======
   Eye,
->>>>>>> ver9
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useCallback, useRef } from "react";

@@ -73,8 +73,6 @@ export async function listMyEnrollments(params?: {
   return ((data as { data?: MyEnrollmentsResponse } | null)?.data ?? data) as MyEnrollmentsResponse;
 }
 
-<<<<<<< HEAD
-=======
 export interface EnrollmentResult {
   id: string;
   userId: string;
@@ -96,13 +94,11 @@ export interface EnrollFormationPayload {
   expiresInDays?: number;
 }
 
->>>>>>> ver9
 export interface CheckEnrollmentResult {
   isEnrolled: boolean;
   enrollmentId?: string;
   status?: string;
   paymentStatus?: string;
-<<<<<<< HEAD
   amountPaid?: number | null;
   canAccess?: boolean;
 }
@@ -215,8 +211,6 @@ export async function payerEnrollment(
   }
 
   return ((data as { data?: PayEnrollmentResult } | null)?.data ?? data) as PayEnrollmentResult;
-=======
-  canAccess?: boolean;
 }
 
 async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -257,11 +251,4 @@ export async function enrollToFormation(
     method: "POST",
     body: JSON.stringify(payload),
   });
-}
-
-export async function checkEnrollment(formationId: string): Promise<CheckEnrollmentResult> {
-  const query = new URLSearchParams();
-  query.set("formationId", formationId);
-  return enrollmentRequest<CheckEnrollmentResult>(`/enrollments/check?${query.toString()}`);
->>>>>>> ver9
 }
