@@ -75,7 +75,10 @@ export async function listMyEnrollments(params?: {
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> ver14
 =======
 >>>>>>> ver14
 export interface EnrollmentResult {
@@ -100,16 +103,20 @@ export interface EnrollFormationPayload {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> ver11
 =======
 >>>>>>> ver9
+>>>>>>> ver14
+=======
 >>>>>>> ver14
 export interface CheckEnrollmentResult {
   isEnrolled: boolean;
   enrollmentId?: string;
   status?: string;
   paymentStatus?: string;
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
   canAccess?: boolean;
@@ -123,6 +130,8 @@ async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T
       credentials: "include",
       ...init,
 =======
+=======
+>>>>>>> ver14
 =======
 >>>>>>> ver14
   amountPaid?: number | null;
@@ -288,10 +297,13 @@ export async function payerEnrollment(
 
   return ((data as { data?: PayEnrollmentResult } | null)?.data ?? data) as PayEnrollmentResult;
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> ver11
 =======
 =======
   canAccess?: boolean;
+=======
+>>>>>>> ver14
 }
 
 async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -333,6 +345,7 @@ export async function enrollToFormation(
     body: JSON.stringify(payload),
   });
 }
+<<<<<<< HEAD
 
 export async function checkEnrollment(formationId: string): Promise<CheckEnrollmentResult> {
   const query = new URLSearchParams();
@@ -341,3 +354,5 @@ export async function checkEnrollment(formationId: string): Promise<CheckEnrollm
 >>>>>>> ver9
 >>>>>>> ver14
 }
+=======
+>>>>>>> ver14
