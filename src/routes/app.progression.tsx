@@ -42,9 +42,9 @@ export const Route = createFileRoute("/app/progression")({
 
 const statTones = {
   blue: "bg-primary/10 text-primary",
-  teal: "bg-accent/30 text-[oklch(0.3_0.1_190)]",
+  teal: "bg-teal-500/10 text-teal-700",
   emerald: "bg-emerald-500/15 text-emerald-700",
-  amber: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]",
+  amber: "bg-amber-500/15 text-amber-700",
 } as const;
 
 function Stat({
@@ -81,20 +81,20 @@ function Stat({
 const OBJECTIF_TONE: Record<string, string> = {
   FORMATIONS: "bg-primary/10 text-primary",
   FORMATION_TERMINEE: "bg-emerald-500/15 text-emerald-700",
-  COURS_LUS: "bg-accent/30 text-[oklch(0.3_0.1_190)]",
-  QUIZ_REUSSI: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]",
+  COURS_LUS: "bg-teal-500/10 text-teal-700",
+  QUIZ_REUSSI: "bg-amber-500/15 text-amber-700",
   PROGRESSION_MOYENNE: "bg-primary/10 text-primary",
-  TEMPS_MIN: "bg-accent/30 text-[oklch(0.3_0.1_190)]",
+  TEMPS_MIN: "bg-teal-500/10 text-teal-700",
 };
 
 const HISTORIQUE_ICON = {
   INSCRIPTION: { icon: UserPlus, tone: "bg-primary/10 text-primary" },
-  COURS_LU: { icon: BookCheck, tone: "bg-accent/30 text-[oklch(0.3_0.1_190)]" },
-  QUIZ: { icon: Target, tone: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]" },
+  COURS_LU: { icon: BookCheck, tone: "bg-teal-500/10 text-teal-700" },
+  QUIZ: { icon: Target, tone: "bg-amber-500/15 text-amber-700" },
   FORMATION_TERMINEE: { icon: GraduationCap, tone: "bg-emerald-500/15 text-emerald-700" },
   CERTIFICAT: {
     icon: Trophy,
-    tone: "bg-[oklch(0.62_0.16_230_/_0.15)] text-[oklch(0.45_0.12_230)]",
+    tone: "bg-sky-500/15 text-sky-700",
   },
 } as const;
 
@@ -157,10 +157,10 @@ const WEEKDAY_LABELS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"] as cons
 
 const ACTIVITY_DOT: Record<ProgressionEvenement["type"], string> = {
   INSCRIPTION: "bg-primary",
-  COURS_LU: "bg-[oklch(0.55_0.12_190)]",
-  QUIZ: "bg-[oklch(0.7_0.12_70)]",
+  COURS_LU: "bg-teal-500",
+  QUIZ: "bg-amber-500",
   FORMATION_TERMINEE: "bg-emerald-600",
-  CERTIFICAT: "bg-[oklch(0.55_0.15_230)]",
+  CERTIFICAT: "bg-sky-500",
 };
 
 function dateKey(d: Date): string {

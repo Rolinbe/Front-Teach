@@ -138,9 +138,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[oklch(0.78_0.13_180)]">
-            {sectionLabel}
-          </SidebarGroupLabel>
+          <SidebarGroupLabel className="text-teal-400">{sectionLabel}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (

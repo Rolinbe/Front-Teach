@@ -1,6 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Loader2, Sparkles, CheckCircle2, TrendingUp, BookOpen, Users, Eye, EyeOff } from "lucide-react";
+import {
+  Loader2,
+  Sparkles,
+  CheckCircle2,
+  TrendingUp,
+  BookOpen,
+  Users,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,7 +40,12 @@ const CONSTELLATION_DOTS = [
   { cx: 15, cy: 90, r: 1.5, delay: 1.5 },
 ];
 const CONSTELLATION_LINES = [
-  [0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [3, 6],
+  [0, 1],
+  [1, 2],
+  [0, 3],
+  [3, 4],
+  [4, 5],
+  [3, 6],
 ];
 
 const ROLE_REDIRECTS: Record<string, string> = {
@@ -98,13 +112,17 @@ function Login() {
       `}</style>
 
       {/* Panneau latéral gauche */}
-      <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[oklch(0.14_0.05_260)] px-10 py-10 text-white">
+      <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[oklch(0.16_0.03_220)] px-10 py-10 text-white">
         <div
           className="glow-effect pointer-events-none absolute -left-20 top-1/3 h-[300px] w-[300px] rounded-full blur-[90px]"
           style={{ backgroundColor: "var(--accent-volet)" }}
         />
 
-        <img src={teachLogo} alt="Teach Logo" className="relative z-10 h-36 w-auto self-start object-contain" />
+        <img
+          src={teachLogo}
+          alt="Teach Logo"
+          className="relative z-10 h-36 w-auto self-start object-contain"
+        />
 
         {/* Zone centrale : Texte + Constellation + Points forts */}
         <div className="relative z-10 my-auto py-6">
@@ -113,7 +131,12 @@ function Login() {
             className="pointer-events-none absolute -left-6 -top-10 h-[160px] w-[300px] opacity-60"
             aria-hidden="true"
           >
-            <g className="constellation-group" stroke="var(--accent-volet)" strokeWidth="0.6" opacity="0.4">
+            <g
+              className="constellation-group"
+              stroke="var(--accent-volet)"
+              strokeWidth="0.6"
+              opacity="0.4"
+            >
               {CONSTELLATION_LINES.map(([a, b], i) => {
                 const from = CONSTELLATION_DOTS[a];
                 const to = CONSTELLATION_DOTS[b];
@@ -137,7 +160,10 @@ function Login() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent-volet)" }} />
-                <span className="text-slate-300" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+                <span
+                  className="text-slate-300"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
                   Bon retour sur Teach
                 </span>
               </div>
@@ -146,7 +172,8 @@ function Login() {
                 className="mt-4 text-[36px] leading-[1.12] font-semibold text-white tracking-tight"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Une destination,<br />
+                Une destination,
+                <br />
                 <span style={{ color: "var(--accent-volet)" }}>retrouvée.</span>
               </h1>
 
@@ -165,7 +192,10 @@ function Login() {
               <ul className="space-y-2">
                 {HIGHLIGHTS.map((h, idx) => (
                   <li key={idx} className="flex items-center gap-2 text-xs text-slate-300">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--accent-volet)" }} />
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: "var(--accent-volet)" }}
+                    />
                     <span>{h.label}</span>
                   </li>
                 ))}
@@ -203,8 +233,23 @@ function Login() {
               strokeLinecap="round"
               style={{ animationDelay: "0.3s" }}
             />
-            <circle className="path-dot" cx="90" cy="20" r="4" fill="var(--accent-volet)" opacity="0.6" />
-            <circle className="path-dot" cx="210" cy="20" r="4" fill="var(--accent-volet)" style={{ animationDelay: "0.15s" }} opacity="0.6" />
+            <circle
+              className="path-dot"
+              cx="90"
+              cy="20"
+              r="4"
+              fill="var(--accent-volet)"
+              opacity="0.6"
+            />
+            <circle
+              className="path-dot"
+              cx="210"
+              cy="20"
+              r="4"
+              fill="var(--accent-volet)"
+              style={{ animationDelay: "0.15s" }}
+              opacity="0.6"
+            />
             <circle
               className="path-dot arrival-dot"
               cx="150"
@@ -258,41 +303,31 @@ function Login() {
             </div>
 
             <div className="field space-y-1.5">
-  <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">Mot de passe</Label>
 
-  <div className="relative">
-    <Input
-      id="password"
-      type={showPassword ? "text" : "password"}
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-      className="pr-10"
-      style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
-      required
-    />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                  style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
+                  required
+                />
 
-    <button
-      type="button"
-      onClick={() => setShowPassword((prev) => !prev)}
-      className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
-      aria-label={
-        showPassword
-          ? "Masquer le mot de passe"
-          : "Afficher le mot de passe"
-      }
-    >
-      {showPassword ? (
-        <EyeOff className="h-4 w-4" />
-      ) : (
-        <Eye className="h-4 w-4" />
-      )}
-    </button>
-  </div>
-</div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-            {error && (
-              <p className="field text-sm text-destructive text-center">{error}</p>
-            )}
+            {error && <p className="field text-sm text-destructive text-center">{error}</p>}
 
             <Button
               type="submit"
@@ -313,11 +348,7 @@ function Login() {
 
           <p className="field mt-4 text-center text-sm text-muted-foreground">
             Pas encore de compte ?{" "}
-            <Link
-              to="/register"
-              className="font-medium hover:underline"
-              style={{ color: ACCENT }}
-            >
+            <Link to="/register" className="font-medium hover:underline" style={{ color: ACCENT }}>
               S'inscrire
             </Link>
           </p>

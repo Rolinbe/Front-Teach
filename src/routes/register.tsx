@@ -42,7 +42,12 @@ const CONSTELLATION_DOTS = [
   { cx: 15, cy: 90, r: 1.5, delay: 1.5 },
 ];
 const CONSTELLATION_LINES = [
-  [0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [3, 6],
+  [0, 1],
+  [1, 2],
+  [0, 3],
+  [3, 4],
+  [4, 5],
+  [3, 6],
 ];
 
 function Register() {
@@ -115,15 +120,18 @@ function Register() {
       `}</style>
 
       {/* Panneau latéral gauche */}
-      <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[oklch(0.14_0.05_260)] px-10 py-10 text-white">
-        
+      <div className="relative hidden md:flex flex-col justify-between overflow-hidden bg-[oklch(0.16_0.03_220)] px-10 py-10 text-white">
         {/* Halo lumineux d'arrière-plan réactif */}
         <div
           className="glow-effect pointer-events-none absolute -left-20 top-1/3 h-[300px] w-[300px] rounded-full blur-[90px] transition-all duration-700 ease-out"
           style={{ backgroundColor: "var(--accent-volet)" }}
         />
 
-        <img src={teachLogo} alt="Teach Logo" className="relative z-10 h-36 w-auto self-start object-contain" />
+        <img
+          src={teachLogo}
+          alt="Teach Logo"
+          className="relative z-10 h-36 w-auto self-start object-contain"
+        />
 
         {/* Zone centrale : Texte + Constellation + Badges dynamiques */}
         <div className="relative z-10 my-auto py-6">
@@ -132,7 +140,12 @@ function Register() {
             className="pointer-events-none absolute -left-6 -top-10 h-[160px] w-[300px] opacity-60"
             aria-hidden="true"
           >
-            <g className="constellation-group" stroke="var(--accent-volet)" strokeWidth="0.6" opacity="0.4">
+            <g
+              className="constellation-group"
+              stroke="var(--accent-volet)"
+              strokeWidth="0.6"
+              opacity="0.4"
+            >
               {CONSTELLATION_LINES.map(([a, b], i) => {
                 const from = CONSTELLATION_DOTS[a];
                 const to = CONSTELLATION_DOTS[b];
@@ -157,7 +170,10 @@ function Register() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium backdrop-blur-md transition-colors duration-300">
                 <Sparkles className="h-3.5 w-3.5" style={{ color: "var(--accent-volet)" }} />
-                <span className="text-slate-300" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+                <span
+                  className="text-slate-300"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
                   Bienvenue sur Teach
                 </span>
               </div>
@@ -166,8 +182,12 @@ function Register() {
                 className="mt-4 text-[36px] leading-[1.12] font-semibold text-white tracking-tight"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Deux chemins,<br />
-                <span style={{ color: "var(--accent-volet)" }} className="transition-colors duration-300">
+                Deux chemins,
+                <br />
+                <span
+                  style={{ color: "var(--accent-volet)" }}
+                  className="transition-colors duration-300"
+                >
                   une destination.
                 </span>
               </h1>
@@ -188,7 +208,10 @@ function Register() {
               <ul className="space-y-2">
                 {activeVolet.features.map((feature, idx) => (
                   <li key={idx} className="flex items-center gap-2 text-xs text-slate-300">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--accent-volet)" }} />
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: "var(--accent-volet)" }}
+                    />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -246,7 +269,11 @@ function Register() {
               y="222"
               textAnchor="middle"
               fill={volet === "FREELANCE" ? activeVolet.accent : "oklch(0.6 0.03 260)"}
-              style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, transition: "fill 0.3s ease" }}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 12,
+                transition: "fill 0.3s ease",
+              }}
             >
               Freelance
             </text>
@@ -255,7 +282,11 @@ function Register() {
               y="222"
               textAnchor="middle"
               fill={volet === "BUSINESS" ? activeVolet.accent : "oklch(0.6 0.03 260)"}
-              style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, transition: "fill 0.3s ease" }}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 12,
+                transition: "fill 0.3s ease",
+              }}
             >
               Business
             </text>

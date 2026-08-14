@@ -20,7 +20,14 @@ import {
   type Message,
   type MentorContact,
 } from "@/api/messages";
-import { listRdvs, createRdv, updateRdvStatut, RdvApiError, type Rdv, type RdvStatut } from "@/api/rdv";
+import {
+  listRdvs,
+  createRdv,
+  updateRdvStatut,
+  RdvApiError,
+  type Rdv,
+  type RdvStatut,
+} from "@/api/rdv";
 import {
   listDisponibilites,
   reserverDisponibilite,
@@ -29,7 +36,15 @@ import {
 } from "@/api/disponibilites";
 import { formatDateTime, formatDate } from "@/lib/format";
 import { toast } from "sonner";
-import { Loader2, MessageSquare, CalendarClock, Send, UserPlus, CalendarX2, Video } from "lucide-react";
+import {
+  Loader2,
+  MessageSquare,
+  CalendarClock,
+  Send,
+  UserPlus,
+  CalendarX2,
+  Video,
+} from "lucide-react";
 
 export const Route = createFileRoute("/app/mentorat")({
   head: () => ({ meta: [{ title: "Mentorat — Teach" }] }),
@@ -49,7 +64,7 @@ const RDV_STATUT_LABEL: Record<RdvStatut, string> = {
 };
 
 const RDV_STATUT_TONE: Record<RdvStatut, string> = {
-  EN_ATTENTE: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]",
+  EN_ATTENTE: "bg-amber-500/15 text-amber-700",
   CONFIRME: "bg-emerald-500/15 text-emerald-700",
   ANNULE: "bg-rose-500/15 text-rose-700",
   TERMINE: "bg-primary/10 text-primary",
@@ -109,7 +124,6 @@ function Mentorat() {
 
   useEffect(() => {
     loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadMessages = async (interlocuteurId: string) => {
@@ -127,7 +141,6 @@ function Mentorat() {
 
   useEffect(() => {
     if (activeId) loadMessages(activeId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
   useEffect(() => {
@@ -175,12 +188,10 @@ function Mentorat() {
     ? `${active.interlocuteur.prenom} ${active.interlocuteur.nom}`
     : mentors.find((m) => m.id === activeId)
       ? `${mentors.find((m) => m.id === activeId)!.prenom} ${mentors.find((m) => m.id === activeId)!.nom}`
-      : interlocuteurNom ?? "Mentor";
+      : (interlocuteurNom ?? "Mentor");
 
   const conversationIds = new Set(conversations.map((c) => c.interlocuteur.id));
-  const mentorsDisponibles = isApprenant
-    ? mentors.filter((m) => !conversationIds.has(m.id))
-    : [];
+  const mentorsDisponibles = isApprenant ? mentors.filter((m) => !conversationIds.has(m.id)) : [];
 
   const handleSend = async () => {
     if (!activeId || contenu.trim().length === 0) return;
@@ -237,16 +248,15 @@ function Mentorat() {
       const rdv = await listRdvs();
       setRdvs(rdv);
     } catch (err) {
-      toast.error(
-        err instanceof RdvApiError ? err.message : "Erreur lors de l'annulation du RDV.",
-      );
+      toast.error(err instanceof RdvApiError ? err.message : "Erreur lors de l'annulation du RDV.");
     } finally {
       setCancellingRdv(null);
     }
   };
 
   const sortedRdvs = [...rdvs].sort((a, b) => a.dateRdv.localeCompare(b.dateRdv));
-  const hasActiveChat = conversations.length > 0 || mentorsDisponibles.length > 0 || Boolean(avec && activeId);
+  const hasActiveChat =
+    conversations.length > 0 || mentorsDisponibles.length > 0 || Boolean(avec && activeId);
 
   return (
     <>
@@ -279,222 +289,220 @@ function Mentorat() {
             </Card>
           ) : (
             <div className="grid gap-4 lg:grid-cols-3">
-            <div className="space-y-4">
-              <Card className="lg:col-span-1">
-                <CardHeader>
-                  <CardTitle className="text-base">Conversations</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 p-4">
-                  {conversations.map((c) => (
-                    <button
-                      key={c.interlocuteur.id}
-                      onClick={() => setActiveId(c.interlocuteur.id)}
-                      className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
-                        activeId === c.interlocuteur.id
-                          ? "border-primary bg-primary/5"
-                          : "hover:bg-muted/50"
-                      }`}
-                    >
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                          {initials(c.interlocuteur.prenom, c.interlocuteur.nom)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">
-                          {c.interlocuteur.prenom} {c.interlocuteur.nom}
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground">
-                          {c.dernierMessage ?? "Nouvelle conversation"}
-                        </div>
-                      </div>
-                      {c.nonLus > 0 && <Badge>{c.nonLus}</Badge>}
-                    </button>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {mentorsDisponibles.length > 0 && (
-                <Card>
+              <div className="space-y-4">
+                <Card className="lg:col-span-1">
                   <CardHeader>
-                    <CardTitle className="text-base">Tes mentors</CardTitle>
+                    <CardTitle className="text-base">Conversations</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 p-4">
-                    {mentorsDisponibles.map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex items-center gap-3 rounded-lg border p-3"
+                    {conversations.map((c) => (
+                      <button
+                        key={c.interlocuteur.id}
+                        onClick={() => setActiveId(c.interlocuteur.id)}
+                        className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
+                          activeId === c.interlocuteur.id
+                            ? "border-primary bg-primary/5"
+                            : "hover:bg-muted/50"
+                        }`}
                       >
                         <Avatar className="h-9 w-9">
                           <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                            {initials(m.prenom, m.nom)}
+                            {initials(c.interlocuteur.prenom, c.interlocuteur.nom)}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-medium">
-                            {m.prenom} {m.nom}
+                            {c.interlocuteur.prenom} {c.interlocuteur.nom}
                           </div>
-                          {m.formations.length > 0 && (
-                            <div className="truncate text-xs text-muted-foreground">
-                              {m.formations.join(" · ")}
-                            </div>
-                          )}
+                          <div className="truncate text-xs text-muted-foreground">
+                            {c.dernierMessage ?? "Nouvelle conversation"}
+                          </div>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setActiveId(m.id)}
-                        >
-                          <UserPlus className="mr-1 h-3.5 w-3.5" /> Discuter
-                        </Button>
-                      </div>
+                        {c.nonLus > 0 && <Badge>{c.nonLus}</Badge>}
+                      </button>
                     ))}
                   </CardContent>
                 </Card>
-              )}
-            </div>
 
-            <Card className="lg:col-span-2">
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-primary/10 text-primary">
-                      {active ? initials(active.interlocuteur.prenom, active.interlocuteur.nom) : "?"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle className="text-base">{activeNom}</CardTitle>
-                    <p className="text-xs text-muted-foreground">
-                      {isApprenant ? "Mentor" : "Apprenant"}
-                    </p>
-                  </div>
-                </div>
-                {isApprenant && activeId && (
-                  <Button size="sm" variant="outline" onClick={() => setShowRdv((v) => !v)}>
-                    <CalendarClock className="mr-1 h-4 w-4" /> Demander un RDV
-                  </Button>
-                )}
-              </CardHeader>
-
-              {showRdv && (
-                <div className="mx-4 space-y-3 rounded-lg border bg-muted/40 p-3">
-                  <div className="space-y-1.5">
-                    <Label>Céneaux libres de {activeNom}</Label>
-                    {slotsLoading ? (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" /> Chargement des créneaux…
-                      </div>
-                    ) : slots.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">
-                        Aucun créneau libre publié par ce mentor pour le moment.
-                      </p>
-                    ) : (
-                      <ul className="grid gap-2 sm:grid-cols-2">
-                        {slots.map((s) => (
-                          <li key={s.id} className="flex items-center justify-between gap-2 rounded-lg border bg-background p-2.5">
-                            <div>
-                              <div className="text-sm font-medium">
-                                {formatDate(s.date)}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {s.heureDebut} → {s.heureFin}
-                              </div>
+                {mentorsDisponibles.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Tes mentors</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 p-4">
+                      {mentorsDisponibles.map((m) => (
+                        <div key={m.id} className="flex items-center gap-3 rounded-lg border p-3">
+                          <Avatar className="h-9 w-9">
+                            <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                              {initials(m.prenom, m.nom)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium">
+                              {m.prenom} {m.nom}
                             </div>
-                            <Button
-                              size="sm"
-                              disabled={booking === s.id}
-                              onClick={() => handleBookSlot(s)}
+                            {m.formations.length > 0 && (
+                              <div className="truncate text-xs text-muted-foreground">
+                                {m.formations.join(" · ")}
+                              </div>
+                            )}
+                          </div>
+                          <Button size="sm" variant="outline" onClick={() => setActiveId(m.id)}>
+                            <UserPlus className="mr-1 h-3.5 w-3.5" /> Discuter
+                          </Button>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              <Card className="lg:col-span-2">
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {active
+                          ? initials(active.interlocuteur.prenom, active.interlocuteur.nom)
+                          : "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle className="text-base">{activeNom}</CardTitle>
+                      <p className="text-xs text-muted-foreground">
+                        {isApprenant ? "Mentor" : "Apprenant"}
+                      </p>
+                    </div>
+                  </div>
+                  {isApprenant && activeId && (
+                    <Button size="sm" variant="outline" onClick={() => setShowRdv((v) => !v)}>
+                      <CalendarClock className="mr-1 h-4 w-4" /> Demander un RDV
+                    </Button>
+                  )}
+                </CardHeader>
+
+                {showRdv && (
+                  <div className="mx-4 space-y-3 rounded-lg border bg-muted/40 p-3">
+                    <div className="space-y-1.5">
+                      <Label>Céneaux libres de {activeNom}</Label>
+                      {slotsLoading ? (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Loader2 className="h-4 w-4 animate-spin" /> Chargement des créneaux…
+                        </div>
+                      ) : slots.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          Aucun créneau libre publié par ce mentor pour le moment.
+                        </p>
+                      ) : (
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                          {slots.map((s) => (
+                            <li
+                              key={s.id}
+                              className="flex items-center justify-between gap-2 rounded-lg border bg-background p-2.5"
                             >
-                              {booking === s.id ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                "Réserver"
-                              )}
-                            </Button>
+                              <div>
+                                <div className="text-sm font-medium">{formatDate(s.date)}</div>
+                                <div className="text-xs text-muted-foreground">
+                                  {s.heureDebut} → {s.heureFin}
+                                </div>
+                              </div>
+                              <Button
+                                size="sm"
+                                disabled={booking === s.id}
+                                onClick={() => handleBookSlot(s)}
+                              >
+                                {booking === s.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  "Réserver"
+                                )}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="rdv-motif">Motif (optionnel)</Label>
+                      <Textarea
+                        id="rdv-motif"
+                        rows={2}
+                        placeholder="Objet du rendez-vous…"
+                        value={rdvMotif}
+                        onChange={(e) => setRdvMotif(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5 border-t pt-3">
+                      <Label htmlFor="rdv-date">Ou demande une date précise</Label>
+                      <Input
+                        id="rdv-date"
+                        type="datetime-local"
+                        value={rdvDate}
+                        onChange={(e) => setRdvDate(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex justify-end">
+                      <Button size="sm" onClick={handleRequestRdv} disabled={rdvSaving}>
+                        {rdvSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+                        Envoyer la demande
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                <CardContent className="space-y-3">
+                  {messagesLoading ? (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Chargement des messages…
+                    </div>
+                  ) : messages.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Aucun message. Envoie le premier message {isApprenant ? "à ton mentor" : ""}.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {messages.map((m) => {
+                        const mine = m.senderId !== activeId;
+                        return (
+                          <li
+                            key={m.id}
+                            className={`max-w-[80%] rounded-lg border p-3 text-sm ${
+                              mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted/40"
+                            }`}
+                          >
+                            <p>{m.contenu}</p>
+                            <p
+                              className={`mt-1 text-xs ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
+                            >
+                              {formatDateTime(m.createdAt)}
+                              {m.lu && mine ? " · Lu" : ""}
+                            </p>
                           </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="rdv-motif">Motif (optionnel)</Label>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  <div className="flex items-end gap-2 pt-2">
                     <Textarea
-                      id="rdv-motif"
                       rows={2}
-                      placeholder="Objet du rendez-vous…"
-                      value={rdvMotif}
-                      onChange={(e) => setRdvMotif(e.target.value)}
+                      placeholder="Écris ton message…"
+                      value={contenu}
+                      onChange={(e) => setContenu(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSend();
+                        }
+                      }}
                     />
-                  </div>
-                  <div className="space-y-1.5 border-t pt-3">
-                    <Label htmlFor="rdv-date">Ou demande une date précise</Label>
-                    <Input
-                      id="rdv-date"
-                      type="datetime-local"
-                      value={rdvDate}
-                      onChange={(e) => setRdvDate(e.target.value)}
-                    />
-                  </div>
-                  <div className="flex justify-end">
-                    <Button size="sm" onClick={handleRequestRdv} disabled={rdvSaving}>
-                      {rdvSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-                      Envoyer la demande
+                    <Button onClick={handleSend} disabled={sending || contenu.trim().length === 0}>
+                      <Send className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
-              )}
-
-              <CardContent className="space-y-3">
-                {messagesLoading ? (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Chargement des messages…
-                  </div>
-                ) : messages.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Aucun message. Envoie le premier message {isApprenant ? "à ton mentor" : ""}.
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {messages.map((m) => {
-                      const mine = m.senderId !== activeId;
-                      return (
-                        <li
-                          key={m.id}
-                          className={`max-w-[80%] rounded-lg border p-3 text-sm ${
-                            mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted/40"
-                          }`}
-                        >
-                          <p>{m.contenu}</p>
-                          <p className={`mt-1 text-xs ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                            {formatDateTime(m.createdAt)}
-                            {m.lu && mine ? " · Lu" : ""}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                <div className="flex items-end gap-2 pt-2">
-                  <Textarea
-                    rows={2}
-                    placeholder="Écris ton message…"
-                    value={contenu}
-                    onChange={(e) => setContenu(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSend();
-                      }
-                    }}
-                  />
-                  <Button onClick={handleSend} disabled={sending || contenu.trim().length === 0}>
-                    <Send className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
+            </div>
           )}
 
           <Card>
@@ -506,7 +514,8 @@ function Mentorat() {
             <CardContent className="p-0">
               {sortedRdvs.length === 0 ? (
                 <div className="p-6 text-sm text-muted-foreground">
-                  Aucun rendez-vous planifié. {isApprenant ? "Demande un RDV depuis une conversation." : ""}
+                  Aucun rendez-vous planifié.{" "}
+                  {isApprenant ? "Demande un RDV depuis une conversation." : ""}
                 </div>
               ) : (
                 <ul className="divide-y">
@@ -517,9 +526,7 @@ function Mentorat() {
                       <li key={r.id} className="flex flex-wrap items-center gap-3 p-4">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium">
-                              {formatDateTime(r.dateRdv)}
-                            </span>
+                            <span className="font-medium">{formatDateTime(r.dateRdv)}</span>
                             <Badge className={RDV_STATUT_TONE[r.statut]}>
                               {RDV_STATUT_LABEL[r.statut]}
                             </Badge>

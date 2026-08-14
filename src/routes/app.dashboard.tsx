@@ -13,7 +13,7 @@ import {
   notifications,
   calendrier,
   inscriptionsMensuelles,
-  progression,
+  courbeProgression,
 } from "@/lib/mock/data";
 import { formatFCFA, formatDateTime } from "@/lib/format";
 import { listConsignes, type Consigne } from "@/api/consignes";
@@ -35,18 +35,21 @@ import {
   type PendingPaymentsResponse,
 } from "@/api/stats";
 import {
+  ArrowRight,
+  Award,
   Bell,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
+  ClipboardList,
   Clock,
-  Users,
   CreditCard,
-  TrendingUp,
-  ArrowRight,
   Loader2,
   MessageSquareText,
-  Award,
-  ClipboardList,
+  Star,
+  TrendingDown,
+  TrendingUp,
+  Users,
 } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
@@ -56,69 +59,133 @@ export const Route = createFileRoute("/app/dashboard")({
   component: Dashboard,
 });
 
-const statTones = {
+const iconTones = {
   blue: "bg-primary/10 text-primary",
-  teal: "bg-accent/30 text-[oklch(0.3_0.1_190)]",
-  amber: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]",
-  emerald: "bg-emerald-500/15 text-emerald-700",
-  rose: "bg-rose-500/15 text-rose-700",
+  teal: "bg-teal-500/10 text-teal-700",
+  amber: "bg-amber-500/10 text-amber-700",
+  emerald: "bg-emerald-500/10 text-emerald-700",
+  rose: "bg-rose-500/10 text-rose-700",
+  violet: "bg-violet-500/10 text-violet-700",
 } as const;
 
-type StatTone = keyof typeof statTones;
+type IconTone = keyof typeof iconTones;
 
-function Stat({
+function TrendBadge({ delta }: { delta: number }) {
+  const up = delta >= 0;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold",
+        up ? "bg-emerald-500/10 text-emerald-700" : "bg-rose-500/10 text-rose-700",
+      )}
+    >
+      {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+      {up ? "+" : ""}
+      {delta}
+    </span>
+  );
+}
+
+function KpiCard({
   label,
   value,
   icon: Icon,
-  hint,
   tone = "blue",
+  trend,
+  hint,
 }: {
   label: string;
   value: string;
   icon: React.ComponentType<{ className?: string }>;
+  tone?: IconTone;
+  trend?: number;
   hint?: string;
-  tone?: StatTone;
 }) {
   return (
-    <Card className="group">
-      <CardContent className="p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted-foreground">{label}</span>
+    <Card className="hover:translate-y-0 hover:shadow-md">
+      <CardContent className="p-5 pt-5">
+        <div className="flex items-start justify-between gap-3">
           <span
-            className={cn(
-              "grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-110",
-              statTones[tone],
-            )}
+            className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", iconTones[tone])}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-5 w-5" />
           </span>
+          {trend !== undefined ? <TrendBadge delta={trend} /> : null}
         </div>
-        <div className="mt-3 text-2xl font-semibold">{value}</div>
-        {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
+        <div className="mt-4 text-3xl font-extrabold leading-none tracking-tight">{value}</div>
+        <div className="mt-2 text-sm font-medium text-muted-foreground">{label}</div>
+        {hint ? <div className="mt-1.5 text-xs text-muted-foreground/70">{hint}</div> : null}
       </CardContent>
     </Card>
   );
 }
 
-function WelcomeBanner({
+function FxHeader({
+  eyebrow,
   titre,
   description,
-  children,
+  actions,
 }: {
+  eyebrow?: string;
   titre: string;
-  description: string;
-  children?: React.ReactNode;
+  description?: string;
+  actions?: React.ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
-      <div className="relative flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{titre}</h1>
-          <p className="mt-1 text-sm text-primary-foreground/80">{description}</p>
-        </div>
-        {children}
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            {eyebrow}
+          </div>
+        ) : null}
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-[1.9rem]">{titre}</h1>
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
+  );
+}
+
+function FxChartCard({
+  title,
+  subtitle,
+  action,
+  className,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card className={cn("hover:translate-y-0 hover:shadow-md", className)}>
+      <CardHeader className="flex-row items-start justify-between gap-2 space-y-0 pb-2">
+        <div>
+          <CardTitle className="text-base font-bold tracking-tight">{title}</CardTitle>
+          {subtitle ? <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p> : null}
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </CardHeader>
+      <CardContent className="pb-5">{children}</CardContent>
+    </Card>
+  );
+}
+
+function Initials({ name, className }: { name: string; className?: string }) {
+  const parts = (name ?? "?").split(" ").filter(Boolean);
+  const initials = parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : (parts[0]?.[0] ?? "?");
+  return (
+    <span
+      className={cn(
+        "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary",
+        className,
+      )}
+    >
+      {initials.toUpperCase()}
+    </span>
   );
 }
 
@@ -130,6 +197,24 @@ const voletBadge: Record<string, "amber" | "blue" | "teal"> = {
   Business: "blue",
   Student: "teal",
 };
+
+function statusBadge(statut: string) {
+  const map: Record<
+    string,
+    { label: string; variant: "amber" | "success" | "destructive" | "secondary" }
+  > = {
+    PENDING: { label: "En attente", variant: "amber" },
+    "en attente": { label: "En attente", variant: "amber" },
+    PAID: { label: "Payé", variant: "success" },
+    payé: { label: "Payé", variant: "success" },
+    FAILED: { label: "Échoué", variant: "destructive" },
+    échoué: { label: "Échoué", variant: "destructive" },
+  };
+  const hit = map[statut] ?? { label: statut, variant: "secondary" as const };
+  return <Badge variant={hit.variant}>{hit.label}</Badge>;
+}
+
+const compactMoney = (v: number) => `${Math.round(v / 1000)}k`;
 
 interface ContItem {
   id: string;
@@ -150,11 +235,6 @@ function Dashboard() {
 }
 
 function DashApprenant({ userName }: { userName: string }) {
-  const prog = progression.u1;
-  const moyenne = Math.round(prog.reduce((a, p) => a + p.pourcentage, 0) / prog.length);
-  const formationsSuivies = prog.map((p) => formations.find((f) => f.id === p.formationId)!);
-  const prochain = calendrier[0];
-
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [formationsById, setFormationsById] = useState<Record<string, Formation>>({});
   const [notifs, setNotifs] = useState<AppNotification[] | null>(null);
@@ -225,11 +305,11 @@ function DashApprenant({ userName }: { userName: string }) {
           volet: voletLabel(formationsById[e.formationId].volet),
           progress: e.progressPercent,
         }))
-    : formationsSuivies.map((f, i) => ({
+    : formations.map((f) => ({
         id: f.id,
         titre: f.titre,
         volet: f.volet,
-        progress: prog[i].pourcentage,
+        progress: 47,
         mentor: f.mentor,
         nouveau: f.nouveau,
       }));
@@ -238,39 +318,52 @@ function DashApprenant({ userName }: { userName: string }) {
     ? notifs.slice(0, 3).map((n) => ({ id: n.id, titre: n.title, message: n.message }))
     : notifications.slice(0, 3).map((n) => ({ id: n.id, titre: n.titre, message: n.message }));
 
+  const progTrend =
+    courbeProgression.length >= 2
+      ? courbeProgression[courbeProgression.length - 1].progression -
+        courbeProgression[courbeProgression.length - 2].progression
+      : 0;
+
+  const prochain = calendrier[0];
+
   return (
     <>
-      <WelcomeBanner
+      <FxHeader
+        eyebrow="Espace apprenant"
         titre={`Bonjour, ${userName.split(" ")[0]}`}
         description="Voici un aperçu de ton parcours d'apprentissage."
-      >
-        <Button asChild size="sm" className="bg-white text-primary shadow hover:bg-white/90">
-          <Link to="/app/formations">
-            Explorer les formations <ArrowRight className="ml-1 h-3 w-3" />
-          </Link>
-        </Button>
-      </WelcomeBanner>
+        actions={
+          <Button asChild>
+            <Link to="/app/formations">
+              Explorer les formations <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        }
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
+        <KpiCard
           label="Formations suivies"
-          value={enrollments ? String(enrollments.length) : String(prog.length)}
+          value={enrollments !== null ? String(enrollments.length) : String(formations.length)}
           icon={BookOpen}
           tone="blue"
         />
-        <Stat
+        <KpiCard
           label="Progression moyenne"
-          value={moyenneReelle !== null ? `${moyenneReelle}%` : `${moyenne}%`}
+          value={moyenneReelle !== null ? `${moyenneReelle}%` : "47%"}
           icon={TrendingUp}
           tone="teal"
+          trend={progTrend}
+          hint="vs la semaine dernière"
         />
-        <Stat
+        <KpiCard
           label="Modules complétés"
           value={totalModules !== null ? String(totalModules) : "7"}
           icon={CheckCircle2}
           tone="emerald"
           hint={totalModules !== null ? "Estimation d'après ta progression" : undefined}
         />
-        <Stat
+        <KpiCard
           label="Heures cumulées"
           value={totalHeures !== null ? `${totalHeures}h` : "14h"}
           icon={Clock}
@@ -280,126 +373,189 @@ function DashApprenant({ userName }: { userName: string }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">Continuer l'apprentissage</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {continuerItems.length ? (
-              continuerItems.map((c) => (
-                <div key={c.id} className="space-y-2 rounded-lg border p-4">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <FxChartCard
+          title="Ma progression"
+          subtitle="Sur les 7 dernières semaines"
+          className="lg:col-span-2"
+          action={<TrendBadge delta={progTrend} />}
+        >
+          <ChartContainer
+            config={{
+              progression: { label: "Progression (%)", color: "var(--chart-1)" },
+            }}
+            className="h-[260px] w-full"
+          >
+            <ResponsiveContainer>
+              <AreaChart data={courbeProgression}>
+                <defs>
+                  <linearGradient id="fxProg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="semaine" tickLine={false} axisLine={false} />
+                <YAxis tickLine={false} axisLine={false} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Area
+                  type="monotone"
+                  dataKey="progression"
+                  stroke="var(--color-progression)"
+                  fill="url(#fxProg)"
+                  strokeWidth={2.5}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </FxChartCard>
+
+        <FxChartCard title="Retours de mon mentor" subtitle="Derniers retours reçus">
+          {feedbacks === null ? (
+            <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            </div>
+          ) : feedbacks.length ? (
+            <div className="space-y-3">
+              {feedbacks.slice(0, 4).map((f) => (
+                <div key={f.id} className="rounded-xl border p-3">
+                  <div className="flex items-center gap-2">
+                    <Initials name={f.coachNom} className="h-7 w-7 text-[10px]" />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Badge variant={voletBadge[c.volet] ?? "secondary"}>{c.volet}</Badge>
-                        {c.nouveau && <Badge>Nouveau</Badge>}
-                      </div>
-                      <div className="mt-1 truncate font-medium">{c.titre}</div>
+                      <div className="truncate text-sm font-semibold">{f.coachNom}</div>
+                      {f.formationTitre ? (
+                        <div className="truncate text-xs text-muted-foreground">
+                          {f.formationTitre}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{f.contenu}</p>
+                  <div className="mt-1 text-xs text-muted-foreground/70">
+                    {formatDateTime(f.createdAt)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">Aucun retour pour l'instant.</p>
+          )}
+        </FxChartCard>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FxChartCard
+          title="Continuer l'apprentissage"
+          subtitle="Reprends là où tu t'es arrêté"
+          className="lg:col-span-2"
+        >
+          {continuerItems.length ? (
+            <div className="space-y-3">
+              {continuerItems.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-xl border p-4 transition-colors hover:border-primary/30"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Badge variant={voletBadge[c.volet] ?? "secondary"}>{c.volet}</Badge>
+                      {c.nouveau ? <Badge variant="teal">Nouveau</Badge> : null}
+                      <span className="truncate font-semibold">{c.titre}</span>
                     </div>
                     <Button asChild size="sm" variant="outline">
                       <Link to="/app/formations/$id" params={{ id: c.id }}>
-                        Continuer <ArrowRight className="ml-1 h-3 w-3" />
+                        Continuer <ArrowRight className="h-3 w-3" />
                       </Link>
                     </Button>
                   </div>
-                  <Progress value={c.progress} />
-                  <div className="text-xs text-muted-foreground">
-                    {c.progress}%{c.mentor ? ` — mentor : ${c.mentor}` : ""}
+                  <div className="mt-3 flex items-center gap-3">
+                    <Progress value={c.progress} className="h-2 flex-1" />
+                    <span className="text-xs font-bold text-muted-foreground">{c.progress}%</span>
                   </div>
+                  {c.mentor ? (
+                    <div className="mt-1.5 text-xs text-muted-foreground">Mentor : {c.mentor}</div>
+                  ) : null}
                 </div>
-              ))
-            ) : (
-              <div className="text-sm text-muted-foreground">
-                Tu n'es encore inscrit à aucune formation.
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              ))}
+            </div>
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">
+              Tu n'es encore inscrit à aucune formation.
+            </p>
+          )}
+        </FxChartCard>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Prochain événement</CardTitle>
+          <Card className="hover:translate-y-0 hover:shadow-md">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <CalendarDays className="h-4 w-4" />
+                </span>
+                Prochain événement
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent>
               {loading ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
                 </div>
-              ) : consignesLoaded ? (
-                nextConsigne ? (
-                  <>
-                    <div className="font-medium">{nextConsigne.titre}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {formatDateTime(nextConsigne.date)}
+              ) : consignesLoaded && nextConsigne ? (
+                <>
+                  <div className="font-semibold">{nextConsigne.titre}</div>
+                  <div className="mt-0.5 text-sm text-muted-foreground">
+                    {formatDateTime(nextConsigne.date)}
+                  </div>
+                  {nextConsigne.mentorNom ? (
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      Par {nextConsigne.mentorNom}
                     </div>
-                    {nextConsigne.mentorNom ? (
-                      <div className="text-xs text-muted-foreground">
-                        Par {nextConsigne.mentorNom}
-                      </div>
-                    ) : null}
-                  </>
-                ) : (
-                  <div className="text-sm text-muted-foreground">Aucun événement à venir.</div>
-                )
+                  ) : null}
+                </>
+              ) : consignesLoaded ? (
+                <div className="text-sm text-muted-foreground">Aucun événement à venir.</div>
               ) : (
                 <>
-                  <div className="font-medium">{prochain.titre}</div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="font-semibold">{prochain.titre}</div>
+                  <div className="mt-0.5 text-sm text-muted-foreground">
                     {formatDateTime(prochain.date)}
                   </div>
+                  {prochain.mentor ? (
+                    <div className="mt-1 text-xs text-muted-foreground">Par {prochain.mentor}</div>
+                  ) : null}
                 </>
               )}
-              <Button asChild size="sm" variant="outline" className="w-full">
+              <Button asChild size="sm" variant="outline" className="mt-3 w-full">
                 <Link to="/app/calendrier">Voir le calendrier</Link>
               </Button>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Bell className="h-4 w-4" /> Notifications
+
+          <Card className="hover:translate-y-0 hover:shadow-md">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base font-bold tracking-tight">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Bell className="h-4 w-4" />
+                </span>
+                Notifications
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent>
               {notifItems.length ? (
-                notifItems.map((n) => (
-                  <div key={n.id} className="text-sm">
-                    <div className="font-medium">{n.titre}</div>
-                    <div className="text-muted-foreground">{n.message}</div>
-                  </div>
-                ))
+                <div className="space-y-1">
+                  {notifItems.map((n) => (
+                    <div
+                      key={n.id}
+                      className="rounded-lg px-2 py-2 transition-colors hover:bg-muted/50"
+                    >
+                      <div className="truncate text-sm font-medium">{n.titre}</div>
+                      <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                        {n.message}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="text-sm text-muted-foreground">Aucune notification.</div>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <MessageSquareText className="h-4 w-4" /> Retours de mon mentor
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {feedbacks && feedbacks.length ? (
-                feedbacks.slice(0, 3).map((f) => (
-                  <div key={f.id} className="rounded-lg border p-3 text-sm">
-                    <div className="font-medium">{f.coachNom}</div>
-                    {f.formationTitre ? (
-                      <div className="text-xs text-muted-foreground">{f.formationTitre}</div>
-                    ) : null}
-                    <p className="mt-1 text-muted-foreground">{f.contenu}</p>
-                    <div className="mt-1 text-xs text-muted-foreground/70">
-                      {formatDateTime(f.createdAt)}
-                    </div>
-                  </div>
-                ))
-              ) : feedbacks ? (
-                <div className="text-sm text-muted-foreground">Aucun retour pour l'instant.</div>
-              ) : (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
-                </div>
               )}
             </CardContent>
           </Card>
@@ -449,13 +605,11 @@ function DashMentor() {
       }).length
     : null;
 
-  const myFormationsList: {
-    id: string;
-    titre: string;
-    volet: string;
-    niveau: string;
-    totalInscrits: number;
-  }[] = myFormations
+  const topApprenants = apprenants
+    ? [...apprenants].sort((a, b) => b.progressionMoyenne - a.progressionMoyenne).slice(0, 5)
+    : [];
+
+  const myFormationsList = myFormations
     ? myFormations.map((f) => ({
         id: f.id,
         titre: f.titre,
@@ -467,31 +621,34 @@ function DashMentor() {
 
   return (
     <>
-      <WelcomeBanner
+      <FxHeader
+        eyebrow="Espace mentor"
         titre="Espace mentor"
         description="Vue d'ensemble de tes formations et de tes apprenants."
-      >
-        <Button asChild size="sm" className="bg-white text-primary shadow hover:bg-white/90">
-          <Link to="/app/mentor/formations">
-            Gérer mes formations <ArrowRight className="ml-1 h-3 w-3" />
-          </Link>
-        </Button>
-      </WelcomeBanner>
+        actions={
+          <Button asChild>
+            <Link to="/app/mentor/formations">
+              Gérer mes formations <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        }
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat
+        <KpiCard
           label="Apprenants suivis"
           value={apprenants !== null ? String(apprenants.length) : "…"}
           icon={Users}
           tone="teal"
           hint={apprenants !== null ? "Liés par consigne, formation ou assignation" : undefined}
         />
-        <Stat
+        <KpiCard
           label="Formations"
           value={myFormations !== null ? String(myFormations.length) : "…"}
           icon={BookOpen}
           tone="blue"
         />
-        <Stat
+        <KpiCard
           label="Sessions cette semaine"
           value={sessionsSemaine !== null ? String(sessionsSemaine) : "…"}
           icon={Clock}
@@ -499,100 +656,133 @@ function DashMentor() {
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Statistiques de ma cohorte</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {stats === null ? (
-            <div className="text-sm text-muted-foreground">Chargement…</div>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Stat
-                  label="Progression moyenne"
-                  value={`${stats.progressionMoyenne}%`}
-                  icon={TrendingUp}
-                  tone="teal"
-                />
-                <Stat
-                  label="Réussite aux quiz"
-                  value={`${stats.tauxReussiteQuiz}%`}
-                  icon={Award}
-                  tone="blue"
-                />
-                <Stat
-                  label="Validations en attente"
-                  value={String(stats.validationsEnAttente)}
-                  icon={ClipboardList}
-                  tone="amber"
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border p-3">
-                  <div className="text-xs text-muted-foreground">Consignes envoyées</div>
-                  <div className="mt-1 text-xl font-semibold">{stats.consignesEnvoyees}</div>
-                </div>
-                <div className="rounded-lg border p-3">
-                  <div className="text-xs text-muted-foreground">Retours envoyés</div>
-                  <div className="mt-1 text-xl font-semibold">{stats.feedbacksEnvoyes}</div>
-                </div>
-              </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border bg-muted/30 p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <TrendingUp className="h-3.5 w-3.5 text-teal-600" /> Progression moyenne
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold">
+            {stats !== null ? `${stats.progressionMoyenne}%` : "…"}
+          </div>
+        </div>
+        <div className="rounded-xl border bg-muted/30 p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Award className="h-3.5 w-3.5 text-primary" /> Réussite aux quiz
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold">
+            {stats !== null ? `${stats.tauxReussiteQuiz}%` : "…"}
+          </div>
+        </div>
+        <div className="rounded-xl border bg-muted/30 p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <ClipboardList className="h-3.5 w-3.5 text-amber-600" /> Validations en attente
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold">
+            {stats !== null ? stats.validationsEnAttente : "…"}
+          </div>
+        </div>
+      </div>
 
-              <div>
-                <div className="mb-2 text-sm font-medium">Prochains rendez-vous</div>
-                {stats.prochainsRdvs.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Aucun RDV à venir.</p>
-                ) : (
-                  <ul className="space-y-2">
-                    {stats.prochainsRdvs.map((r) => (
-                      <li
-                        key={r.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
-                      >
-                        <div>
-                          <div className="font-medium">{r.abonneNom}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {formatDateTime(r.dateRdv)} · {r.dureeMinute} min
-                          </div>
-                        </div>
-                        <Badge
-                          className={
-                            r.statut === "CONFIRME"
-                              ? "bg-emerald-500/15 text-emerald-700"
-                              : "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]"
-                          }
-                        >
-                          {r.statut === "CONFIRME" ? "Confirmé" : "En attente"}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FxChartCard
+          title="Top apprenants"
+          subtitle="Classés par progression"
+          className="lg:col-span-2"
+          action={
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
+                <div className="text-xs text-muted-foreground">Consignes</div>
+                <div className="mt-0.5 text-sm font-extrabold">
+                  {stats !== null ? stats.consignesEnvoyees : "…"}
+                </div>
+              </div>
+              <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
+                <div className="text-xs text-muted-foreground">Retours</div>
+                <div className="mt-0.5 text-sm font-extrabold">
+                  {stats !== null ? stats.feedbacksEnvoyes : "…"}
+                </div>
               </div>
             </div>
+          }
+        >
+          {apprenants === null ? (
+            <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            </div>
+          ) : topApprenants.length ? (
+            <div className="space-y-4">
+              {topApprenants.map((a) => (
+                <div key={a.id}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Initials name={`${a.prenom} ${a.nom}`} />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold">
+                          {a.prenom} {a.nom}
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {a.volet ?? "—"} · niveau {a.niveauGlobal}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-muted-foreground">
+                      {a.progressionMoyenne}%
+                    </span>
+                  </div>
+                  <Progress value={a.progressionMoyenne} className="mt-2 h-1.5" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">Aucun apprenant pour l'instant.</p>
           )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Mes formations</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {myFormations === null ? (
-            <div className="text-sm text-muted-foreground">Chargement…</div>
-          ) : myFormationsList.length ? (
-            myFormationsList.map((f) => (
+        </FxChartCard>
+
+        <FxChartCard title="Prochains rendez-vous" subtitle="Tes sessions individuelles à venir">
+          {stats === null ? (
+            <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            </div>
+          ) : stats.prochainsRdvs.length === 0 ? (
+            <p className="py-6 text-sm text-muted-foreground">Aucun RDV à venir.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {stats.prochainsRdvs.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">{r.abonneNom}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDateTime(r.dateRdv)} · {r.dureeMinute} min
+                    </div>
+                  </div>
+                  <Badge variant={r.statut === "CONFIRME" ? "success" : "amber"}>
+                    {r.statut === "CONFIRME" ? "Confirmé" : "En attente"}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FxChartCard>
+      </div>
+
+      <FxChartCard title="Mes formations" subtitle={`${myFormationsList.length} formation(s)`}>
+        {myFormations === null ? (
+          <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+          </div>
+        ) : myFormationsList.length ? (
+          <div className="space-y-3">
+            {myFormationsList.map((f) => (
               <div
                 key={f.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-4 transition-colors hover:border-primary/30"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={voletBadge[f.volet] ?? "secondary"}>{f.volet}</Badge>
                     <Badge variant="secondary">{f.niveau}</Badge>
                   </div>
-                  <div className="mt-1 truncate font-medium">{f.titre}</div>
+                  <div className="mt-1 truncate font-semibold">{f.titre}</div>
                   <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
@@ -601,17 +791,17 @@ function DashMentor() {
                   </Link>
                 </Button>
               </div>
-            ))
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-2 py-4 text-muted-foreground">
-              <p className="text-sm">Tu n'as pas encore de formation.</p>
-              <Button asChild size="sm" variant="outline">
-                <Link to="/app/mentor/formations">Créer ta première formation</Link>
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-2 py-6 text-muted-foreground">
+            <p className="text-sm">Tu n'as pas encore de formation.</p>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/app/mentor/formations">Créer ta première formation</Link>
+            </Button>
+          </div>
+        )}
+      </FxChartCard>
     </>
   );
 }
@@ -643,76 +833,168 @@ function DashFormateur() {
         : 0
       : null;
 
+  const top = myFormations
+    ? [...myFormations].sort((a, b) => (b.noteMoyenne ?? 0) - (a.noteMoyenne ?? 0))[0]
+    : null;
+  const maxInscrits = myFormations ? Math.max(0, ...myFormations.map((f) => f.totalInscrits)) : 0;
+
   return (
     <>
-      <WelcomeBanner
+      <FxHeader
+        eyebrow="Espace formateur"
         titre="Espace formateur"
         description="Vue d'ensemble de tes formations et de tes inscrits."
-      >
-        <Button asChild size="sm" className="bg-white text-primary shadow hover:bg-white/90">
-          <Link to="/app/formateur/formations">
-            Gérer mes formations <ArrowRight className="ml-1 h-3 w-3" />
-          </Link>
-        </Button>
-      </WelcomeBanner>
+        actions={
+          <Button asChild>
+            <Link to="/app/formateur/formations">
+              Gérer mes formations <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        }
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat
+        <KpiCard
           label="Formations"
           value={myFormations !== null ? String(myFormations.length) : "…"}
           icon={BookOpen}
           tone="blue"
         />
-        <Stat
+        <KpiCard
           label="Inscrits cumulés"
           value={totalInscrits !== null ? String(totalInscrits) : "…"}
           icon={Users}
           tone="teal"
         />
-        <Stat
+        <KpiCard
           label="Note moyenne"
           value={noteMoyenne !== null ? noteMoyenne.toFixed(1) : "…"}
-          icon={TrendingUp}
+          icon={Star}
           tone="amber"
         />
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Mes formations</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {myFormations === null ? (
-            <div className="text-sm text-muted-foreground">Chargement…</div>
-          ) : myFormations.length ? (
-            myFormations.slice(0, 5).map((f) => (
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FxChartCard
+          title="Inscriptions sur 6 mois"
+          subtitle="Évolution des inscriptions aux formations"
+          className="lg:col-span-2"
+        >
+          <ChartContainer
+            config={{
+              inscriptions: { label: "Inscriptions", color: "var(--chart-2)" },
+            }}
+            className="h-[260px] w-full"
+          >
+            <ResponsiveContainer>
+              <AreaChart data={inscriptionsMensuelles}>
+                <defs>
+                  <linearGradient id="fxForm" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="mois" tickLine={false} axisLine={false} />
+                <YAxis tickLine={false} axisLine={false} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Area
+                  type="monotone"
+                  dataKey="inscriptions"
+                  stroke="var(--color-inscriptions)"
+                  fill="url(#fxForm)"
+                  strokeWidth={2.5}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </FxChartCard>
+
+        <FxChartCard title="Meilleure formation" subtitle="La mieux notée de ton catalogue">
+          {top ? (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/10 text-amber-700">
+                  <Star className="h-4 w-4" />
+                </span>
+                <span className="text-sm font-semibold text-muted-foreground">Meilleure note</span>
+              </div>
+              <div className="mt-3 line-clamp-2 text-lg font-extrabold tracking-tight">
+                {top.titre}
+              </div>
+              <div className="mt-1 flex items-baseline gap-1">
+                <span className="text-3xl font-extrabold">
+                  {top.noteMoyenne != null ? top.noteMoyenne.toFixed(1) : "—"}
+                </span>
+                <span className="text-xs text-muted-foreground">/ 5</span>
+              </div>
+              <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+                <span>Inscriptions</span>
+                <span className="font-bold text-foreground">{top.totalInscrits}</span>
+              </div>
+              <Progress
+                value={maxInscrits ? Math.round((top.totalInscrits / maxInscrits) * 100) : 0}
+                className="mt-1.5 h-2"
+              />
+              <div className="mt-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Palier
+                </div>
+                <Badge variant="teal" className="mt-1.5">
+                  {top.niveau}
+                </Badge>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            </div>
+          )}
+        </FxChartCard>
+      </div>
+
+      <FxChartCard title="Mes formations" subtitle={`${myFormations?.length ?? "…"} formation(s)`}>
+        {myFormations === null ? (
+          <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+          </div>
+        ) : myFormations.length ? (
+          <div className="space-y-3">
+            {myFormations.slice(0, 5).map((f) => (
               <div
                 key={f.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-4 transition-colors hover:border-primary/30"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={voletBadge[voletLabel(f.volet)] ?? "secondary"}>
                       {voletLabel(f.volet)}
                     </Badge>
                     <Badge variant="secondary">{f.niveau}</Badge>
+                    {f.noteMoyenne != null ? (
+                      <Badge variant="amber">
+                        <Star className="h-3 w-3" /> {f.noteMoyenne.toFixed(1)}
+                      </Badge>
+                    ) : null}
                   </div>
-                  <div className="mt-1 truncate font-medium">{f.titre}</div>
+                  <div className="mt-1 truncate font-semibold">{f.titre}</div>
                   <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formateur/formations">Gérer</Link>
                 </Button>
               </div>
-            ))
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-2 py-4 text-muted-foreground">
-              <p className="text-sm">Tu n'as pas encore de formation.</p>
-              <Button asChild size="sm" variant="outline">
-                <Link to="/app/formateur/formations">Créer ta première formation</Link>
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-2 py-6 text-muted-foreground">
+            <p className="text-sm">Tu n'as pas encore de formation.</p>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/app/formateur/formations">Créer ta première formation</Link>
+            </Button>
+          </div>
+        )}
+      </FxChartCard>
     </>
   );
 }
@@ -721,6 +1003,8 @@ function DashAdmin() {
   const [stats, setStats] = useState<UserStats | null>(null);
   const [nbFormations, setNbFormations] = useState<number | null>(null);
   const [pending, setPending] = useState<PendingPaymentsResponse | null>(null);
+  const [notifs, setNotifs] = useState<AppNotification[] | null>(null);
+  const [metric, setMetric] = useState<"inscriptions" | "revenus">("inscriptions");
 
   useEffect(() => {
     let mounted = true;
@@ -728,12 +1012,14 @@ function DashAdmin() {
       getUserStats(),
       listFormations({ page: 1, limit: 1 }),
       listPendingPayments({ page: 1, limit: 1 }),
+      listNotifications(),
     ]).then((results) => {
       if (!mounted) return;
-      const [sRes, fRes, pRes] = results;
+      const [sRes, fRes, pRes, nRes] = results;
       if (sRes.status === "fulfilled") setStats(sRes.value);
       if (fRes.status === "fulfilled") setNbFormations(fRes.value.total);
       if (pRes.status === "fulfilled") setPending(pRes.value);
+      if (nRes.status === "fulfilled") setNotifs(nRes.value);
     });
     return () => {
       mounted = false;
@@ -743,67 +1029,290 @@ function DashAdmin() {
   const enAttente = paiements.filter((p) => p.statut === "en attente").length;
   const apprenantsMock = users.filter((u) => u.role === "apprenant").length;
   const actifsMock = users.filter((u) => u.statut === "actif").length;
+  const totalMock = users.length;
 
-  const chartConfig = {
+  const verifiedPct = stats
+    ? Math.round((stats.emailVerified / Math.max(stats.total, 1)) * 100)
+    : 78;
+  const activePct = stats
+    ? Math.round((stats.activeLastMonth / Math.max(stats.total, 1)) * 100)
+    : Math.round((actifsMock / Math.max(totalMock, 1)) * 100);
+  const newPct = stats ? Math.round((stats.newThisMonth / Math.max(stats.total, 1)) * 100) : 12;
+
+  const pendingRows: {
+    id: string;
+    nom?: string;
+    formation: string;
+    montant: number;
+    statut: string;
+    date: string;
+  }[] =
+    pending && pending.payments.length
+      ? pending.payments.map((p) => ({
+          id: p.id,
+          formation: p.formationTitre,
+          montant: p.amountPaid ?? 0,
+          statut: p.paymentStatus,
+          date: p.enrolledAt,
+        }))
+      : paiements
+          .filter((p) => p.statut === "en attente")
+          .map((p) => ({
+            id: p.id,
+            nom: p.apprenantNom,
+            formation: p.formationTitre,
+            montant: p.montant,
+            statut: p.statut,
+            date: p.date,
+          }));
+
+  const notifItems = notifs
+    ? notifs.slice(0, 4).map((n) => ({ id: n.id, titre: n.title, message: n.message }))
+    : notifications.slice(0, 4).map((n) => ({ id: n.id, titre: n.titre, message: n.message }));
+
+  const adminConfig = {
     inscriptions: { label: "Inscriptions", color: "var(--chart-1)" },
+    revenus: { label: "Revenus", color: "var(--chart-3)" },
   };
 
   return (
     <>
-      <WelcomeBanner titre="Tableau de bord admin" description="Vue d'ensemble de la plateforme." />
+      <FxHeader
+        eyebrow="Administration"
+        titre="Tableau de bord admin"
+        description="Vue d'ensemble de la plateforme."
+        actions={
+          <Button asChild variant="outline">
+            <Link to="/app/admin/statistiques">
+              <Award className="h-4 w-4" /> Voir les statistiques
+            </Link>
+          </Button>
+        }
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
+        <KpiCard
           label="Apprenants"
           value={stats ? String(stats.byRole.ABONNE ?? 0) : String(apprenantsMock)}
           icon={Users}
-          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : "+12% ce mois"}
           tone="blue"
+          trend={stats ? undefined : 12}
+          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : "vs le mois dernier"}
         />
-        <Stat
+        <KpiCard
           label="Formations"
           value={nbFormations !== null ? String(nbFormations) : String(formations.length)}
           icon={BookOpen}
           tone="teal"
         />
-        <Stat
+        <KpiCard
           label="Utilisateurs actifs"
           value={stats ? String(stats.activeLastMonth) : String(actifsMock)}
           icon={TrendingUp}
-          hint={stats ? "au cours du dernier mois" : undefined}
           tone="emerald"
+          hint={stats ? "au cours du dernier mois" : undefined}
         />
-        <Stat
+        <KpiCard
           label="Paiements en attente"
           value={pending ? String(pending.total) : String(enAttente)}
           icon={CreditCard}
-          hint={pending ? `${formatFCFA(pending.totalAmount)} à confirmer` : undefined}
           tone="amber"
+          hint={pending ? `${formatFCFA(pending.totalAmount)} à confirmer` : undefined}
         />
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Inscriptions sur 6 mois</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-[280px] w-full">
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FxChartCard
+          title="Revenue Flow"
+          subtitle="Inscriptions et revenus sur 6 mois"
+          className="lg:col-span-2"
+          action={
+            <div className="flex rounded-lg bg-muted/60 p-0.5">
+              {(["inscriptions", "revenus"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMetric(m)}
+                  className={cn(
+                    "rounded-md px-3 py-1 text-xs font-semibold transition-colors",
+                    metric === m
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {m === "inscriptions" ? "Inscriptions" : "Revenus"}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <ChartContainer config={adminConfig} className="h-[280px] w-full">
             <ResponsiveContainer>
               <AreaChart data={inscriptionsMensuelles}>
+                <defs>
+                  <linearGradient id="fxIns" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="fxRev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--chart-3)" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="var(--chart-3)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="mois" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Area
-                  type="monotone"
-                  dataKey="inscriptions"
-                  stroke="var(--color-inscriptions)"
-                  fill="var(--color-inscriptions)"
-                  fillOpacity={0.15}
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={metric === "revenus" ? compactMoney : undefined}
                 />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                {metric === "inscriptions" ? (
+                  <Area
+                    type="monotone"
+                    dataKey="inscriptions"
+                    stroke="var(--color-inscriptions)"
+                    fill="url(#fxIns)"
+                    strokeWidth={2.5}
+                  />
+                ) : (
+                  <Area
+                    type="monotone"
+                    dataKey="revenus"
+                    stroke="var(--color-revenus)"
+                    fill="url(#fxRev)"
+                    strokeWidth={2.5}
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </ChartContainer>
-        </CardContent>
-      </Card>
+        </FxChartCard>
+
+        <FxChartCard
+          title="Activité de la plateforme"
+          subtitle="État de la base utilisateurs"
+          action={<TrendBadge delta={newPct} />}
+        >
+          <div className="space-y-5">
+            <div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">Comptes vérifiés</span>
+                <span className="text-xs font-bold text-muted-foreground">{verifiedPct}%</span>
+              </div>
+              <Progress value={verifiedPct} className="mt-1.5 h-2 [&>div]:bg-emerald-500" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">Actifs sur 30 jours</span>
+                <span className="text-xs font-bold text-muted-foreground">{activePct}%</span>
+              </div>
+              <Progress value={activePct} className="mt-1.5 h-2 [&>div]:bg-primary" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">Nouveaux ce mois</span>
+                <span className="text-xs font-bold text-muted-foreground">{newPct}%</span>
+              </div>
+              <Progress value={newPct} className="mt-1.5 h-2 [&>div]:bg-amber-500" />
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="rounded-lg bg-muted/50 px-3 py-2">
+                <div className="text-xs text-muted-foreground">Apprenants</div>
+                <div className="mt-0.5 text-lg font-extrabold">
+                  {stats ? (stats.byRole.ABONNE ?? 0) : apprenantsMock}
+                </div>
+              </div>
+              <div className="rounded-lg bg-muted/50 px-3 py-2">
+                <div className="text-xs text-muted-foreground">Mentors</div>
+                <div className="mt-0.5 text-lg font-extrabold">
+                  {stats ? (stats.byRole.MENTOR ?? 0) : 0}
+                </div>
+              </div>
+            </div>
+          </div>
+        </FxChartCard>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FxChartCard
+          title="Paiements en attente"
+          subtitle="Dernières demandes à confirmer"
+          className="lg:col-span-2"
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link to="/app/admin/paiements">
+                Tout voir <ArrowRight className="h-3 w-3" />
+              </Link>
+            </Button>
+          }
+        >
+          {pendingRows.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3">Apprenant</th>
+                    <th className="px-4 py-3">Formation</th>
+                    <th className="px-4 py-3 text-right">Montant</th>
+                    <th className="px-4 py-3 text-right">Statut</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {pendingRows.slice(0, 5).map((row) => (
+                    <tr key={row.id} className="transition-colors hover:bg-muted/40">
+                      <td className="px-4 py-3">
+                        {row.nom ? (
+                          <span className="flex items-center gap-2">
+                            <Initials name={row.nom} className="h-7 w-7 text-[10px]" />
+                            {row.nom}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">En attente</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-medium">{row.formation}</td>
+                      <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                        {formatFCFA(row.montant)}
+                      </td>
+                      <td className="px-4 py-3 text-right">{statusBadge(row.statut)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Aucun paiement en attente.
+            </p>
+          )}
+        </FxChartCard>
+
+        <FxChartCard title="Notifications" subtitle="Dernières alertes de la plateforme">
+          {notifItems.length ? (
+            <div className="space-y-1">
+              {notifItems.map((n) => (
+                <div
+                  key={n.id}
+                  className="flex gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/50"
+                >
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                    <Bell className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium">{n.titre}</div>
+                    <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                      {n.message}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">Aucune notification.</p>
+          )}
+        </FxChartCard>
+      </div>
     </>
   );
 }

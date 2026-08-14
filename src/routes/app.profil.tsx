@@ -35,7 +35,7 @@ export const Route = createFileRoute("/app/profil")({
   component: Profil,
 });
 
-const TEAL = "oklch(0.75 0.13 180)";
+const TEAL = "oklch(0.696 0.17 162.5)";
 
 const VOLET_LABELS: Record<string, string> = {
   FREELANCE: "Freelance",
@@ -253,14 +253,14 @@ function Profil() {
         <div className="space-y-6">
           {/* ── Carte héros (mobile-first) ── */}
           <Card className="overflow-hidden border-0 shadow-sm">
-            <div className="relative overflow-hidden bg-[oklch(0.14_0.05_260)] px-5 py-8 text-white sm:px-8">
+            <div className="relative overflow-hidden bg-[oklch(0.16_0.03_220)] px-5 py-8 text-white sm:px-8">
               <div
                 className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-[90px]"
-                style={{ backgroundColor: "oklch(0.72 0.17 170 / 0.3)" }}
+                style={{ backgroundColor: "oklch(0.795 0.152 187 / 0.3)" }}
               />
               <div
                 className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full blur-[80px]"
-                style={{ backgroundColor: "oklch(0.58 0.19 258 / 0.45)" }}
+                style={{ backgroundColor: "oklch(0.696 0.17 162.5 / 0.45)" }}
               />
 
               <div className="relative flex flex-col items-center sm:flex-row sm:items-center">

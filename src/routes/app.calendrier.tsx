@@ -45,11 +45,7 @@ import {
   type Rdv,
   type RdvStatut,
 } from "@/api/rdv";
-import {
-  listAnnonces,
-  AnnonceApiError,
-  type Annonce,
-} from "@/api/annonces";
+import { listAnnonces, AnnonceApiError, type Annonce } from "@/api/annonces";
 import {
   listDisponibilites,
   createDisponibilite,
@@ -69,11 +65,11 @@ const TYPE_CONFIG: Record<
   { label: string; icon: React.ComponentType<{ className?: string }>; tone: string }
 > = {
   CONSIGNE: { label: "Consigne", icon: MessageSquare, tone: "bg-primary/10 text-primary" },
-  SESSION: { label: "Session", icon: Video, tone: "bg-accent/30 text-[oklch(0.3_0.1_190)]" },
+  SESSION: { label: "Session", icon: Video, tone: "bg-teal-500/10 text-teal-700" },
   RDV: {
     label: "RDV",
     icon: CalendarDays,
-    tone: "bg-[oklch(0.78_0.12_70_/_0.2)] text-[oklch(0.45_0.11_70)]",
+    tone: "bg-amber-500/15 text-amber-700",
   },
 };
 
@@ -129,9 +125,7 @@ function useRdvs() {
       const data = await listRdvs();
       setRdvs(data);
     } catch (err: any) {
-      setError(
-        err instanceof RdvApiError ? err.message : "Impossible de charger les rendez-vous.",
-      );
+      setError(err instanceof RdvApiError ? err.message : "Impossible de charger les rendez-vous.");
     } finally {
       setLoading(false);
     }
@@ -157,7 +151,9 @@ function useDisponibilites() {
       setDispos(data);
     } catch (err: any) {
       setError(
-        err instanceof DisponibiliteApiError ? err.message : "Impossible de charger les disponibilités.",
+        err instanceof DisponibiliteApiError
+          ? err.message
+          : "Impossible de charger les disponibilités.",
       );
     } finally {
       setLoading(false);
@@ -232,125 +228,129 @@ function CalendrierApprenant() {
   return (
     <div className="grid gap-6">
       <Card>
-      <CardContent className="p-0">
-        {loading ? (
-          <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement du calendrier…
-          </div>
-        ) : error ? (
-          <div className="p-6">
-            <p className="text-sm text-destructive">{error}</p>
-            <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
-              Réessayer
-            </Button>
-          </div>
-        ) : sorted.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
-            <CalendarClock className="h-8 w-8" />
-            Aucune consigne planifiée pour le moment.
-          </div>
-        ) : (
-          <ul className="divide-y">
-            {sorted.map((e, i) => {
-              const cfg = TYPE_CONFIG[e.type] ?? TYPE_CONFIG.CONSIGNE;
-              const Icon = cfg.icon;
-              const isNext = i === nextIndex && nextIndex !== -1;
-              return (
-                <li
-                  key={e.id}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4"
-                >
-                  <div
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${cfg.tone}`}
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement du calendrier…
+            </div>
+          ) : error ? (
+            <div className="p-6">
+              <p className="text-sm text-destructive">{error}</p>
+              <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
+                Réessayer
+              </Button>
+            </div>
+          ) : sorted.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
+              <CalendarClock className="h-8 w-8" />
+              Aucune consigne planifiée pour le moment.
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {sorted.map((e, i) => {
+                const cfg = TYPE_CONFIG[e.type] ?? TYPE_CONFIG.CONSIGNE;
+                const Icon = cfg.icon;
+                const isNext = i === nextIndex && nextIndex !== -1;
+                return (
+                  <li
+                    key={e.id}
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4"
                   >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate font-medium">{e.titre}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {formatDateTime(e.date)}
-                      {e.mentorNom ? ` · ${e.mentorNom}` : ""}
-                      {e.formationTitre ? ` · ${e.formationTitre}` : ""}
+                    <div
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${cfg.tone}`}
+                    >
+                      <Icon className="h-5 w-5" />
                     </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-1.5">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{e.titre}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {formatDateTime(e.date)}
+                        {e.mentorNom ? ` · ${e.mentorNom}` : ""}
+                        {e.formationTitre ? ` · ${e.formationTitre}` : ""}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1.5">
+                      <Badge variant="secondary" className="capitalize">
+                        {cfg.label}
+                      </Badge>
+                      {isNext && <Badge>Prochain</Badge>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Megaphone className="h-4 w-4" /> Annonces de tes mentors
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {annoncesLoading ? (
+            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement des annonces…
+            </div>
+          ) : annoncesError ? (
+            <div className="p-6">
+              <p className="text-sm text-destructive">{annoncesError}</p>
+              <Button size="sm" variant="outline" className="mt-3" onClick={() => reloadAnnonces()}>
+                Réessayer
+              </Button>
+            </div>
+          ) : annonces.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
+              <Megaphone className="h-8 w-8" />
+              Aucune annonce de tes mentors pour le moment.
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {annonces.map((a) => (
+                <li key={a.id} className="p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{a.titre}</span>
                     <Badge variant="secondary" className="capitalize">
-                      {cfg.label}
+                      {a.type === "RESSOURCE" ? "Ressource" : "Annonce"}
                     </Badge>
-                    {isNext && <Badge>Prochain</Badge>}
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">{a.contenu}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span>
+                      {a.mentorNom} · {formatDate(a.createdAt)}
+                    </span>
+                    {a.lien ? (
+                      <a
+                        href={a.lien}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                      >
+                        <Link2 className="h-3.5 w-3.5" /> Voir la ressource
+                      </a>
+                    ) : null}
                   </div>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
-
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Megaphone className="h-4 w-4" /> Annonces de tes mentors
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
-        {annoncesLoading ? (
-          <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement des annonces…
-          </div>
-        ) : annoncesError ? (
-          <div className="p-6">
-            <p className="text-sm text-destructive">{annoncesError}</p>
-            <Button size="sm" variant="outline" className="mt-3" onClick={() => reloadAnnonces()}>
-              Réessayer
-            </Button>
-          </div>
-        ) : annonces.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
-            <Megaphone className="h-8 w-8" />
-            Aucune annonce de tes mentors pour le moment.
-          </div>
-        ) : (
-          <ul className="divide-y">
-            {annonces.map((a) => (
-              <li key={a.id} className="p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{a.titre}</span>
-                  <Badge variant="secondary" className="capitalize">
-                    {a.type === "RESSOURCE" ? "Ressource" : "Annonce"}
-                  </Badge>
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">{a.contenu}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                  <span>
-                    {a.mentorNom} · {formatDate(a.createdAt)}
-                  </span>
-                  {a.lien ? (
-                    <a
-                      href={a.lien}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      <Link2 className="h-3.5 w-3.5" /> Voir la ressource
-                    </a>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
-  </div>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
 function CalendrierMentor() {
   const { consignes, loading, error, reload } = useConsignes();
   const { rdvs, loading: rdvsLoading, error: rdvsError, reload: reloadRdvs } = useRdvs();
-  const { dispos, loading: disposLoading, error: disposError, reload: reloadDispos } =
-    useDisponibilites();
+  const {
+    dispos,
+    loading: disposLoading,
+    error: disposError,
+    reload: reloadDispos,
+  } = useDisponibilites();
   const [updatingRdv, setUpdatingRdv] = useState<string | null>(null);
   const [generatingVisioId, setGeneratingVisioId] = useState<string | null>(null);
   const [savingDispo, setSavingDispo] = useState(false);
@@ -512,9 +512,7 @@ function CalendrierMentor() {
       setDispoFin("11:00");
       await reloadDispos();
     } catch (err: any) {
-      toast.error(
-        err instanceof DisponibiliteApiError ? err.message : "Erreur lors de l'ajout.",
-      );
+      toast.error(err instanceof DisponibiliteApiError ? err.message : "Erreur lors de l'ajout.");
     } finally {
       setSavingDispo(false);
     }
@@ -538,59 +536,59 @@ function CalendrierMentor() {
   return (
     <>
       <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Plus className="h-4 w-4" /> Publier une consigne
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-titre">Titre</Label>
-              <Input
-                id="c-titre"
-                value={titre}
-                onChange={(e) => setTitre(e.target.value)}
-                placeholder="Ex. Consigne : rendre l'exercice positionnement"
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="c-desc">Description</Label>
-              <Textarea
-                id="c-desc"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Détails de la consigne…"
-                rows={3}
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Plus className="h-4 w-4" /> Publier une consigne
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-1.5">
-                <Label htmlFor="c-date">Date & heure</Label>
+                <Label htmlFor="c-titre">Titre</Label>
                 <Input
-                  id="c-date"
-                  type="datetime-local"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  id="c-titre"
+                  value={titre}
+                  onChange={(e) => setTitre(e.target.value)}
+                  placeholder="Ex. Consigne : rendre l'exercice positionnement"
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Type</Label>
-                <Select value={type} onValueChange={(v) => setType(v as ConsigneType)}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CONSIGNE">Consigne</SelectItem>
-                    <SelectItem value="SESSION">Session</SelectItem>
-                    <SelectItem value="RDV">RDV</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="c-desc">Description</Label>
+                <Textarea
+                  id="c-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Détails de la consigne…"
+                  rows={3}
+                />
               </div>
-            </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="c-date">Date & heure</Label>
+                  <Input
+                    id="c-date"
+                    type="datetime-local"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Type</Label>
+                  <Select value={type} onValueChange={(v) => setType(v as ConsigneType)}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CONSIGNE">Consigne</SelectItem>
+                      <SelectItem value="SESSION">Session</SelectItem>
+                      <SelectItem value="RDV">RDV</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               <div className="space-y-1.5">
                 <Label>Apprenant ciblé (optionnel)</Label>
                 {apprenantSel ? (
@@ -645,88 +643,88 @@ function CalendrierMentor() {
                   </div>
                 )}
               </div>
-            <div className="flex">
-              <Button type="submit" disabled={saving} className="w-full sm:ml-auto sm:w-auto">
-                {saving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Plus className="mr-2 h-4 w-4" />
-                )}
-                Publier
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+              <div className="flex">
+                <Button type="submit" disabled={saving} className="w-full sm:ml-auto sm:w-auto">
+                  {saving ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="mr-2 h-4 w-4" />
+                  )}
+                  Publier
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Mes consignes</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
-            </div>
-          ) : error ? (
-            <div className="p-6">
-              <p className="text-sm text-destructive">{error}</p>
-              <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
-                Réessayer
-              </Button>
-            </div>
-          ) : sorted.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
-              <CalendarClock className="h-8 w-8" />
-              Tu n'as encore rien publié.
-            </div>
-          ) : (
-            <ul className="divide-y">
-              {sorted.map((e) => {
-                const cfg = TYPE_CONFIG[e.type] ?? TYPE_CONFIG.CONSIGNE;
-                const Icon = cfg.icon;
-                return (
-                  <li
-                    key={e.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4"
-                  >
-                    <div
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${cfg.tone}`}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Mes consignes</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {loading ? (
+              <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              </div>
+            ) : error ? (
+              <div className="p-6">
+                <p className="text-sm text-destructive">{error}</p>
+                <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
+                  Réessayer
+                </Button>
+              </div>
+            ) : sorted.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
+                <CalendarClock className="h-8 w-8" />
+                Tu n'as encore rien publié.
+              </div>
+            ) : (
+              <ul className="divide-y">
+                {sorted.map((e) => {
+                  const cfg = TYPE_CONFIG[e.type] ?? TYPE_CONFIG.CONSIGNE;
+                  const Icon = cfg.icon;
+                  return (
+                    <li
+                      key={e.id}
+                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4"
                     >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">{e.titre}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {formatDateTime(e.date)}
-                        {e.description ? ` · ${e.description}` : ""}
-                        {e.apprenantNom ? ` · pour ${e.apprenantNom}` : ""}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="capitalize">
-                        {cfg.label}
-                      </Badge>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        onClick={() => handleDelete(e.id)}
-                        disabled={deletingId === e.id}
-                        aria-label="Supprimer la consigne"
+                      <div
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${cfg.tone}`}
                       >
-                        {deletingId === e.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">{e.titre}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {formatDateTime(e.date)}
+                          {e.description ? ` · ${e.description}` : ""}
+                          {e.apprenantNom ? ` · pour ${e.apprenantNom}` : ""}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary" className="capitalize">
+                          {cfg.label}
+                        </Badge>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => handleDelete(e.id)}
+                          disabled={deletingId === e.id}
+                          aria-label="Supprimer la consigne"
+                        >
+                          {deletingId === e.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>
