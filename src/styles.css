@@ -284,15 +284,12 @@
   }
 }
 
-/* Scrollbar fine de la sidebar (style FlexAdmin) */
-[data-sidebar="sidebar"] {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--sidebar-muted), transparent 42%) transparent;
+/* Espace apprenant : masquer la barre de défilement de la sidebar (le défilement reste fonctionnel) */
+[data-sidebar="sidebar"],
+[data-sidebar="sidebar"] * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 [data-sidebar="sidebar"] ::-webkit-scrollbar {
-  width: 4px;
-}
-[data-sidebar="sidebar"] ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--sidebar-muted), transparent 42%);
-  border-radius: 4px;
+  display: none;
 }
