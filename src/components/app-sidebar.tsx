@@ -122,7 +122,7 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-white/10">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader>
         <Link to="/app/dashboard" className="flex items-center gap-2 px-2 py-2">
           <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
@@ -130,24 +130,20 @@ export function AppSidebar() {
             {/* <img src={teachLogo} alt="Teach Logo" className="relative z-10 h-36 w-auto self-start object-contain" /> */}
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-white">Teach</span>
-            <span className="truncate text-xs text-white/50">Plateforme</span>
+            <span className="truncate text-sm font-semibold text-sidebar-foreground">Teach</span>
+            <span className="truncate text-xs text-sidebar-muted">Plateforme</span>
           </div>
         </Link>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-teal-400">{sectionLabel}</SidebarGroupLabel>
+          <SidebarGroupLabel>{sectionLabel}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.url)}
-                    className="data-[active=true]:bg-white/10 data-[active=true]:text-white data-[active=true]:shadow-none"
-                  >
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <Link to={item.url} className="flex items-center gap-2">
                       <item.icon className="h-4 w-4" />
                       <span>{t(item.titre)}</span>
@@ -161,12 +157,12 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        <div className="mx-2 h-px bg-white/15" />
+        <div className="mx-2 h-px bg-sidebar-border" />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={handleLogout}
-              className="text-white/60 hover:text-white hover:bg-white/10"
+              className="text-sidebar-muted hover:text-destructive hover:bg-destructive/10"
             >
               <LogOut className="h-4 w-4" />
               <span>{t("Se déconnecter")}</span>

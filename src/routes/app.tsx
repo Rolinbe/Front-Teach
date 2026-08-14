@@ -26,7 +26,7 @@ function AppLayout() {
 
   return (
     <RoleProvider>
-      <SidebarProvider className="sidebar-dark">
+      <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <AppHeader />

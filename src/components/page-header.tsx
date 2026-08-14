@@ -3,17 +3,24 @@ import { useI18n } from "@/lib/i18n";
 interface PageHeaderProps {
   titre: string;
   description?: string;
+  eyebrow?: string;
   action?: React.ReactNode;
 }
 
-export function PageHeader({ titre, description, action }: PageHeaderProps) {
+export function PageHeader({ titre, description, eyebrow, action }: PageHeaderProps) {
   const { t } = useI18n();
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">{t(titre)}</h1>
-        <div className="mt-1.5 h-1 w-12 rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-500 hover:w-20" />
-        {description ? <p className="mt-2 text-sm text-muted-foreground">{t(description)}</p> : null}
+        {eyebrow ? (
+          <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            {t(eyebrow)}
+          </div>
+        ) : null}
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.9rem]">
+          {t(titre)}
+        </h1>
+        {description ? <p className="mt-1 text-sm text-muted-foreground">{t(description)}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
