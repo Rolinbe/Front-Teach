@@ -1,5 +1,6 @@
 // src/api/annonces.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class AnnonceApiError extends Error {
   constructor(
@@ -45,19 +46,19 @@ export async function listAnnonces(): Promise<Annonce[]> {
   try {
     response = await apiFetch("/annonces", { method: "GET" });
   } catch {
-    throw new AnnonceApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AnnonceApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new AnnonceApiError("Réponse invalide du serveur.");
+    throw new AnnonceApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new AnnonceApiError(
-      data?.error || "Erreur lors de la récupération des annonces.",
+      tr(data?.error) || translate("Erreur lors de la récupération des annonces."),
       response.status,
     );
   }
@@ -74,19 +75,19 @@ export async function createAnnonce(payload: CreateAnnoncePayload): Promise<Anno
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new AnnonceApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AnnonceApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new AnnonceApiError("Réponse invalide du serveur.");
+    throw new AnnonceApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new AnnonceApiError(
-      data?.error || "Erreur lors de la publication de l'annonce.",
+      tr(data?.error) || translate("Erreur lors de la publication de l'annonce."),
       response.status,
     );
   }
@@ -99,19 +100,19 @@ export async function deleteAnnonce(id: string): Promise<void> {
   try {
     response = await apiFetch(`/annonces/${id}`, { method: "DELETE" });
   } catch {
-    throw new AnnonceApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AnnonceApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new AnnonceApiError("Réponse invalide du serveur.");
+    throw new AnnonceApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new AnnonceApiError(
-      data?.error || "Erreur lors de la suppression de l'annonce.",
+      tr(data?.error) || translate("Erreur lors de la suppression de l'annonce."),
       response.status,
     );
   }

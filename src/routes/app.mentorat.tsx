@@ -35,7 +35,7 @@ import {
   type Disponibilite,
 } from "@/api/disponibilites";
 import { formatDateTime, formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -48,7 +48,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/mentorat")({
-  head: () => ({ meta: [{ title: "Mentorat — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Mentorat")} — Teach` }] }),
   component: Mentorat,
   validateSearch: (search: Record<string, unknown>) => ({
     avec: typeof search.avec === "string" ? search.avec : undefined,
@@ -263,8 +263,8 @@ function Mentorat() {
   return (
     <>
       <PageHeader
-        titre="Mentorat"
-        description="Discute avec ton mentor et planifie tes rendez-vous de coaching."
+        titre={t("Mentorat")}
+        description={t("Discute avec ton mentor et planifie tes rendez-vous de coaching.")}
       />
 
       {loading ? (

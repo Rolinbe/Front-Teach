@@ -25,10 +25,10 @@ import {
   type Annonce,
   type AnnonceType,
 } from "@/api/annonces";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/mentor/contenus")({
-  head: () => ({ meta: [{ title: "Publier un contenu — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Publier un contenu")} — Teach` }] }),
   component: ContenusMentor,
 });
 

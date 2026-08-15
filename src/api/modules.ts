@@ -1,6 +1,7 @@
 // src/api/modules.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class ModuleError extends Error {
   constructor(
@@ -47,7 +48,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new ModuleError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new ModuleError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any = null;
@@ -55,12 +56,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new ModuleError("Réponse invalide du serveur.");
+    throw new ModuleError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new ModuleError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      tr(data?.error) || tr(data?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

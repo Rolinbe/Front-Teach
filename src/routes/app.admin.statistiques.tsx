@@ -19,12 +19,12 @@ import {
 } from "recharts";
 import { Users, UserPlus, Activity, MailCheck, Download, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { getUserStats, exportStatsCsv, StatsApiError, type UserStats } from "@/api/stats";
 import { InsertionRapportSection } from "@/components/insertion-rapport";
 
 export const Route = createFileRoute("/app/admin/statistiques")({
-  head: () => ({ meta: [{ title: "Statistiques — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Statistiques")} — Admin Teach` }] }),
   component: Stats,
 });
 

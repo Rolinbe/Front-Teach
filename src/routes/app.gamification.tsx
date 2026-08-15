@@ -8,7 +8,7 @@ import { Badge as BadgeUi } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Trophy, Star, Medal, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   getGamificationProfile,
   getGamificationBadges,
@@ -20,7 +20,7 @@ import {
 } from "@/api/gamification";
 
 export const Route = createFileRoute("/app/gamification")({
-  head: () => ({ meta: [{ title: "Récompenses — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Récompenses")} — Teach` }] }),
   component: Gamification,
 });
 
@@ -64,8 +64,8 @@ function Gamification() {
   return (
     <>
       <PageHeader
-        titre="Récompenses"
-        description="Ton XP, tes badges et le classement de la communauté."
+        titre={t("Récompenses")}
+        description={t("Ton XP, tes badges et le classement de la communauté.")}
       />
 
       {profile === null && badges === null && !error ? (

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listOfflineSupports,
   removeOfflineSupport,
@@ -25,7 +25,7 @@ import {
 } from "@/lib/offline";
 
 export const Route = createFileRoute("/app/offline")({
-  head: () => ({ meta: [{ title: "Accès hors-ligne — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Accès hors-ligne")} — Teach` }] }),
   component: AccesHorsLigne,
 });
 
@@ -92,8 +92,8 @@ function AccesHorsLigne() {
   return (
     <>
       <PageHeader
-        titre="Accès hors-ligne"
-        description="Tes supports téléchargés restent consultables sans connexion internet."
+        titre={t("Accès hors-ligne")}
+        description={t("Tes supports téléchargés restent consultables sans connexion internet.")}
       />
 
       <Card className="mb-4 border-primary/30 bg-primary/5">

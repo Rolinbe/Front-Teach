@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -56,7 +56,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 
 export const Route = createFileRoute("/app/dashboard")({
-  head: () => ({ meta: [{ title: "Tableau de bord — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Tableau de bord")} — Teach` }] }),
   component: Dashboard,
 });
 
@@ -769,7 +769,7 @@ function DashMentor() {
         </FxChartCard>
       </div>
 
-      <FxChartCard title={t("Mes formations")} subtitle={`${myFormationsList.length} formation(s)`}>
+      <FxChartCard title={t("Mes formations")} subtitle={`${myFormationsList.length} ${t("formation(s)")}`}>
         {myFormations === null ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}

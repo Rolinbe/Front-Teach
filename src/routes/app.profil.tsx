@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   Camera,
   Calendar,
@@ -32,7 +32,7 @@ import { useRole } from "@/lib/role-context";
 import { formatDate } from "@/lib/format";
 
 export const Route = createFileRoute("/app/profil")({
-  head: () => ({ meta: [{ title: "Profil — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Profil")} — Teach` }] }),
   component: Profil,
 });
 

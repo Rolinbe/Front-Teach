@@ -28,11 +28,11 @@ import {
   type PortfolioProject,
 } from "@/api/portfolio";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { Eye, EyeOff, FolderPlus, Globe, Link2, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/app/portfolio")({
-  head: () => ({ meta: [{ title: "Portfolio" }] }),
+  head: () => ({ meta: [{ title: translate("Portfolio") }] }),
   component: Portfolio,
 });
 
@@ -161,8 +161,8 @@ function Portfolio() {
   return (
     <>
       <PageHeader
-        titre="Portfolio"
-        description="Mets en avant tes projets et partage-les avec la communauté."
+        titre={t("Portfolio")}
+        description={t("Mets en avant tes projets et partage-les avec la communauté.")}
         action={
           <Button onClick={openCreate} className="gap-1.5">
             <Plus className="h-4 w-4" /> {t("Ajouter un projet")}

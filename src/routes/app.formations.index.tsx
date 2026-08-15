@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ import { enrollToFormation } from "@/api/enrollments";
 import { BookOpen, Clock, Loader2, PlayCircle, User } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/")({
-  head: () => ({ meta: [{ title: "Formations — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Formations")} — Teach` }] }),
   component: FormationsList,
 });
 

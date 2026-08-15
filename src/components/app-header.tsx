@@ -101,7 +101,7 @@ export function AppHeader() {
                       getOptimizedImageUrl(user.photoUrl, { width: 64, height: 64 }) ??
                       user.photoUrl
                     }
-                    alt="Photo de profil"
+                    alt={t("Photo de profil")}
                   />
                 ) : (
                   <AvatarFallback className="bg-primary text-xs text-primary-foreground">

@@ -1,5 +1,6 @@
 // src/api/certificats.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -41,20 +42,20 @@ export async function listCertificats(): Promise<Certificat[]> {
       credentials: "include",
     });
   } catch {
-    throw new CertificatsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CertificatsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new CertificatsApiError("Réponse invalide du serveur.");
+    throw new CertificatsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new CertificatsApiError(
-      errorPayload?.error || "Erreur lors de la récupération des certificats.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération des certificats."),
       response.status,
     );
   }
@@ -72,20 +73,20 @@ export async function genererCertificat(enrollmentId: string): Promise<Certifica
       body: JSON.stringify({ enrollmentId }),
     });
   } catch {
-    throw new CertificatsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CertificatsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new CertificatsApiError("Réponse invalide du serveur.");
+    throw new CertificatsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new CertificatsApiError(
-      errorPayload?.error || "Erreur lors de la génération du certificat.",
+      tr(errorPayload?.error) || translate("Erreur lors de la génération du certificat."),
       response.status,
     );
   }
@@ -101,20 +102,20 @@ export async function verifierCertificat(code: string): Promise<VerificationResu
       credentials: "include",
     });
   } catch {
-    throw new CertificatsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CertificatsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new CertificatsApiError("Réponse invalide du serveur.");
+    throw new CertificatsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new CertificatsApiError(
-      errorPayload?.error || "Erreur lors de la vérification du certificat.",
+      tr(errorPayload?.error) || translate("Erreur lors de la vérification du certificat."),
       response.status,
     );
   }

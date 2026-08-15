@@ -8,10 +8,10 @@ import { listFeedbacks, type CoachFeedback } from "@/api/coach";
 import { formatDateTime } from "@/lib/format";
 import { toast } from "sonner";
 import { MessageSquare } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/mentor/feedback")({
-  head: () => ({ meta: [{ title: "Feedback — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Feedback")} — Teach` }] }),
   component: FeedbackPage,
 });
 

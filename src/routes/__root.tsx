@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { RoleProvider } from "@/lib/role-context";
-import { I18nProvider, useI18n } from "@/lib/i18n";
+import { I18nProvider, translate, useI18n } from "@/lib/i18n";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -81,11 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Teach — Plateforme de formation digitale" },
-      { name: "description", content: "Formations freelancing, entrepreneuriat et métiers du digital, avec accès illimité, mentorat et suivi personnalisé." },
+      { title: translate("Teach — Plateforme de formation digitale") },
+      { name: "description", content: translate("Formations freelancing, entrepreneuriat et métiers du digital, avec accès illimité, mentorat et suivi personnalisé.") },
       { name: "author", content: "Teach" },
-      { property: "og:title", content: "Teach — Plateforme de formation digitale" },
-      { property: "og:description", content: "Formations freelancing, entrepreneuriat et métiers du digital, avec accès illimité, mentorat et suivi personnalisé." },
+      { property: "og:title", content: translate("Teach — Plateforme de formation digitale") },
+      { property: "og:description", content: translate("Formations freelancing, entrepreneuriat et métiers du digital, avec accès illimité, mentorat et suivi personnalisé.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

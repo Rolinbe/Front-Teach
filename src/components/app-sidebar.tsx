@@ -131,7 +131,7 @@ export function AppSidebar() {
           </div>
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold text-sidebar-foreground">Teach</span>
-            <span className="truncate text-xs text-sidebar-muted">Plateforme</span>
+            <span className="truncate text-xs text-sidebar-muted">{t("Plateforme")}</span>
           </div>
         </Link>
       </SidebarHeader>

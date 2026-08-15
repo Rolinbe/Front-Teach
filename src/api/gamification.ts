@@ -1,5 +1,6 @@
 // src/api/gamification.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class GamificationApiError extends Error {
   constructor(
@@ -46,20 +47,20 @@ export async function getGamificationProfile(): Promise<GamificationProfile> {
       credentials: "include",
     });
   } catch {
-    throw new GamificationApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new GamificationApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new GamificationApiError("Réponse invalide du serveur.");
+    throw new GamificationApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new GamificationApiError(
-      errorPayload?.error || "Erreur lors de la récupération du profil.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération du profil."),
       response.status,
     );
   }
@@ -75,20 +76,20 @@ export async function getGamificationBadges(): Promise<Badge[]> {
       credentials: "include",
     });
   } catch {
-    throw new GamificationApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new GamificationApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new GamificationApiError("Réponse invalide du serveur.");
+    throw new GamificationApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new GamificationApiError(
-      errorPayload?.error || "Erreur lors de la récupération des badges.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération des badges."),
       response.status,
     );
   }
@@ -105,20 +106,20 @@ export async function getGamificationClassement(limit?: number): Promise<Classem
       credentials: "include",
     });
   } catch {
-    throw new GamificationApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new GamificationApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new GamificationApiError("Réponse invalide du serveur.");
+    throw new GamificationApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new GamificationApiError(
-      errorPayload?.error || "Erreur lors de la récupération du classement.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération du classement."),
       response.status,
     );
   }

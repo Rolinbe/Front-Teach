@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import type { Role } from "./mock/data";
+import { translate } from "@/lib/i18n";
 
 interface User {
   id: string;
@@ -45,7 +46,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setAuthError(null); // efface une éventuelle erreur précédente
     } catch (err) {
       console.error("Erreur lors de la sauvegarde de l'utilisateur :", err);
-      setAuthError("Erreur technique, veuillez réessayer.");
+      setAuthError(translate("Erreur technique, veuillez réessayer."));
       // On peut aussi lever l'erreur pour que l'appelant la traite
       throw err;
     }
@@ -58,13 +59,13 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setAuthError(null);
     } catch (err) {
       console.error("Erreur lors de la suppression de l'utilisateur :", err);
-      setAuthError("Erreur lors de la déconnexion.");
+      setAuthError(translate("Erreur lors de la déconnexion."));
       throw err;
     }
   };
 
   const role: Role = user?.role ?? "apprenant";
-  const userName = user ? `${user.prenom} ${user.nom}` : "Invité";
+  const userName = user ? `${user.prenom} ${user.nom}` : translate("Invité");
 
   return (
     <Ctx.Provider value={{ role, user, setUser, clearUser, userName, authError, setAuthError }}>

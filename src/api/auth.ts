@@ -1,4 +1,6 @@
 // src/api/auth.ts
+import { translate, tr } from "@/lib/i18n";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 export class AuthError extends Error {
@@ -37,18 +39,18 @@ export async function login(email: string, password: string) {
       credentials: "include",
     });
   } catch {
-    throw new AuthError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AuthError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any;
   try {
     data = await response.json();
   } catch {
-    throw new AuthError("Réponse invalide du serveur.");
+    throw new AuthError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
-    throw new AuthError(data?.error || "Email ou mot de passe incorrect.", response.status);
+    throw new AuthError(tr(data?.error) || translate("Email ou mot de passe incorrect."), response.status);
   }
 
   // Normaliser le rôle avant de retourner
@@ -117,18 +119,18 @@ export async function registerUser(payload: RegisterPayload) {
       credentials: "include",
     });
   } catch {
-    throw new AuthError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AuthError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any;
   try {
     data = await response.json();
   } catch {
-    throw new AuthError("Réponse invalide du serveur.");
+    throw new AuthError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
-    throw new AuthError(data?.error || "Erreur lors de la création du compte.", response.status);
+    throw new AuthError(tr(data?.error) || translate("Erreur lors de la création du compte."), response.status);
   }
 
   if (data?.data?.user?.role) {

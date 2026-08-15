@@ -1,5 +1,6 @@
 // src/api/rendus.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class RenduApiError extends Error {
   constructor(
@@ -53,19 +54,19 @@ export async function listRendus(): Promise<Rendu[]> {
   try {
     response = await apiFetch("/rendus", { method: "GET" });
   } catch {
-    throw new RenduApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RenduApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RenduApiError("Réponse invalide du serveur.");
+    throw new RenduApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RenduApiError(
-      data?.error || "Erreur lors de la récupération des rendus.",
+      tr(data?.error) || translate("Erreur lors de la récupération des rendus."),
       response.status,
     );
   }
@@ -82,19 +83,19 @@ export async function soumettreRendu(payload: SoumettreRenduPayload): Promise<Re
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new RenduApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RenduApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RenduApiError("Réponse invalide du serveur.");
+    throw new RenduApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RenduApiError(
-      data?.error || "Erreur lors de la soumission du rendu.",
+      tr(data?.error) || translate("Erreur lors de la soumission du rendu."),
       response.status,
     );
   }
@@ -114,19 +115,19 @@ export async function corrigerRendu(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new RenduApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RenduApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RenduApiError("Réponse invalide du serveur.");
+    throw new RenduApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RenduApiError(
-      data?.error || "Erreur lors de la correction du rendu.",
+      tr(data?.error) || translate("Erreur lors de la correction du rendu."),
       response.status,
     );
   }

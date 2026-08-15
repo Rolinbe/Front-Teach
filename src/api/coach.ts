@@ -1,5 +1,6 @@
 // src/api/coach.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class CoachApiError extends Error {
   constructor(
@@ -117,19 +118,19 @@ export async function listApprenants(): Promise<CoachApprenant[]> {
   try {
     response = await apiFetch("/coach/apprenants", { method: "GET", credentials: "include" });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la récupération des apprenants.",
+      tr(data?.error) || translate("Erreur lors de la récupération des apprenants."),
       response.status,
     );
   }
@@ -145,19 +146,19 @@ export async function searchApprenants(q: string): Promise<CoachApprenant[]> {
       { method: "GET", credentials: "include" },
     );
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la recherche d'apprenants.",
+      tr(data?.error) || translate("Erreur lors de la recherche d'apprenants."),
       response.status,
     );
   }
@@ -173,19 +174,19 @@ export async function getApprenantDetail(apprenantId: string): Promise<CoachAppr
       credentials: "include",
     });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la récupération de l'apprenant.",
+      tr(data?.error) || translate("Erreur lors de la récupération de l'apprenant."),
       response.status,
     );
   }
@@ -198,19 +199,19 @@ export async function listFeedbacks(): Promise<CoachFeedback[]> {
   try {
     response = await apiFetch("/coach/feedbacks", { method: "GET", credentials: "include" });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la récupération des retours.",
+      tr(data?.error) || translate("Erreur lors de la récupération des retours."),
       response.status,
     );
   }
@@ -223,19 +224,19 @@ export async function listMyFeedbacks(): Promise<CoachFeedback[]> {
   try {
     response = await apiFetch("/coach/feedbacks/moi", { method: "GET", credentials: "include" });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la récupération de vos retours.",
+      tr(data?.error) || translate("Erreur lors de la récupération de vos retours."),
       response.status,
     );
   }
@@ -253,18 +254,18 @@ export async function sendFeedback(payload: SendFeedbackPayload): Promise<CoachF
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
-    throw new CoachApiError(data?.error || "Erreur lors de l'envoi du feedback.", response.status);
+    throw new CoachApiError(tr(data?.error) || translate("Erreur lors de l'envoi du feedback."), response.status);
   }
 
   return data?.data as CoachFeedback;
@@ -288,19 +289,19 @@ export async function validateProgression(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors de la validation de la progression.",
+      tr(data?.error) || translate("Erreur lors de la validation de la progression."),
       response.status,
     );
   }
@@ -332,19 +333,19 @@ export async function getCoachStats(): Promise<CoachStatsData> {
   try {
     response = await apiFetch("/coach/stats", { method: "GET" });
   } catch {
-    throw new CoachApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoachApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new CoachApiError("Réponse invalide du serveur.");
+    throw new CoachApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoachApiError(
-      data?.error || "Erreur lors du chargement des statistiques.",
+      tr(data?.error) || translate("Erreur lors du chargement des statistiques."),
       response.status,
     );
   }

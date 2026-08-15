@@ -51,7 +51,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useState, useEffect, useCallback } from "react";
 import {
   listFormationsSummary,
@@ -77,7 +77,7 @@ import { DocumentPreviewDialog } from "@/components/document-preview";
 // ─────────────────────────────────────────────
 
 export const Route = createFileRoute("/app/admin/cours")({
-  head: () => ({ meta: [{ title: "Cours & Supports — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Cours & Supports")} — Admin Teach` }] }),
   component: AdminCours,
 });
 
@@ -435,7 +435,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
       onCreated();
     } catch (err: any) {
       if (err instanceof CloudinaryError) {
-        toast.error(`Échec de l'upload : ${err.message}`);
+        toast.error(t("Échec de l'upload : ") + err.message);
       } else {
         toast.error(err.message || t("Erreur lors de l'ajout"));
       }

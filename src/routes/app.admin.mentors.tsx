@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/table";
 import { Loader2, AlertCircle, Search, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import {
   listMentorAssignments,
@@ -33,7 +33,7 @@ import {
 } from "@/api/mentor-assignments";
 
 export const Route = createFileRoute("/app/admin/mentors")({
-  head: () => ({ meta: [{ title: "Assignation mentors — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Assignation mentors")} — Admin Teach` }] }),
   component: AdminMentors,
 });
 

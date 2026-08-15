@@ -180,7 +180,7 @@ export function CreateQuizDialog({
               <div key={index} className="space-y-2 rounded-lg border p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="pt-1 text-xs font-semibold uppercase text-muted-foreground">
-                    Question {index + 1}
+                    {t("Question")} {index + 1}
                   </p>
                   <Button
                     size="sm"

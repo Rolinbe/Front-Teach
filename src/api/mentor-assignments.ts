@@ -1,5 +1,6 @@
 // src/api/mentor-assignments.ts
 import { apiFetch } from "./fetch-client";
+import { translate } from "@/lib/i18n";
 
 export class MentorAssignApiError extends Error {
   constructor(
@@ -39,7 +40,7 @@ export async function listMentorAssignments(): Promise<MentorAssignmentsData> {
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     throw new MentorAssignApiError(
-      json?.error ?? "Erreur lors du chargement des assignations.",
+      json?.error ?? translate("Erreur lors du chargement des assignations."),
       res.status,
     );
   }
@@ -58,7 +59,7 @@ export async function assignMentor(
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     throw new MentorAssignApiError(
-      json?.error ?? "Erreur lors de l'assignation du mentor.",
+      json?.error ?? translate("Erreur lors de l'assignation du mentor."),
       res.status,
     );
   }

@@ -58,7 +58,7 @@ import {
   Eye,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   listFormations,
@@ -121,7 +121,7 @@ interface PaginatedFormations {
 // ─────────────────────────────────────────────
 
 export const Route = createFileRoute("/app/admin/formations")({
-  head: () => ({ meta: [{ title: "Gestion formations — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Gestion formations")} — Admin Teach` }] }),
   component: AdminFormations,
 });
 
@@ -428,7 +428,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
       onCreated();
     } catch (err: any) {
       if (err instanceof CloudinaryError) {
-        toast.error(`Échec de l'upload de l'image : ${err.message}`);
+        toast.error(t("Échec de l'upload de l'image : ") + err.message);
       } else {
         toast.error(err.message || t("Erreur lors de la création du module"));
       }

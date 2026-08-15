@@ -1,6 +1,7 @@
 // src/api/audit.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class AuditApiError extends Error {
   constructor(
@@ -46,7 +47,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new AuditApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new AuditApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any = null;
@@ -54,12 +55,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new AuditApiError("Réponse invalide du serveur.");
+    throw new AuditApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new AuditApiError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      tr(data?.error) || tr(data?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }
@@ -94,7 +95,7 @@ export async function exportAuditCsv(): Promise<void> {
     } catch {
       /* ignore */
     }
-    throw new AuditApiError(data?.error || `Erreur ${response.status}`, response.status);
+    throw new AuditApiError(tr(data?.error) || translate(`Erreur ${response.status}`), response.status);
   }
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);

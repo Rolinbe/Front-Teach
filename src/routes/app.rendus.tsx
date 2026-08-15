@@ -20,7 +20,7 @@ import { Loader2, AlertCircle, ClipboardCheck, Upload, FileText, CheckCircle2, E
 import { toast } from "sonner";
 import { useRole } from "@/lib/role-context";
 import { formatDateTime } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listRendus,
   soumettreRendu,
@@ -31,7 +31,7 @@ import {
 import { listConsignes, type Consigne } from "@/api/consignes";
 
 export const Route = createFileRoute("/app/rendus")({
-  head: () => ({ meta: [{ title: "Rendus — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Rendus")} — Teach` }] }),
   component: Rendus,
 });
 
@@ -144,11 +144,11 @@ function Rendus() {
   return (
     <>
       <PageHeader
-        titre="Rendus"
+        titre={t("Rendus")}
         description={
           isMentor
-            ? "Corrige les travaux soumis par tes apprenants."
-            : "Soumets tes travaux et suis les corrections de ton mentor."
+            ? t("Corrige les travaux soumis par tes apprenants.")
+            : t("Soumets tes travaux et suis les corrections de ton mentor.")
         }
         action={
           !isMentor ? (

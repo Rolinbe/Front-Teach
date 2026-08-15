@@ -1,5 +1,6 @@
 // src/api/disponibilites.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class DisponibiliteApiError extends Error {
   constructor(
@@ -60,19 +61,19 @@ export async function listDisponibilites(mentorId?: string): Promise<Disponibili
   try {
     response = await apiFetch(url, { method: "GET" });
   } catch {
-    throw new DisponibiliteApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new DisponibiliteApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new DisponibiliteApiError("Réponse invalide du serveur.");
+    throw new DisponibiliteApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new DisponibiliteApiError(
-      data?.error || "Erreur lors de la récupération des disponibilités.",
+      tr(data?.error) || translate("Erreur lors de la récupération des disponibilités."),
       response.status,
     );
   }
@@ -91,19 +92,19 @@ export async function createDisponibilite(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new DisponibiliteApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new DisponibiliteApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new DisponibiliteApiError("Réponse invalide du serveur.");
+    throw new DisponibiliteApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new DisponibiliteApiError(
-      data?.error || "Erreur lors de l'ajout de la disponibilité.",
+      tr(data?.error) || translate("Erreur lors de l'ajout de la disponibilité."),
       response.status,
     );
   }
@@ -116,19 +117,19 @@ export async function deleteDisponibilite(id: string): Promise<void> {
   try {
     response = await apiFetch(`/disponibilites/${id}`, { method: "DELETE" });
   } catch {
-    throw new DisponibiliteApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new DisponibiliteApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new DisponibiliteApiError("Réponse invalide du serveur.");
+    throw new DisponibiliteApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new DisponibiliteApiError(
-      data?.error || "Erreur lors de la suppression de la disponibilité.",
+      tr(data?.error) || translate("Erreur lors de la suppression de la disponibilité."),
       response.status,
     );
   }
@@ -146,19 +147,19 @@ export async function reserverDisponibilite(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new DisponibiliteApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new DisponibiliteApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new DisponibiliteApiError("Réponse invalide du serveur.");
+    throw new DisponibiliteApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new DisponibiliteApiError(
-      data?.error || "Erreur lors de la réservation du créneau.",
+      tr(data?.error) || translate("Erreur lors de la réservation du créneau."),
       response.status,
     );
   }

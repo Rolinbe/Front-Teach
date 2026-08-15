@@ -58,7 +58,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import {
   listUsers,
@@ -74,7 +74,7 @@ import {
 } from "@/api/users";
 
 export const Route = createFileRoute("/app/admin/utilisateurs")({
-  head: () => ({ meta: [{ title: "Utilisateurs — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Utilisateurs")} — Admin Teach` }] }),
   component: AdminUsers,
 });
 

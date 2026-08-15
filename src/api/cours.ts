@@ -1,6 +1,7 @@
 // src/api/cours.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 // ─────────────────────────────────────────────
 // ERREUR
@@ -163,7 +164,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new CoursError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new CoursError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: { error?: string; message?: string } | null = null;
@@ -171,12 +172,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? (JSON.parse(text) as { error?: string; message?: string }) : null;
   } catch {
-    throw new CoursError("Réponse invalide du serveur.");
+    throw new CoursError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new CoursError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      tr(data?.error) || tr(data?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

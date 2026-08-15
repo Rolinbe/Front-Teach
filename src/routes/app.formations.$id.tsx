@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -71,7 +71,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id")({
-  head: () => ({ meta: [{ title: `Formation — Teach` }] }),
+  head: () => ({ meta: [{ title: `${translate("Formation")} — Teach` }] }),
   loader: ({ params }) => {
     return { id: params.id };
   },

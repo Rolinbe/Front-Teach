@@ -1,5 +1,6 @@
 // src/api/consignes.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class ConsignesApiError extends Error {
   constructor(
@@ -38,19 +39,19 @@ export async function listConsignes(): Promise<Consigne[]> {
   try {
     response = await apiFetch("/consignes", { method: "GET", credentials: "include" });
   } catch {
-    throw new ConsignesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new ConsignesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ConsignesResponse | any;
   try {
     data = await response.json();
   } catch {
-    throw new ConsignesApiError("Réponse invalide du serveur.");
+    throw new ConsignesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new ConsignesApiError(
-      data?.error || "Erreur lors de la récupération du calendrier.",
+      tr(data?.error) || translate("Erreur lors de la récupération du calendrier."),
       response.status,
     );
   }
@@ -77,19 +78,19 @@ export async function createConsigne(payload: CreateConsignePayload): Promise<Co
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new ConsignesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new ConsignesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any;
   try {
     data = await response.json();
   } catch {
-    throw new ConsignesApiError("Réponse invalide du serveur.");
+    throw new ConsignesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new ConsignesApiError(
-      data?.error || "Erreur lors de la publication de la consigne.",
+      tr(data?.error) || translate("Erreur lors de la publication de la consigne."),
       response.status,
     );
   }
@@ -105,7 +106,7 @@ export async function deleteConsigne(id: string): Promise<void> {
       credentials: "include",
     });
   } catch {
-    throw new ConsignesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new ConsignesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   if (!response.ok) {
@@ -116,7 +117,7 @@ export async function deleteConsigne(id: string): Promise<void> {
       data = null;
     }
     throw new ConsignesApiError(
-      data?.error || "Erreur lors de la suppression de la consigne.",
+      tr(data?.error) || translate("Erreur lors de la suppression de la consigne."),
       response.status,
     );
   }

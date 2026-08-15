@@ -45,7 +45,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate, formatFCFA } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listPendingPayments,
   confirmPayment,
@@ -58,7 +58,7 @@ import {
 } from "@/api/stats";
 
 export const Route = createFileRoute("/app/admin/paiements")({
-  head: () => ({ meta: [{ title: "Suivi des paiements — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Suivi des paiements")} — Admin Teach` }] }),
   component: AdminPaiements,
 });
 

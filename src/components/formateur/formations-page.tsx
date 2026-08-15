@@ -425,7 +425,7 @@ function CreateModuleDialog({
       onCreated();
     } catch (err: unknown) {
       if (err instanceof CloudinaryError) {
-        toast.error(`Échec de l'upload de l'image : ${err.message}`);
+        toast.error(t("Échec de l'upload de l'image : ") + err.message);
       } else if (err instanceof ModuleError) {
         toast.error(err.message);
       } else {

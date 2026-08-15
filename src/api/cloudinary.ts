@@ -1,5 +1,7 @@
 // src/api/cloudinary.ts
 
+import { translate, tr } from "@/lib/i18n";
+
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
@@ -97,12 +99,12 @@ export function uploadVideoToCloudinary(
       try {
         data = JSON.parse(xhr.responseText);
       } catch {
-        reject(new CloudinaryError("Réponse invalide de Cloudinary"));
+        reject(new CloudinaryError(translate("Réponse invalide de Cloudinary")));
         return;
       }
 
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new CloudinaryError(data?.error?.message || "Échec de l'upload", xhr.status));
+        reject(new CloudinaryError(tr(data?.error?.message) || translate("Échec de l'upload"), xhr.status));
         return;
       }
 
@@ -117,7 +119,7 @@ export function uploadVideoToCloudinary(
       });
     };
 
-    xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
+    xhr.onerror = () => reject(new CloudinaryError(translate("Erreur réseau pendant l'upload")));
 
     xhr.send(formData);
   });
@@ -152,11 +154,11 @@ export function uploadImageToCloudinary(
       try {
         data = JSON.parse(xhr.responseText);
       } catch {
-        reject(new CloudinaryError("Réponse invalide de Cloudinary"));
+        reject(new CloudinaryError(translate("Réponse invalide de Cloudinary")));
         return;
       }
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new CloudinaryError(data?.error?.message || "Échec de l'upload", xhr.status));
+        reject(new CloudinaryError(tr(data?.error?.message) || translate("Échec de l'upload"), xhr.status));
         return;
       }
       resolve({
@@ -170,7 +172,7 @@ export function uploadImageToCloudinary(
       });
     };
 
-    xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
+    xhr.onerror = () => reject(new CloudinaryError(translate("Erreur réseau pendant l'upload")));
     xhr.send(formData);
   });
 }
@@ -237,15 +239,15 @@ export function uploadFileToCloudinary(
       try {
         data = JSON.parse(xhr.responseText);
       } catch {
-        reject(new CloudinaryError("Réponse invalide de Cloudinary"));
+        reject(new CloudinaryError(translate("Réponse invalide de Cloudinary")));
         return;
       }
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new CloudinaryError(data?.error?.message || "Échec de l'upload", xhr.status));
+        reject(new CloudinaryError(tr(data?.error?.message) || translate("Échec de l'upload"), xhr.status));
         return;
       }
       if (!data?.secure_url || !data.public_id) {
-        reject(new CloudinaryError("Réponse Cloudinary incomplète"));
+        reject(new CloudinaryError(translate("Réponse Cloudinary incomplète")));
         return;
       }
       const bytes = data.bytes ?? 0;
@@ -260,7 +262,7 @@ export function uploadFileToCloudinary(
       });
     };
 
-    xhr.onerror = () => reject(new CloudinaryError("Erreur réseau pendant l'upload"));
+    xhr.onerror = () => reject(new CloudinaryError(translate("Erreur réseau pendant l'upload")));
     xhr.send(formData);
   });
 }

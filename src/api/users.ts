@@ -1,5 +1,6 @@
 // src/api/users.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class UsersApiError extends Error {
   constructor(
@@ -193,7 +194,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
     });
   } catch {
-    throw new UsersApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new UsersApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: { [key: string]: unknown } | null = null;
@@ -201,12 +202,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new UsersApiError("Réponse invalide du serveur.");
+    throw new UsersApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new UsersApiError(
-      (data?.error as string) || (data?.message as string) || `Erreur ${response.status}`,
+      (tr(data?.error as string) || tr(data?.message as string)) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

@@ -1,5 +1,6 @@
 // src/api/notifications.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class NotificationsApiError extends Error {
   constructor(
@@ -30,19 +31,19 @@ export async function listNotifications(): Promise<AppNotification[]> {
   try {
     response = await apiFetch("/notifications", { method: "GET", credentials: "include" });
   } catch {
-    throw new NotificationsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new NotificationsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any;
   try {
     data = await response.json();
   } catch {
-    throw new NotificationsApiError("Réponse invalide du serveur.");
+    throw new NotificationsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new NotificationsApiError(
-      data?.error || "Erreur lors de la récupération des notifications.",
+      tr(data?.error) || translate("Erreur lors de la récupération des notifications."),
       response.status,
     );
   }
@@ -58,19 +59,19 @@ export async function getUnreadCount(): Promise<number> {
       credentials: "include",
     });
   } catch {
-    throw new NotificationsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new NotificationsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: { error?: string; data?: { count?: number } };
   try {
     data = (await response.json()) as { error?: string; data?: { count?: number } };
   } catch {
-    throw new NotificationsApiError("Réponse invalide du serveur.");
+    throw new NotificationsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new NotificationsApiError(
-      data?.error || "Erreur lors de la récupération du nombre de notifications non lues.",
+      tr(data?.error) || translate("Erreur lors de la récupération du nombre de notifications non lues."),
       response.status,
     );
   }
@@ -86,7 +87,7 @@ export async function markNotificationRead(id: string): Promise<void> {
       credentials: "include",
     });
   } catch {
-    throw new NotificationsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new NotificationsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   if (!response.ok) {
@@ -97,7 +98,7 @@ export async function markNotificationRead(id: string): Promise<void> {
       data = null;
     }
     throw new NotificationsApiError(
-      data?.error || "Erreur lors de la mise à jour de la notification.",
+      tr(data?.error) || translate("Erreur lors de la mise à jour de la notification."),
       response.status,
     );
   }

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, CheckCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDateTime } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listNotifications,
   markNotificationRead,
@@ -16,7 +16,7 @@ import {
 } from "@/api/notifications";
 
 export const Route = createFileRoute("/app/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Notifications")} — Teach` }] }),
   component: Notifs,
 });
 

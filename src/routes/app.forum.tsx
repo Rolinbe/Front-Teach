@@ -20,11 +20,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { listForumPosts, createForumPost, ForumApiError, type ForumPost } from "@/api/forum";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { MessageCircle, MessageSquarePlus, Plus, ThumbsUp } from "lucide-react";
 
 export const Route = createFileRoute("/app/forum")({
-  head: () => ({ meta: [{ title: "Forum Club TEACH" }] }),
+  head: () => ({ meta: [{ title: `${translate("Forum Club TEACH")}` }] }),
   component: Forum,
 });
 

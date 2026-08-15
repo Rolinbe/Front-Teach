@@ -1,6 +1,7 @@
 // src/api/formations.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class FormationError extends Error {
   constructor(
@@ -89,7 +90,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new FormationError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new FormationError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown = null;
@@ -98,13 +99,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new FormationError("Réponse invalide du serveur.");
+    throw new FormationError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string; message?: string } | null;
     throw new FormationError(
-      errorPayload?.error || errorPayload?.message || `Erreur ${response.status}`,
+      tr(errorPayload?.error) || tr(errorPayload?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

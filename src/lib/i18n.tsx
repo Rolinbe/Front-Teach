@@ -13,6 +13,27 @@ interface I18nCtx {
 
 const Ctx = createContext<I18nCtx | null>(null);
 
+let currentTraductions: Record<string, string> = {};
+
+function lookup(cle: string, source: Record<string, string>): string {
+  const hit = source[cle];
+  if (hit !== undefined) return hit;
+  const m = /^Erreur (\d+)$/.exec(cle);
+  if (m) {
+    const modele = source["Erreur ${response.status}"];
+    if (modele !== undefined) return modele.replace("${response.status}", m[1]);
+  }
+  return cle;
+}
+
+export function translate(cle: string): string {
+  return lookup(cle, currentTraductions);
+}
+
+export function tr(cle: string | undefined | null): string | undefined {
+  return cle ? lookup(cle, currentTraductions) : undefined;
+}
+
 function readLocale(): Locale {
   if (typeof window === "undefined") return "FR";
   try {
@@ -29,15 +50,22 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (locale === "FR") {
       setTraductions({});
+      currentTraductions = {};
       return;
     }
     let cancelled = false;
     fetchTraductions(locale)
       .then((data) => {
-        if (!cancelled) setTraductions(data.traductions);
+        if (!cancelled) {
+          setTraductions(data.traductions);
+          currentTraductions = data.traductions;
+        }
       })
       .catch(() => {
-        if (!cancelled) setTraductions({});
+        if (!cancelled) {
+          setTraductions({});
+          currentTraductions = {};
+        }
       });
     return () => {
       cancelled = true;
@@ -53,7 +81,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLocaleState(l);
   };
 
-  const t = (cle: string) => traductions[cle] ?? cle;
+  const t = (cle: string) => lookup(cle, traductions);
 
   return <Ctx.Provider value={{ locale, setLocale, t }}>{children}</Ctx.Provider>;
 }

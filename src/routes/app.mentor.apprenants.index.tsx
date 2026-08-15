@@ -10,10 +10,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { listApprenants, type CoachApprenant } from "@/api/coach";
 import { toast } from "sonner";
 import { Users, MessageSquare } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/mentor/apprenants/")({
-  head: () => ({ meta: [{ title: "Mes apprenants — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Mes apprenants")} — Teach` }] }),
   component: ApprenantsList,
 });
 

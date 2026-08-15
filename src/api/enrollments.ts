@@ -1,5 +1,6 @@
 // src/api/enrollments.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class EnrollmentsApiError extends Error {
   constructor(
@@ -82,20 +83,20 @@ export async function listMyEnrollments(params?: {
       credentials: "include",
     });
   } catch {
-    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new EnrollmentsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+    throw new EnrollmentsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new EnrollmentsApiError(
-      errorPayload?.error || "Erreur lors de la récupération des inscriptions.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération des inscriptions."),
       response.status,
     );
   }
@@ -111,20 +112,20 @@ export async function checkEnrollment(formationId: string): Promise<CheckEnrollm
       credentials: "include",
     });
   } catch {
-    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new EnrollmentsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+    throw new EnrollmentsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new EnrollmentsApiError(
-      errorPayload?.error || "Erreur lors de la vérification de l'inscription.",
+      tr(errorPayload?.error) || translate("Erreur lors de la vérification de l'inscription."),
       response.status,
     );
   }
@@ -142,20 +143,20 @@ export async function createEnrollment(formationId: string): Promise<MyEnrollmen
       body: JSON.stringify({ formationId }),
     });
   } catch {
-    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new EnrollmentsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+    throw new EnrollmentsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new EnrollmentsApiError(
-      errorPayload?.error || "Erreur lors de l'inscription à la formation.",
+      tr(errorPayload?.error) || translate("Erreur lors de l'inscription à la formation."),
       response.status,
     );
   }
@@ -192,20 +193,20 @@ export async function payerEnrollment(
       body: JSON.stringify(input),
     });
   } catch {
-    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new EnrollmentsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+    throw new EnrollmentsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new EnrollmentsApiError(
-      errorPayload?.error || "Erreur lors du paiement de l'inscription.",
+      tr(errorPayload?.error) || translate("Erreur lors du paiement de l'inscription."),
       response.status,
     );
   }
@@ -222,7 +223,7 @@ async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T
       ...init,
     });
   } catch {
-    throw new EnrollmentsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new EnrollmentsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown = null;
@@ -230,13 +231,13 @@ async function enrollmentRequest<T>(path: string, init?: RequestInit): Promise<T
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new EnrollmentsApiError("Réponse invalide du serveur.");
+    throw new EnrollmentsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string; message?: string } | null;
     throw new EnrollmentsApiError(
-      errorPayload?.error || errorPayload?.message || `Erreur ${response.status}`,
+      tr(errorPayload?.error) || tr(errorPayload?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

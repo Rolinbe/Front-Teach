@@ -20,7 +20,7 @@ import {
   type SupportWithContexte,
 } from "@/api/cours";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { useState, useEffect, useCallback } from "react";
 import {
   Loader2,
@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/admin/contenus")({
-  head: () => ({ meta: [{ title: "Documents — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Documents")} — Admin Teach` }] }),
   component: DocumentsAdmin,
 });
 

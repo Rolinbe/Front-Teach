@@ -1,6 +1,7 @@
 // src/api/portfolio.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class PortfolioApiError extends Error {
   constructor(
@@ -61,7 +62,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new PortfolioApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new PortfolioApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any = null;
@@ -69,12 +70,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new PortfolioApiError("Réponse invalide du serveur.");
+    throw new PortfolioApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new PortfolioApiError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      tr(data?.error) || tr(data?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

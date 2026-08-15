@@ -1,5 +1,6 @@
 // src/api/progression.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class ProgressionApiError extends Error {
   constructor(
@@ -87,19 +88,19 @@ export async function getProgressionSynthese(): Promise<ProgressionSynthese> {
       credentials: "include",
     });
   } catch {
-    throw new ProgressionApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new ProgressionApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: { error?: string; data?: ProgressionSynthese };
   try {
     data = (await response.json()) as { error?: string; data?: ProgressionSynthese };
   } catch {
-    throw new ProgressionApiError("Réponse invalide du serveur.");
+    throw new ProgressionApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new ProgressionApiError(
-      data?.error || "Erreur lors de la récupération de ta progression.",
+      tr(data?.error) || translate("Erreur lors de la récupération de ta progression."),
       response.status,
     );
   }

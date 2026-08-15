@@ -1,5 +1,6 @@
 // src/api/stats.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class StatsApiError extends Error {
   constructor(
@@ -26,20 +27,20 @@ export async function getUserStats(): Promise<UserStats> {
   try {
     response = await apiFetch("/admin/users/stats", { method: "GET", credentials: "include" });
   } catch {
-    throw new StatsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new StatsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
   try {
     data = await response.json();
   } catch {
-    throw new StatsApiError("Réponse invalide du serveur.");
+    throw new StatsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string } | null;
     throw new StatsApiError(
-      errorPayload?.error || "Erreur lors de la récupération des statistiques.",
+      tr(errorPayload?.error) || translate("Erreur lors de la récupération des statistiques."),
       response.status,
     );
   }
@@ -89,7 +90,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
     });
   } catch {
-    throw new StatsApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new StatsApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: unknown;
@@ -97,13 +98,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new StatsApiError("Réponse invalide du serveur.");
+    throw new StatsApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     const errorPayload = data as { error?: string; message?: string } | null;
     throw new StatsApiError(
-      errorPayload?.error || errorPayload?.message || `Erreur ${response.status}`,
+      tr(errorPayload?.error) || tr(errorPayload?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }
@@ -188,7 +189,7 @@ export async function exportStatsCsv(): Promise<void> {
     } catch {
       /* ignore */
     }
-    throw new StatsApiError(data?.error || `Erreur ${response.status}`, response.status);
+    throw new StatsApiError(tr(data?.error) || translate(`Erreur ${response.status}`), response.status);
   }
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);
@@ -253,7 +254,7 @@ export async function exportInsertionCsv(periode: PeriodeInsertion): Promise<voi
     } catch {
       /* ignore */
     }
-    throw new StatsApiError(data?.error || `Erreur ${response.status}`, response.status);
+    throw new StatsApiError(tr(data?.error) || translate(`Erreur ${response.status}`), response.status);
   }
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);

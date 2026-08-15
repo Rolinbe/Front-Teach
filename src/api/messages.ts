@@ -1,5 +1,6 @@
 // src/api/messages.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class MessagesApiError extends Error {
   constructor(
@@ -52,19 +53,19 @@ export async function listConversations(): Promise<Conversation[]> {
   try {
     response = await apiFetch("/messages/conversations", { method: "GET" });
   } catch {
-    throw new MessagesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new MessagesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new MessagesApiError("Réponse invalide du serveur.");
+    throw new MessagesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new MessagesApiError(
-      data?.error || "Erreur lors de la récupération des conversations.",
+      tr(data?.error) || translate("Erreur lors de la récupération des conversations."),
       response.status,
     );
   }
@@ -77,19 +78,19 @@ export async function listMentors(): Promise<MentorContact[]> {
   try {
     response = await apiFetch("/messages/mentors", { method: "GET" });
   } catch {
-    throw new MessagesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new MessagesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new MessagesApiError("Réponse invalide du serveur.");
+    throw new MessagesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new MessagesApiError(
-      data?.error || "Erreur lors de la récupération des mentors.",
+      tr(data?.error) || translate("Erreur lors de la récupération des mentors."),
       response.status,
     );
   }
@@ -102,19 +103,19 @@ export async function listMessagesWith(userId: string): Promise<Message[]> {
   try {
     response = await apiFetch(`/messages/avec/${userId}`, { method: "GET" });
   } catch {
-    throw new MessagesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new MessagesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new MessagesApiError("Réponse invalide du serveur.");
+    throw new MessagesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new MessagesApiError(
-      data?.error || "Erreur lors de la récupération des messages.",
+      tr(data?.error) || translate("Erreur lors de la récupération des messages."),
       response.status,
     );
   }
@@ -131,19 +132,19 @@ export async function sendMessage(receiverId: string, contenu: string): Promise<
       body: JSON.stringify({ receiverId, contenu }),
     });
   } catch {
-    throw new MessagesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new MessagesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new MessagesApiError("Réponse invalide du serveur.");
+    throw new MessagesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new MessagesApiError(
-      data?.error || "Erreur lors de l'envoi du message.",
+      tr(data?.error) || translate("Erreur lors de l'envoi du message."),
       response.status,
     );
   }
@@ -160,19 +161,19 @@ export async function markMessagesRead(avecUserId: string): Promise<number> {
       body: JSON.stringify({ avecUserId }),
     });
   } catch {
-    throw new MessagesApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new MessagesApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new MessagesApiError("Réponse invalide du serveur.");
+    throw new MessagesApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new MessagesApiError(
-      data?.error || "Erreur lors de la mise à jour des messages.",
+      tr(data?.error) || translate("Erreur lors de la mise à jour des messages."),
       response.status,
     );
   }

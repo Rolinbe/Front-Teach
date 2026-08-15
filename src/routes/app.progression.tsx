@@ -27,7 +27,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   getProgressionSynthese,
   ProgressionApiError,
@@ -37,7 +37,7 @@ import {
 } from "@/api/progression";
 
 export const Route = createFileRoute("/app/progression")({
-  head: () => ({ meta: [{ title: "Progression — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Progression")} — Teach` }] }),
   component: ProgressionPage,
 });
 
@@ -377,8 +377,8 @@ function ProgressionPage() {
     return (
       <>
         <PageHeader
-          titre="Ma progression"
-          description="Suivi de tes formations et compétences validées."
+          titre={t("Ma progression")}
+          description={t("Suivi de tes formations et compétences validées.")}
         />
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de ta progression…")}
@@ -391,8 +391,8 @@ function ProgressionPage() {
     return (
       <>
         <PageHeader
-          titre="Ma progression"
-          description="Suivi de tes formations et compétences validées."
+          titre={t("Ma progression")}
+          description={t("Suivi de tes formations et compétences validées.")}
         />
         <Card>
           <CardContent className="p-6">
@@ -421,8 +421,8 @@ function ProgressionPage() {
   return (
     <>
       <PageHeader
-        titre="Ma progression"
-        description="Suivi de tes formations et compétences validées."
+        titre={t("Ma progression")}
+        description={t("Suivi de tes formations et compétences validées.")}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -450,7 +450,7 @@ function ProgressionPage() {
           value={formatHeures(stats.totalTempsMin)}
           icon={Clock}
           tone="amber"
-          hint={`${stats.totalCoursLus} cours lus · ${stats.totalQuizsReussis} quiz réussis`}
+          hint={`${stats.totalCoursLus} ${t("cours lus")} · ${stats.totalQuizsReussis} ${t("quiz réussis")}`}
         />
       </div>
 

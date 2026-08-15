@@ -18,11 +18,11 @@ import {
   type ForumPost,
 } from "@/api/forum";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { ArrowLeft, Loader2, ShieldAlert, ThumbsUp } from "lucide-react";
 
 export const Route = createFileRoute("/app/forum/$postId")({
-  head: () => ({ meta: [{ title: "Post — Forum TEACH" }] }),
+  head: () => ({ meta: [{ title: `${translate("Post")} — ${translate("Forum TEACH")}` }] }),
   component: ForumDetail,
 });
 

@@ -3,11 +3,12 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppHeader } from "@/components/app-header";
 import { RoleProvider, useRole } from "@/lib/role-context";
+import { translate } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import { useEffect } from "react";
 
 export const Route = createFileRoute("/app")({
-  head: () => ({ meta: [{ title: "Espace Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Espace Teach")}` }] }),
   component: AppLayout,
 });
 

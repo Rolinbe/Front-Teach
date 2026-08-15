@@ -24,7 +24,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
 import { BadgeCheck, Send, MessageSquare } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 
 function ApprenantNotFound() {
   const { t } = useI18n();
@@ -32,7 +32,7 @@ function ApprenantNotFound() {
 }
 
 export const Route = createFileRoute("/app/mentor/apprenants/$id")({
-  head: () => ({ meta: [{ title: "Apprenant — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Apprenant")} — Teach` }] }),
   component: ApprenantDetail,
   notFoundComponent: ApprenantNotFound,
 });

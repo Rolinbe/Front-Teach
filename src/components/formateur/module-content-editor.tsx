@@ -408,7 +408,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
       onDone();
     } catch (err: unknown) {
       if (err instanceof CloudinaryError) {
-        toast.error(`Échec de l'upload : ${err.message}`);
+        toast.error(t("Échec de l'upload : ") + err.message);
       } else if (err instanceof Error) {
         toast.error(err.message);
       } else {

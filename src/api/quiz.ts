@@ -1,6 +1,7 @@
 // src/api/quiz.ts
 
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 import type { ModuleEtat } from "./cours";
 
 // ─────────────────────────────────────────────
@@ -112,7 +113,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ...options,
     });
   } catch {
-    throw new QuizApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new QuizApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: any = null;
@@ -120,12 +121,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const text = await response.text();
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new QuizApiError("Réponse invalide du serveur.");
+    throw new QuizApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new QuizApiError(
-      data?.error || data?.message || `Erreur ${response.status}`,
+      tr(data?.error) || tr(data?.message) || translate(`Erreur ${response.status}`),
       response.status,
     );
   }

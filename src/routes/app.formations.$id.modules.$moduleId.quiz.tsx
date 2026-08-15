@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/app/formations/$id/modules/$moduleId/quiz")({
-  head: () => ({ meta: [{ title: "Quiz — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Quiz")} — Teach` }] }),
   loader: ({ params }) => {
     return { id: params.id, moduleId: params.moduleId };
   },

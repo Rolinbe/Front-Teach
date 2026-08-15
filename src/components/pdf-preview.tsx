@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, FileDown } from "lucide-react";
 import { getSupportPdfInfo } from "@/api/cours";
+import { useI18n } from "@/lib/i18n";
 
 // Affiche un PDF sous forme d'images de pages (Cloudinary pg_N).
 // Le plan Free de Cloudinary bloque la livraison des octets PDF bruts,
@@ -25,6 +26,7 @@ export function PdfPreview({
   const [page, setPage] = useState(1);
   const [broken, setBroken] = useState(false);
   const [endReached, setEndReached] = useState(false);
+  const { t } = useI18n();
 
   useEffect(() => {
     let cancelled = false;
@@ -67,14 +69,14 @@ export function PdfPreview({
         {broken ? (
           <div className="py-10 text-center">
             <p className="text-sm text-muted-foreground">
-              Impossible d'afficher ce PDF dans le navigateur.
+              {t("Impossible d'afficher ce PDF dans le navigateur.")}
             </p>
           </div>
         ) : (
           <img
             key={page}
             src={pdfPageUrl(url, page)}
-            alt={`${titre} — page ${page}`}
+            alt={`${titre} — ${t("page")} ${page}`}
             onError={() => {
               if (page <= 1) {
                 setBroken(true);
@@ -91,20 +93,22 @@ export function PdfPreview({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" disabled={!canPrev} onClick={goPrev}>
-            <ArrowLeft className="h-4 w-4" /> Précédent
+            <ArrowLeft className="h-4 w-4" /> {t("Précédent")}
           </Button>
           <span className="min-w-[6rem] text-center text-xs text-muted-foreground">
-            {pageCount !== null ? `Page ${page} / ${pageCount}` : `Page ${page}`}
-            {endReached && " — fin du document"}
+            {pageCount !== null
+              ? `${t("Page")} ${page} / ${pageCount}`
+              : `${t("Page")} ${page}`}
+            {endReached && t(" — fin du document")}
           </span>
           <Button size="sm" variant="outline" disabled={!canNext} onClick={goNext}>
-            Suivant <ArrowRight className="h-4 w-4" />
+            {t("Suivant")} <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
 
         <a href={url} target="_blank" rel="noopener noreferrer">
           <Button size="sm" variant="ghost" className="gap-1.5">
-            <FileDown className="h-4 w-4" /> Ouvrir le PDF original
+            <FileDown className="h-4 w-4" /> {t("Ouvrir le PDF original")}
           </Button>
         </a>
       </div>

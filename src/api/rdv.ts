@@ -1,5 +1,6 @@
 // src/api/rdv.ts
 import { apiFetch } from "./fetch-client";
+import { translate, tr } from "@/lib/i18n";
 
 export class RdvApiError extends Error {
   constructor(
@@ -51,19 +52,19 @@ export async function listRdvs(): Promise<Rdv[]> {
   try {
     response = await apiFetch("/rdv", { method: "GET" });
   } catch {
-    throw new RdvApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RdvApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RdvApiError("Réponse invalide du serveur.");
+    throw new RdvApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RdvApiError(
-      data?.error || "Erreur lors de la récupération des rendez-vous.",
+      tr(data?.error) || translate("Erreur lors de la récupération des rendez-vous."),
       response.status,
     );
   }
@@ -80,19 +81,19 @@ export async function createRdv(payload: CreateRdvPayload): Promise<Rdv> {
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new RdvApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RdvApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RdvApiError("Réponse invalide du serveur.");
+    throw new RdvApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RdvApiError(
-      data?.error || "Erreur lors de la création du rendez-vous.",
+      tr(data?.error) || translate("Erreur lors de la création du rendez-vous."),
       response.status,
     );
   }
@@ -109,19 +110,19 @@ export async function updateRdvStatut(id: string, statut: RdvStatut): Promise<Rd
       body: JSON.stringify({ statut }),
     });
   } catch {
-    throw new RdvApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RdvApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RdvApiError("Réponse invalide du serveur.");
+    throw new RdvApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RdvApiError(
-      data?.error || "Erreur lors de la mise à jour du rendez-vous.",
+      tr(data?.error) || translate("Erreur lors de la mise à jour du rendez-vous."),
       response.status,
     );
   }
@@ -137,19 +138,19 @@ export async function genererLienVisio(id: string): Promise<Rdv> {
       headers: { "Content-Type": "application/json" },
     });
   } catch {
-    throw new RdvApiError("Impossible de contacter le serveur. Vérifie ta connexion.");
+    throw new RdvApiError(translate("Impossible de contacter le serveur. Vérifie ta connexion."));
   }
 
   let data: ErrorResponse | null = null;
   try {
     data = await response.json();
   } catch {
-    throw new RdvApiError("Réponse invalide du serveur.");
+    throw new RdvApiError(translate("Réponse invalide du serveur."));
   }
 
   if (!response.ok) {
     throw new RdvApiError(
-      data?.error || "Erreur lors de la génération du lien de visioconférence.",
+      tr(data?.error) || translate("Erreur lors de la génération du lien de visioconférence."),
       response.status,
     );
   }

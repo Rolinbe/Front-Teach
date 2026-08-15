@@ -15,11 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/api/auth";
 import { useRole } from "@/lib/role-context";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import teachLogo from "@/assets/img/teach.png";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Connexion — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Connexion")} — Teach` }] }),
   component: Login,
 });
 

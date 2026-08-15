@@ -29,7 +29,7 @@ import {
 import { toast } from "sonner";
 import { useRole } from "@/lib/role-context";
 import { formatDateTime, formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listConsignes,
   createConsigne,
@@ -57,7 +57,7 @@ import {
 import { searchApprenants, type CoachApprenant } from "@/api/coach";
 
 export const Route = createFileRoute("/app/calendrier")({
-  head: () => ({ meta: [{ title: "Calendrier — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Calendrier")} — Teach` }] }),
   component: Cal,
 });
 
@@ -200,17 +200,18 @@ function useAnnonces() {
 }
 
 function Cal() {
+  const { t } = useI18n();
   const { role } = useRole();
   const isMentor = role === "mentor" || role === "admin";
 
   return (
     <>
       <PageHeader
-        titre="Calendrier"
+        titre={t("Calendrier")}
         description={
           isMentor
-            ? "Publie des consignes et des sessions pour tes apprenants."
-            : "Tes prochaines sessions et consignes de mentors."
+            ? t("Publie des consignes et des sessions pour tes apprenants.")
+            : t("Tes prochaines sessions et consignes de mentors.")
         }
       />
       {isMentor ? <CalendrierMentor /> : <CalendrierApprenant />}

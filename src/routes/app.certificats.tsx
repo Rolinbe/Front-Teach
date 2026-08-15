@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Award, ShieldCheck, Loader2, FileDown, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import {
   listCertificats,
   genererCertificat,
@@ -21,7 +21,7 @@ import {
 import { listMyEnrollments, type MyEnrollment } from "@/api/enrollments";
 
 export const Route = createFileRoute("/app/certificats")({
-  head: () => ({ meta: [{ title: "Certificats — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Certificats")} — Teach` }] }),
   component: Certificats,
 });
 
@@ -82,8 +82,8 @@ function Certificats() {
   return (
     <>
       <PageHeader
-        titre="Mes certificats"
-        description="Tes attestations de réussite et leur vérification."
+        titre={t("Mes certificats")}
+        description={t("Tes attestations de réussite et leur vérification.")}
       />
 
       {certificats === null ? (
@@ -164,7 +164,7 @@ function Certificats() {
                       <div className="mt-2 flex flex-col items-center gap-2">
                         <img
                           src={getCertificatQrUrl(c.code)}
-                          alt={`QR code du certificat ${c.code}`}
+                          alt={`${t("QR code du certificat")} ${c.code}`}
                           className="h-36 w-36 rounded-lg border bg-white p-2"
                         />
                         <div className="flex items-center gap-2">

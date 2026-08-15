@@ -65,7 +65,7 @@ export function InsertionRapportSection() {
     getInsertionReport(p)
       .then(setRapport)
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Erreur lors du chargement du rapport.");
+        setError(err instanceof Error ? err.message : t("Erreur lors du chargement du rapport."));
       })
       .finally(() => setLoading(false));
   };
@@ -80,7 +80,7 @@ export function InsertionRapportSection() {
       await exportInsertionCsv(periode);
       toast.success(t("Export CSV téléchargé."));
     } catch (err) {
-      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'export.");
+      toast.error(err instanceof StatsApiError ? err.message : t("Erreur lors de l'export."));
     } finally {
       setExporting(false);
     }
@@ -92,7 +92,7 @@ export function InsertionRapportSection() {
       await sendInsertionReport(periode);
       toast.success(t("Rapport envoyé au Product Owner."));
     } catch (err) {
-      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'envoi.");
+      toast.error(err instanceof StatsApiError ? err.message : t("Erreur lors de l'envoi."));
     } finally {
       setSending(false);
     }
@@ -135,7 +135,7 @@ export function InsertionRapportSection() {
               className="cursor-pointer select-none"
               onClick={() => setPeriode(p.value)}
             >
-              {p.label}
+              {t(p.label)}
             </Badge>
           ))}
         </div>
@@ -143,14 +143,14 @@ export function InsertionRapportSection() {
       <CardContent>
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+            <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
           </div>
         ) : error || !rapport ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-destructive">
             <AlertCircle className="h-6 w-6" />
             <p className="text-sm">{error}</p>
             <Button variant="outline" size="sm" onClick={() => load(periode)}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </div>
         ) : (
@@ -184,7 +184,7 @@ export function InsertionRapportSection() {
 
             <div className="mt-4">
               {chartData.length === 0 ? (
-                <p className="py-12 text-center text-sm text-muted-foreground">Aucune donnée</p>
+                <p className="py-12 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
               ) : (
                 <ChartContainer
                   config={{

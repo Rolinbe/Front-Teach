@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser, AuthApiError } from "@/api/auth";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import teachLogo from "@/assets/img/teach.png";
 
 export const Route = createFileRoute("/register")({
-  head: () => ({ meta: [{ title: "Inscription — Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Inscription")} — Teach` }] }),
   component: Register,
 });
 

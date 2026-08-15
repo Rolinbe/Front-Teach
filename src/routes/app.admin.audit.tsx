@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
+import { translate, useI18n } from "@/lib/i18n";
 import { listAuditLogs, exportAuditCsv, AuditApiError, type AuditLogEntry } from "@/api/audit";
 import { formatDateTime } from "@/lib/format";
 import { Download, Loader2, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/app/admin/audit")({
-  head: () => ({ meta: [{ title: "Journal d'audit — Admin Teach" }] }),
+  head: () => ({ meta: [{ title: `${translate("Journal d'audit")} — Admin Teach` }] }),
   component: AdminAudit,
 });
 
