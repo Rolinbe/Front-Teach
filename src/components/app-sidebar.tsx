@@ -44,6 +44,7 @@ import { logout } from "@/api/auth";
 const itemsApprenant = [
   { titre: "Tableau de bord", url: "/app/dashboard", icon: LayoutDashboard },
   { titre: "Formations", url: "/app/formations", icon: BookOpen },
+  { titre: "Profil", url: "/app/profil", icon: User },
   { titre: "Progression", url: "/app/progression", icon: TrendingUp },
   { titre: "Certificats", url: "/app/certificats", icon: Award },
   { titre: "Récompenses", url: "/app/gamification", icon: Trophy },
@@ -54,7 +55,6 @@ const itemsApprenant = [
   { titre: "Portfolio", url: "/app/portfolio", icon: FolderKanban },
   { titre: "Forum Club", url: "/app/forum", icon: MessagesSquare },
   { titre: "Notifications", url: "/app/notifications", icon: Bell },
-  { titre: "Profil", url: "/app/profil", icon: User },
 ];
 
 const itemsMentor = [
@@ -88,6 +88,8 @@ const itemsAdmin = [
   { titre: "Contenus", url: "/app/admin/contenus", icon: FileText },
   { titre: "Journal d'audit", url: "/app/admin/audit", icon: ScrollText },
 ];
+
+const apprenantAllowed = new Set(["/app/dashboard", "/app/formations", "/app/profil"]);
 
 export function AppSidebar() {
   const { role, clearUser } = useRole();
@@ -141,16 +143,30 @@ export function AppSidebar() {
           <SidebarGroupLabel>{sectionLabel}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                    <Link to={item.url} className="flex items-center gap-2">
-                      <item.icon className="h-4 w-4" />
-                      <span>{t(item.titre)}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) => {
+                const disabled = role === "apprenant" && !apprenantAllowed.has(item.url);
+                return (
+                  <SidebarMenuItem key={item.url}>
+                    {disabled ? (
+                      <SidebarMenuButton
+                        disabled
+                        aria-disabled="true"
+                        title={t("Bientôt disponible")}
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span>{t(item.titre)}</span>
+                      </SidebarMenuButton>
+                    ) : (
+                      <SidebarMenuButton asChild isActive={isActive(item.url)}>
+                        <Link to={item.url} className="flex items-center gap-2">
+                          <item.icon className="h-4 w-4" />
+                          <span>{t(item.titre)}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    )}
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
