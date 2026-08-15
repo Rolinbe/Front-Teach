@@ -89,8 +89,6 @@ const itemsAdmin = [
   { titre: "Journal d'audit", url: "/app/admin/audit", icon: ScrollText },
 ];
 
-const apprenantAllowed = new Set(["/app/dashboard", "/app/formations", "/app/profil"]);
-
 export function AppSidebar() {
   const { role, clearUser } = useRole();
   const { t } = useI18n();
@@ -143,30 +141,16 @@ export function AppSidebar() {
           <SidebarGroupLabel>{sectionLabel}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
-                const disabled = role === "apprenant" && !apprenantAllowed.has(item.url);
-                return (
-                  <SidebarMenuItem key={item.url}>
-                    {disabled ? (
-                      <SidebarMenuButton
-                        disabled
-                        aria-disabled="true"
-                        title={t("Bientôt disponible")}
-                      >
-                        <item.icon className="h-4 w-4" />
-                        <span>{t(item.titre)}</span>
-                      </SidebarMenuButton>
-                    ) : (
-                      <SidebarMenuButton asChild isActive={isActive(item.url)}>
-                        <Link to={item.url} className="flex items-center gap-2">
-                          <item.icon className="h-4 w-4" />
-                          <span>{t(item.titre)}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    )}
-                  </SidebarMenuItem>
-                );
-              })}
+              {items.map((item) => (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
+                    <Link to={item.url} className="flex items-center gap-2">
+                      <item.icon className="h-4 w-4" />
+                      <span>{t(item.titre)}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
