@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -198,17 +199,18 @@ const voletBadge: Record<string, "amber" | "blue" | "teal"> = {
   Student: "teal",
 };
 
-function statusBadge(statut: string) {
+function StatusBadge({ statut }: { statut: string }) {
+  const { t } = useI18n();
   const map: Record<
     string,
     { label: string; variant: "amber" | "success" | "destructive" | "secondary" }
   > = {
-    PENDING: { label: "En attente", variant: "amber" },
-    "en attente": { label: "En attente", variant: "amber" },
-    PAID: { label: "Payé", variant: "success" },
-    payé: { label: "Payé", variant: "success" },
-    FAILED: { label: "Échoué", variant: "destructive" },
-    échoué: { label: "Échoué", variant: "destructive" },
+    PENDING: { label: t("En attente"), variant: "amber" },
+    "en attente": { label: t("En attente"), variant: "amber" },
+    PAID: { label: t("Payé"), variant: "success" },
+    payé: { label: t("Payé"), variant: "success" },
+    FAILED: { label: t("Échoué"), variant: "destructive" },
+    échoué: { label: t("Échoué"), variant: "destructive" },
   };
   const hit = map[statut] ?? { label: statut, variant: "secondary" as const };
   return <Badge variant={hit.variant}>{hit.label}</Badge>;
@@ -235,6 +237,7 @@ function Dashboard() {
 }
 
 function DashApprenant({ userName }: { userName: string }) {
+  const { t } = useI18n();
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [formationsById, setFormationsById] = useState<Record<string, Formation>>({});
   const [notifs, setNotifs] = useState<AppNotification[] | null>(null);
@@ -329,13 +332,13 @@ function DashApprenant({ userName }: { userName: string }) {
   return (
     <>
       <FxHeader
-        eyebrow="Espace apprenant"
+        eyebrow={t("Espace apprenant")}
         titre={`Bonjour, ${userName.split(" ")[0]}`}
-        description="Voici un aperçu de ton parcours d'apprentissage."
+        description={t("Voici un aperçu de ton parcours d'apprentissage.")}
         actions={
           <Button asChild>
             <Link to="/app/formations">
-              Explorer les formations <ArrowRight className="h-4 w-4" />
+              {t("Explorer les formations")} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         }
@@ -343,45 +346,45 @@ function DashApprenant({ userName }: { userName: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="Formations suivies"
+          label={t("Formations suivies")}
           value={enrollments !== null ? String(enrollments.length) : String(formations.length)}
           icon={BookOpen}
           tone="blue"
         />
         <KpiCard
-          label="Progression moyenne"
+          label={t("Progression moyenne")}
           value={moyenneReelle !== null ? `${moyenneReelle}%` : "47%"}
           icon={TrendingUp}
           tone="teal"
           trend={progTrend}
-          hint="vs la semaine dernière"
+          hint={t("vs la semaine dernière")}
         />
         <KpiCard
-          label="Modules complétés"
+          label={t("Modules complétés")}
           value={totalModules !== null ? String(totalModules) : "7"}
           icon={CheckCircle2}
           tone="emerald"
-          hint={totalModules !== null ? "Estimation d'après ta progression" : undefined}
+          hint={totalModules !== null ? t("Estimation d'après ta progression") : undefined}
         />
         <KpiCard
-          label="Heures cumulées"
+          label={t("Heures cumulées")}
           value={totalHeures !== null ? `${totalHeures}h` : "14h"}
           icon={Clock}
           tone="amber"
-          hint={totalHeures !== null ? "Estimation d'après ta progression" : undefined}
+          hint={totalHeures !== null ? t("Estimation d'après ta progression") : undefined}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Ma progression"
-          subtitle="Sur les 7 dernières semaines"
+          title={t("Ma progression")}
+          subtitle={t("Sur les 7 dernières semaines")}
           className="lg:col-span-2"
           action={<TrendBadge delta={progTrend} />}
         >
           <ChartContainer
             config={{
-              progression: { label: "Progression (%)", color: "var(--chart-1)" },
+              progression: { label: t("Progression (%)"), color: "var(--chart-1)" },
             }}
             className="h-[260px] w-full"
           >
@@ -409,10 +412,10 @@ function DashApprenant({ userName }: { userName: string }) {
           </ChartContainer>
         </FxChartCard>
 
-        <FxChartCard title="Retours de mon mentor" subtitle="Derniers retours reçus">
+        <FxChartCard title={t("Retours de mon mentor")} subtitle={t("Derniers retours reçus")}>
           {feedbacks === null ? (
             <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
             </div>
           ) : feedbacks.length ? (
             <div className="space-y-3">
@@ -437,15 +440,15 @@ function DashApprenant({ userName }: { userName: string }) {
               ))}
             </div>
           ) : (
-            <p className="py-6 text-sm text-muted-foreground">Aucun retour pour l'instant.</p>
+            <p className="py-6 text-sm text-muted-foreground">{t("Aucun retour pour l'instant.")}</p>
           )}
         </FxChartCard>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Continuer l'apprentissage"
-          subtitle="Reprends là où tu t'es arrêté"
+          title={t("Continuer l'apprentissage")}
+          subtitle={t("Reprends là où tu t'es arrêté")}
           className="lg:col-span-2"
         >
           {continuerItems.length ? (
@@ -458,12 +461,12 @@ function DashApprenant({ userName }: { userName: string }) {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <Badge variant={voletBadge[c.volet] ?? "secondary"}>{c.volet}</Badge>
-                      {c.nouveau ? <Badge variant="teal">Nouveau</Badge> : null}
+                      {c.nouveau ? <Badge variant="teal">{t("Nouveau")}</Badge> : null}
                       <span className="truncate font-semibold">{c.titre}</span>
                     </div>
                     <Button asChild size="sm" variant="outline">
                       <Link to="/app/formations/$id" params={{ id: c.id }}>
-                        Continuer <ArrowRight className="h-3 w-3" />
+                        {t("Continuer")} <ArrowRight className="h-3 w-3" />
                       </Link>
                     </Button>
                   </div>
@@ -479,7 +482,7 @@ function DashApprenant({ userName }: { userName: string }) {
             </div>
           ) : (
             <p className="py-6 text-sm text-muted-foreground">
-              Tu n'es encore inscrit à aucune formation.
+              {t("Tu n'es encore inscrit à aucune formation.")}
             </p>
           )}
         </FxChartCard>
@@ -491,13 +494,13 @@ function DashApprenant({ userName }: { userName: string }) {
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
                   <CalendarDays className="h-4 w-4" />
                 </span>
-                Prochain événement
+                {t("Prochain événement")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
                 </div>
               ) : consignesLoaded && nextConsigne ? (
                 <>
@@ -512,7 +515,7 @@ function DashApprenant({ userName }: { userName: string }) {
                   ) : null}
                 </>
               ) : consignesLoaded ? (
-                <div className="text-sm text-muted-foreground">Aucun événement à venir.</div>
+                <div className="text-sm text-muted-foreground">{t("Aucun événement à venir.")}</div>
               ) : (
                 <>
                   <div className="font-semibold">{prochain.titre}</div>
@@ -525,7 +528,7 @@ function DashApprenant({ userName }: { userName: string }) {
                 </>
               )}
               <Button asChild size="sm" variant="outline" className="mt-3 w-full">
-                <Link to="/app/calendrier">Voir le calendrier</Link>
+                <Link to="/app/calendrier">{t("Voir le calendrier")}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -536,7 +539,7 @@ function DashApprenant({ userName }: { userName: string }) {
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
                   <Bell className="h-4 w-4" />
                 </span>
-                Notifications
+                {t("Notifications")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -555,7 +558,7 @@ function DashApprenant({ userName }: { userName: string }) {
                   ))}
                 </div>
               ) : (
-                <div className="text-sm text-muted-foreground">Aucune notification.</div>
+                <div className="text-sm text-muted-foreground">{t("Aucune notification.")}</div>
               )}
             </CardContent>
           </Card>
@@ -566,6 +569,7 @@ function DashApprenant({ userName }: { userName: string }) {
 }
 
 function DashMentor() {
+  const { t } = useI18n();
   const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
   const [sessions, setSessions] = useState<Consigne[] | null>(null);
   const [apprenants, setApprenants] = useState<CoachApprenant[] | null>(null);
@@ -622,13 +626,13 @@ function DashMentor() {
   return (
     <>
       <FxHeader
-        eyebrow="Espace mentor"
-        titre="Espace mentor"
-        description="Vue d'ensemble de tes formations et de tes apprenants."
+        eyebrow={t("Espace mentor")}
+        titre={t("Espace mentor")}
+        description={t("Vue d'ensemble de tes formations et de tes apprenants.")}
         actions={
           <Button asChild>
             <Link to="/app/mentor/formations">
-              Gérer mes formations <ArrowRight className="h-4 w-4" />
+              {t("Gérer mes formations")} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         }
@@ -636,20 +640,20 @@ function DashMentor() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <KpiCard
-          label="Apprenants suivis"
+          label={t("Apprenants suivis")}
           value={apprenants !== null ? String(apprenants.length) : "…"}
           icon={Users}
           tone="teal"
-          hint={apprenants !== null ? "Liés par consigne, formation ou assignation" : undefined}
+          hint={apprenants !== null ? t("Liés par consigne, formation ou assignation") : undefined}
         />
         <KpiCard
-          label="Formations"
+          label={t("Formations")}
           value={myFormations !== null ? String(myFormations.length) : "…"}
           icon={BookOpen}
           tone="blue"
         />
         <KpiCard
-          label="Sessions cette semaine"
+          label={t("Sessions cette semaine")}
           value={sessionsSemaine !== null ? String(sessionsSemaine) : "…"}
           icon={Clock}
           tone="amber"
@@ -659,7 +663,7 @@ function DashMentor() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <TrendingUp className="h-3.5 w-3.5 text-teal-600" /> Progression moyenne
+            <TrendingUp className="h-3.5 w-3.5 text-teal-600" /> {t("Progression moyenne")}
           </div>
           <div className="mt-1.5 text-2xl font-extrabold">
             {stats !== null ? `${stats.progressionMoyenne}%` : "…"}
@@ -667,7 +671,7 @@ function DashMentor() {
         </div>
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <Award className="h-3.5 w-3.5 text-primary" /> Réussite aux quiz
+            <Award className="h-3.5 w-3.5 text-primary" /> {t("Réussite aux quiz")}
           </div>
           <div className="mt-1.5 text-2xl font-extrabold">
             {stats !== null ? `${stats.tauxReussiteQuiz}%` : "…"}
@@ -675,7 +679,7 @@ function DashMentor() {
         </div>
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <ClipboardList className="h-3.5 w-3.5 text-amber-600" /> Validations en attente
+            <ClipboardList className="h-3.5 w-3.5 text-amber-600" /> {t("Validations en attente")}
           </div>
           <div className="mt-1.5 text-2xl font-extrabold">
             {stats !== null ? stats.validationsEnAttente : "…"}
@@ -685,19 +689,19 @@ function DashMentor() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Top apprenants"
-          subtitle="Classés par progression"
+          title={t("Top apprenants")}
+          subtitle={t("Classés par progression")}
           className="lg:col-span-2"
           action={
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
-                <div className="text-xs text-muted-foreground">Consignes</div>
+                <div className="text-xs text-muted-foreground">{t("Consignes")}</div>
                 <div className="mt-0.5 text-sm font-extrabold">
                   {stats !== null ? stats.consignesEnvoyees : "…"}
                 </div>
               </div>
               <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
-                <div className="text-xs text-muted-foreground">Retours</div>
+                <div className="text-xs text-muted-foreground">{t("Retours")}</div>
                 <div className="mt-0.5 text-sm font-extrabold">
                   {stats !== null ? stats.feedbacksEnvoyes : "…"}
                 </div>
@@ -707,7 +711,7 @@ function DashMentor() {
         >
           {apprenants === null ? (
             <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
             </div>
           ) : topApprenants.length ? (
             <div className="space-y-4">
@@ -734,17 +738,17 @@ function DashMentor() {
               ))}
             </div>
           ) : (
-            <p className="py-6 text-sm text-muted-foreground">Aucun apprenant pour l'instant.</p>
+            <p className="py-6 text-sm text-muted-foreground">{t("Aucun apprenant pour l'instant.")}</p>
           )}
         </FxChartCard>
 
-        <FxChartCard title="Prochains rendez-vous" subtitle="Tes sessions individuelles à venir">
+        <FxChartCard title={t("Prochains rendez-vous")} subtitle={t("Tes sessions individuelles à venir")}>
           {stats === null ? (
             <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
             </div>
           ) : stats.prochainsRdvs.length === 0 ? (
-            <p className="py-6 text-sm text-muted-foreground">Aucun RDV à venir.</p>
+            <p className="py-6 text-sm text-muted-foreground">{t("Aucun RDV à venir.")}</p>
           ) : (
             <ul className="divide-y divide-border">
               {stats.prochainsRdvs.map((r) => (
@@ -756,7 +760,7 @@ function DashMentor() {
                     </div>
                   </div>
                   <Badge variant={r.statut === "CONFIRME" ? "success" : "amber"}>
-                    {r.statut === "CONFIRME" ? "Confirmé" : "En attente"}
+                    {r.statut === "CONFIRME" ? t("Confirmé") : t("En attente")}
                   </Badge>
                 </li>
               ))}
@@ -765,10 +769,10 @@ function DashMentor() {
         </FxChartCard>
       </div>
 
-      <FxChartCard title="Mes formations" subtitle={`${myFormationsList.length} formation(s)`}>
+      <FxChartCard title={t("Mes formations")} subtitle={`${myFormationsList.length} formation(s)`}>
         {myFormations === null ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
           </div>
         ) : myFormationsList.length ? (
           <div className="space-y-3">
@@ -787,7 +791,7 @@ function DashMentor() {
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formations/$id" params={{ id: f.id }}>
-                    Voir
+                    {t("Voir")}
                   </Link>
                 </Button>
               </div>
@@ -795,9 +799,9 @@ function DashMentor() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-6 text-muted-foreground">
-            <p className="text-sm">Tu n'as pas encore de formation.</p>
+            <p className="text-sm">{t("Tu n'as pas encore de formation.")}</p>
             <Button asChild size="sm" variant="outline">
-              <Link to="/app/mentor/formations">Créer ta première formation</Link>
+              <Link to="/app/mentor/formations">{t("Créer ta première formation")}</Link>
             </Button>
           </div>
         )}
@@ -807,6 +811,7 @@ function DashMentor() {
 }
 
 function DashFormateur() {
+  const { t } = useI18n();
   const [myFormations, setMyFormations] = useState<Formation[] | null>(null);
 
   useEffect(() => {
@@ -841,13 +846,13 @@ function DashFormateur() {
   return (
     <>
       <FxHeader
-        eyebrow="Espace formateur"
-        titre="Espace formateur"
-        description="Vue d'ensemble de tes formations et de tes inscrits."
+        eyebrow={t("Espace formateur")}
+        titre={t("Espace formateur")}
+        description={t("Vue d'ensemble de tes formations et de tes inscrits.")}
         actions={
           <Button asChild>
             <Link to="/app/formateur/formations">
-              Gérer mes formations <ArrowRight className="h-4 w-4" />
+              {t("Gérer mes formations")} <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         }
@@ -855,19 +860,19 @@ function DashFormateur() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <KpiCard
-          label="Formations"
+          label={t("Formations")}
           value={myFormations !== null ? String(myFormations.length) : "…"}
           icon={BookOpen}
           tone="blue"
         />
         <KpiCard
-          label="Inscrits cumulés"
+          label={t("Inscrits cumulés")}
           value={totalInscrits !== null ? String(totalInscrits) : "…"}
           icon={Users}
           tone="teal"
         />
         <KpiCard
-          label="Note moyenne"
+          label={t("Note moyenne")}
           value={noteMoyenne !== null ? noteMoyenne.toFixed(1) : "…"}
           icon={Star}
           tone="amber"
@@ -876,13 +881,13 @@ function DashFormateur() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Inscriptions sur 6 mois"
-          subtitle="Évolution des inscriptions aux formations"
+          title={t("Inscriptions sur 6 mois")}
+          subtitle={t("Évolution des inscriptions aux formations")}
           className="lg:col-span-2"
         >
           <ChartContainer
             config={{
-              inscriptions: { label: "Inscriptions", color: "var(--chart-2)" },
+              inscriptions: { label: t("Inscriptions"), color: "var(--chart-2)" },
             }}
             className="h-[260px] w-full"
           >
@@ -910,14 +915,14 @@ function DashFormateur() {
           </ChartContainer>
         </FxChartCard>
 
-        <FxChartCard title="Meilleure formation" subtitle="La mieux notée de ton catalogue">
+        <FxChartCard title={t("Meilleure formation")} subtitle={t("La mieux notée de ton catalogue")}>
           {top ? (
             <>
               <div className="flex items-center gap-2">
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-500/10 text-amber-700">
                   <Star className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-muted-foreground">Meilleure note</span>
+                <span className="text-sm font-semibold text-muted-foreground">{t("Meilleure note")}</span>
               </div>
               <div className="mt-3 line-clamp-2 text-lg font-extrabold tracking-tight">
                 {top.titre}
@@ -929,7 +934,7 @@ function DashFormateur() {
                 <span className="text-xs text-muted-foreground">/ 5</span>
               </div>
               <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                <span>Inscriptions</span>
+                <span>{t("Inscriptions")}</span>
                 <span className="font-bold text-foreground">{top.totalInscrits}</span>
               </div>
               <Progress
@@ -938,7 +943,7 @@ function DashFormateur() {
               />
               <div className="mt-4">
                 <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Palier
+                  {t("Palier")}
                 </div>
                 <Badge variant="teal" className="mt-1.5">
                   {top.niveau}
@@ -947,16 +952,16 @@ function DashFormateur() {
             </>
           ) : (
             <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
             </div>
           )}
         </FxChartCard>
       </div>
 
-      <FxChartCard title="Mes formations" subtitle={`${myFormations?.length ?? "…"} formation(s)`}>
+      <FxChartCard title={t("Mes formations")} subtitle={`${myFormations?.length ?? "…"} formation(s)`}>
         {myFormations === null ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+            <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
           </div>
         ) : myFormations.length ? (
           <div className="space-y-3">
@@ -981,16 +986,16 @@ function DashFormateur() {
                   <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
-                  <Link to="/app/formateur/formations">Gérer</Link>
+                  <Link to="/app/formateur/formations">{t("Gérer")}</Link>
                 </Button>
               </div>
             ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-6 text-muted-foreground">
-            <p className="text-sm">Tu n'as pas encore de formation.</p>
+            <p className="text-sm">{t("Tu n'as pas encore de formation.")}</p>
             <Button asChild size="sm" variant="outline">
-              <Link to="/app/formateur/formations">Créer ta première formation</Link>
+              <Link to="/app/formateur/formations">{t("Créer ta première formation")}</Link>
             </Button>
           </div>
         )}
@@ -1000,6 +1005,7 @@ function DashFormateur() {
 }
 
 function DashAdmin() {
+  const { t } = useI18n();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [nbFormations, setNbFormations] = useState<number | null>(null);
   const [pending, setPending] = useState<PendingPaymentsResponse | null>(null);
@@ -1071,20 +1077,20 @@ function DashAdmin() {
     : notifications.slice(0, 4).map((n) => ({ id: n.id, titre: n.titre, message: n.message }));
 
   const adminConfig = {
-    inscriptions: { label: "Inscriptions", color: "var(--chart-1)" },
-    revenus: { label: "Revenus", color: "var(--chart-3)" },
+    inscriptions: { label: t("Inscriptions"), color: "var(--chart-1)" },
+    revenus: { label: t("Revenus"), color: "var(--chart-3)" },
   };
 
   return (
     <>
       <FxHeader
-        eyebrow="Administration"
-        titre="Tableau de bord admin"
-        description="Vue d'ensemble de la plateforme."
+        eyebrow={t("Administration")}
+        titre={t("Tableau de bord admin")}
+        description={t("Vue d'ensemble de la plateforme.")}
         actions={
           <Button asChild variant="outline">
             <Link to="/app/admin/statistiques">
-              <Award className="h-4 w-4" /> Voir les statistiques
+              <Award className="h-4 w-4" /> {t("Voir les statistiques")}
             </Link>
           </Button>
         }
@@ -1092,28 +1098,28 @@ function DashAdmin() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="Apprenants"
+          label={t("Apprenants")}
           value={stats ? String(stats.byRole.ABONNE ?? 0) : String(apprenantsMock)}
           icon={Users}
           tone="blue"
           trend={stats ? undefined : 12}
-          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : "vs le mois dernier"}
+          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : t("vs le mois dernier")}
         />
         <KpiCard
-          label="Formations"
+          label={t("Formations")}
           value={nbFormations !== null ? String(nbFormations) : String(formations.length)}
           icon={BookOpen}
           tone="teal"
         />
         <KpiCard
-          label="Utilisateurs actifs"
+          label={t("Utilisateurs actifs")}
           value={stats ? String(stats.activeLastMonth) : String(actifsMock)}
           icon={TrendingUp}
           tone="emerald"
-          hint={stats ? "au cours du dernier mois" : undefined}
+          hint={stats ? t("au cours du dernier mois") : undefined}
         />
         <KpiCard
-          label="Paiements en attente"
+          label={t("Paiements en attente")}
           value={pending ? String(pending.total) : String(enAttente)}
           icon={CreditCard}
           tone="amber"
@@ -1123,8 +1129,8 @@ function DashAdmin() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Revenue Flow"
-          subtitle="Inscriptions et revenus sur 6 mois"
+          title={t("Revenue Flow")}
+          subtitle={t("Inscriptions et revenus sur 6 mois")}
           className="lg:col-span-2"
           action={
             <div className="flex rounded-lg bg-muted/60 p-0.5">
@@ -1140,7 +1146,7 @@ function DashAdmin() {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {m === "inscriptions" ? "Inscriptions" : "Revenus"}
+                  {m === "inscriptions" ? t("Inscriptions") : t("Revenus")}
                 </button>
               ))}
             </div>
@@ -1190,41 +1196,41 @@ function DashAdmin() {
         </FxChartCard>
 
         <FxChartCard
-          title="Activité de la plateforme"
-          subtitle="État de la base utilisateurs"
+          title={t("Activité de la plateforme")}
+          subtitle={t("État de la base utilisateurs")}
           action={<TrendBadge delta={newPct} />}
         >
           <div className="space-y-5">
             <div>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">Comptes vérifiés</span>
+                <span className="font-medium">{t("Comptes vérifiés")}</span>
                 <span className="text-xs font-bold text-muted-foreground">{verifiedPct}%</span>
               </div>
               <Progress value={verifiedPct} className="mt-1.5 h-2 [&>div]:bg-emerald-500" />
             </div>
             <div>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">Actifs sur 30 jours</span>
+                <span className="font-medium">{t("Actifs sur 30 jours")}</span>
                 <span className="text-xs font-bold text-muted-foreground">{activePct}%</span>
               </div>
               <Progress value={activePct} className="mt-1.5 h-2 [&>div]:bg-primary" />
             </div>
             <div>
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">Nouveaux ce mois</span>
+                <span className="font-medium">{t("Nouveaux ce mois")}</span>
                 <span className="text-xs font-bold text-muted-foreground">{newPct}%</span>
               </div>
               <Progress value={newPct} className="mt-1.5 h-2 [&>div]:bg-amber-500" />
             </div>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <div className="rounded-lg bg-muted/50 px-3 py-2">
-                <div className="text-xs text-muted-foreground">Apprenants</div>
+                <div className="text-xs text-muted-foreground">{t("Apprenants")}</div>
                 <div className="mt-0.5 text-lg font-extrabold">
                   {stats ? (stats.byRole.ABONNE ?? 0) : apprenantsMock}
                 </div>
               </div>
               <div className="rounded-lg bg-muted/50 px-3 py-2">
-                <div className="text-xs text-muted-foreground">Mentors</div>
+                <div className="text-xs text-muted-foreground">{t("Mentors")}</div>
                 <div className="mt-0.5 text-lg font-extrabold">
                   {stats ? (stats.byRole.MENTOR ?? 0) : 0}
                 </div>
@@ -1236,13 +1242,13 @@ function DashAdmin() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <FxChartCard
-          title="Paiements en attente"
-          subtitle="Dernières demandes à confirmer"
+          title={t("Paiements en attente")}
+          subtitle={t("Dernières demandes à confirmer")}
           className="lg:col-span-2"
           action={
             <Button asChild size="sm" variant="outline">
               <Link to="/app/admin/paiements">
-                Tout voir <ArrowRight className="h-3 w-3" />
+                {t("Tout voir")} <ArrowRight className="h-3 w-3" />
               </Link>
             </Button>
           }
@@ -1252,10 +1258,10 @@ function DashAdmin() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <th className="px-4 py-3">Apprenant</th>
-                    <th className="px-4 py-3">Formation</th>
-                    <th className="px-4 py-3 text-right">Montant</th>
-                    <th className="px-4 py-3 text-right">Statut</th>
+                    <th className="px-4 py-3">{t("Apprenant")}</th>
+                    <th className="px-4 py-3">{t("Formation")}</th>
+                    <th className="px-4 py-3 text-right">{t("Montant")}</th>
+                    <th className="px-4 py-3 text-right">{t("Statut")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -1268,14 +1274,16 @@ function DashAdmin() {
                             {row.nom}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">En attente</span>
+                          <span className="text-muted-foreground">{t("En attente")}</span>
                         )}
                       </td>
                       <td className="px-4 py-3 font-medium">{row.formation}</td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">
                         {formatFCFA(row.montant)}
                       </td>
-                      <td className="px-4 py-3 text-right">{statusBadge(row.statut)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <StatusBadge statut={row.statut} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1283,12 +1291,12 @@ function DashAdmin() {
             </div>
           ) : (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Aucun paiement en attente.
+              {t("Aucun paiement en attente.")}
             </p>
           )}
         </FxChartCard>
 
-        <FxChartCard title="Notifications" subtitle="Dernières alertes de la plateforme">
+        <FxChartCard title={t("Notifications")} subtitle={t("Dernières alertes de la plateforme")}>
           {notifItems.length ? (
             <div className="space-y-1">
               {notifItems.map((n) => (
@@ -1309,7 +1317,7 @@ function DashAdmin() {
               ))}
             </div>
           ) : (
-            <p className="py-6 text-sm text-muted-foreground">Aucune notification.</p>
+            <p className="py-6 text-sm text-muted-foreground">{t("Aucune notification.")}</p>
           )}
         </FxChartCard>
       </div>

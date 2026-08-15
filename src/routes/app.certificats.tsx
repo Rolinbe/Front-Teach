@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Award, ShieldCheck, Loader2, FileDown, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listCertificats,
   genererCertificat,
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/app/certificats")({
 });
 
 function Certificats() {
+  const { t } = useI18n();
   const [certificats, setCertificats] = useState<Certificat[] | null>(null);
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ function Certificats() {
       setError(
         err instanceof CertificatsApiError
           ? err.message
-          : "Impossible de charger les certificats.",
+          : t("Impossible de charger les certificats."),
       );
       setCertificats([]);
       setEnrollments([]);
@@ -64,13 +66,13 @@ function Certificats() {
     setGeneratingId(enrollmentId);
     try {
       await genererCertificat(enrollmentId);
-      toast.success("Certificat généré avec succès !");
+      toast.success(t("Certificat généré avec succès !"));
       load();
     } catch (err: any) {
       toast.error(
         err instanceof CertificatsApiError
           ? err.message
-          : "Erreur lors de la génération du certificat.",
+          : t("Erreur lors de la génération du certificat."),
       );
     } finally {
       setGeneratingId(null);
@@ -86,14 +88,14 @@ function Certificats() {
 
       {certificats === null ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement de tes certificats…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de tes certificats…")}
         </div>
       ) : error ? (
         <Card>
           <CardContent className="p-6">
             <p className="text-sm text-destructive">{error}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => load()}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </CardContent>
         </Card>
@@ -103,7 +105,7 @@ function Certificats() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
-                  Formations terminées — génère ton certificat
+                  {t("Formations terminées — génère ton certificat")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -115,7 +117,7 @@ function Certificats() {
                     <div className="min-w-0">
                       <div className="font-medium">{e.formationTitre}</div>
                       <div className="text-sm text-muted-foreground">
-                        Progression 100% — certificat disponible
+                        {t("Progression 100% — certificat disponible")}
                       </div>
                     </div>
                     <Button size="sm" onClick={() => handleGenerer(e.id)} disabled={generatingId === e.id}>
@@ -124,7 +126,7 @@ function Certificats() {
                       ) : (
                         <Award className="mr-1 h-3.5 w-3.5" />
                       )}
-                      Générer le certificat
+                      {t("Générer le certificat")}
                     </Button>
                   </div>
                 ))}
@@ -136,7 +138,7 @@ function Certificats() {
             <Card>
               <CardContent className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
                 <Award className="h-8 w-8" />
-                Aucun certificat pour le moment. Termine une formation pour en obtenir un.
+                {t("Aucun certificat pour le moment. Termine une formation pour en obtenir un.")}
               </CardContent>
             </Card>
           ) : (
@@ -147,12 +149,12 @@ function Certificats() {
                     <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
                       <Award className="h-6 w-6" />
                     </div>
-                    <div className="mt-1 font-semibold">{c.formationTitre ?? "Formation"}</div>
+                    <div className="mt-1 font-semibold">{c.formationTitre ?? t("Formation")}</div>
                     {c.nomComplet ? (
                       <div className="text-sm text-muted-foreground">{c.nomComplet}</div>
                     ) : null}
                     <div className="text-xs text-muted-foreground">
-                      Émis le {formatDate(c.dateEmission)}
+                      {t("Émis le")} {formatDate(c.dateEmission)}
                     </div>
                     <Badge variant="secondary" className="mt-1 font-mono">
                       {c.code}
@@ -171,15 +173,15 @@ function Certificats() {
                             download={`certificat-${c.code}.png`}
                           >
                             <Button size="sm" variant="outline">
-                              <FileDown className="mr-1 h-3.5 w-3.5" /> Télécharger
+                              <FileDown className="mr-1 h-3.5 w-3.5" /> {t("Télécharger")}
                             </Button>
                           </a>
                           <Button size="sm" variant="ghost" onClick={() => setQrCode(null)}>
-                            Fermer
+                            {t("Fermer")}
                           </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Scanne ce QR pour vérifier l'authenticité du certificat.
+                          {t("Scanne ce QR pour vérifier l'authenticité du certificat.")}
                         </p>
                       </div>
                     ) : (
@@ -189,7 +191,7 @@ function Certificats() {
                         className="mt-2"
                         onClick={() => setQrCode(c.code)}
                       >
-                        <QrCode className="mr-1 h-3.5 w-3.5" /> Afficher le QR code
+                        <QrCode className="mr-1 h-3.5 w-3.5" /> {t("Afficher le QR code")}
                       </Button>
                     )}
                   </CardContent>
@@ -206,6 +208,7 @@ function Certificats() {
 }
 
 function VerifSection() {
+  const { t } = useI18n();
   const [code, setCode] = useState("");
   const [result, setResult] = useState<VerificationResult | null>(null);
   const [checking, setChecking] = useState(false);
@@ -220,7 +223,7 @@ function VerifSection() {
       toast.error(
         err instanceof CertificatsApiError
           ? err.message
-          : "Erreur lors de la vérification du certificat.",
+          : t("Erreur lors de la vérification du certificat."),
       );
       setResult(null);
     } finally {
@@ -232,13 +235,13 @@ function VerifSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4" /> Vérifier un certificat
+          <ShieldCheck className="h-4 w-4" /> {t("Vérifier un certificat")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Input
-            placeholder="Ex : TEACH-XXXX-XXXX-XXXX"
+            placeholder={t("Ex : TEACH-XXXX-XXXX-XXXX")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={(e) => {
@@ -252,7 +255,7 @@ function VerifSection() {
             ) : (
               <ShieldCheck className="mr-1 h-3.5 w-3.5" />
             )}
-            Vérifier
+            {t("Vérifier")}
           </Button>
         </div>
         {result ? (
@@ -260,16 +263,16 @@ function VerifSection() {
             <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
               <FileDown className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <div className="font-medium">Certificat valide</div>
+                <div className="font-medium">{t("Certificat valide")}</div>
                 <div>
-                  {result.data.nomComplet ?? "Le titulaire"} — {result.data.formationTitre ?? "une formation"} — émis le{" "}
+                  {result.data.nomComplet ?? t("Le titulaire")} — {result.data.formationTitre ?? t("une formation")} — {t("émis le")}{" "}
                   {formatDate(result.data.dateEmission)}
                 </div>
               </div>
             </div>
           ) : (
             <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-              {result.message ?? "Certificat invalide."}
+              {result.message ?? t("Certificat invalide.")}
             </div>
           )
         ) : null}

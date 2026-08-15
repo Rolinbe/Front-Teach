@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Bell, CheckCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDateTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listNotifications,
   markNotificationRead,
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/app/notifications")({
 });
 
 function Notifs() {
+  const { t } = useI18n();
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +34,7 @@ function Notifs() {
       setError(
         err instanceof NotificationsApiError
           ? err.message
-          : "Impossible de charger les notifications.",
+          : t("Impossible de charger les notifications."),
       );
       setItems([]);
     }
@@ -57,7 +59,7 @@ function Notifs() {
       toast.error(
         err instanceof NotificationsApiError
           ? err.message
-          : "Erreur lors de la mise à jour de la notification.",
+          : t("Erreur lors de la mise à jour de la notification."),
       );
     }
   }
@@ -65,24 +67,24 @@ function Notifs() {
   return (
     <>
       <PageHeader
-        titre="Notifications"
+        titre={t("Notifications")}
         description={
           unread > 0
             ? `Tu as ${unread} notification${unread > 1 ? "s" : ""} non lue${unread > 1 ? "s" : ""}.`
-            : "Tes alertes, messages et rappels."
+            : t("Tes alertes, messages et rappels.")
         }
       />
 
       {items === null ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement des notifications…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des notifications…")}
         </div>
       ) : error ? (
         <Card>
           <CardContent className="p-6">
             <p className="text-sm text-destructive">{error}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => load()}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </CardContent>
         </Card>
@@ -90,7 +92,7 @@ function Notifs() {
         <Card>
           <CardContent className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
             <Bell className="h-8 w-8" />
-            Aucune notification pour le moment.
+            {t("Aucune notification pour le moment.")}
           </CardContent>
         </Card>
       ) : (
@@ -112,12 +114,12 @@ function Notifs() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate font-medium">{n.title}</span>
-                        {!lu && <Badge>Nouveau</Badge>}
+                        {!lu && <Badge>{t("Nouveau")}</Badge>}
                       </div>
                       <p className="mt-0.5 text-sm text-muted-foreground">{n.message}</p>
                       {n.scheduledFor ? (
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Pour le {formatDateTime(n.scheduledFor)}
+                          {t("Pour le")} {formatDateTime(n.scheduledFor)}
                         </p>
                       ) : null}
                     </div>
@@ -132,7 +134,7 @@ function Notifs() {
                           className="h-7 px-2 text-xs"
                           onClick={() => handleRead(n)}
                         >
-                          <CheckCheck className="mr-1 h-3.5 w-3.5" /> Marquer comme lu
+                          <CheckCheck className="mr-1 h-3.5 w-3.5" /> {t("Marquer comme lu")}
                         </Button>
                       )}
                     </div>

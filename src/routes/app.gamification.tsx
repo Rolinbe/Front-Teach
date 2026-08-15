@@ -8,6 +8,7 @@ import { Badge as BadgeUi } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Trophy, Star, Medal, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   getGamificationProfile,
   getGamificationBadges,
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/app/gamification")({
 const classementTones = ["bg-amber-400/20 text-amber-600", "bg-slate-300/40 text-slate-600", "bg-orange-300/40 text-orange-700"];
 
 function Gamification() {
+  const { t } = useI18n();
   const { userName } = useRole();
   const [profile, setProfile] = useState<GamificationProfile | null>(null);
   const [badges, setBadges] = useState<Badge[] | null>(null);
@@ -45,7 +47,7 @@ function Gamification() {
       setClassement(c);
     } catch (err: any) {
       setError(
-        err instanceof GamificationApiError ? err.message : "Impossible de charger les récompenses.",
+        err instanceof GamificationApiError ? err.message : t("Impossible de charger les récompenses."),
       );
       setProfile(null);
       setBadges([]);
@@ -68,14 +70,14 @@ function Gamification() {
 
       {profile === null && badges === null && !error ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement de tes récompenses…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de tes récompenses…")}
         </div>
       ) : error ? (
         <Card>
           <CardContent className="p-6">
             <p className="text-sm text-destructive">{error}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={load}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </CardContent>
         </Card>
@@ -89,7 +91,7 @@ function Gamification() {
                     <Star className="h-8 w-8" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm text-muted-foreground">{prenom}, tu es au niveau</div>
+                    <div className="text-sm text-muted-foreground">{prenom}, {t("tu es au niveau")}</div>
                     <div className="flex items-center gap-2">
                       <span className="text-3xl font-semibold">{profile.niveauXP}</span>
                       <BadgeUi className="ml-1">{profile.xpTotal} XP</BadgeUi>
@@ -109,7 +111,7 @@ function Gamification() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Mes badges</CardTitle>
+                <CardTitle className="text-base">{t("Mes badges")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {badges && badges.length ? (
@@ -139,14 +141,14 @@ function Gamification() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-sm text-muted-foreground">Aucun badge disponible.</div>
+                  <div className="text-sm text-muted-foreground">{t("Aucun badge disponible.")}</div>
                 )}
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Classement</CardTitle>
+                <CardTitle className="text-base">{t("Classement")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {classement && classement.length ? (
@@ -171,14 +173,14 @@ function Gamification() {
                         </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span className="text-sm font-medium text-foreground">{c.xpTotal} XP</span>
-                          <BadgeUi variant="secondary">Niv. {c.niveauXP}</BadgeUi>
+                          <BadgeUi variant="secondary">{t("Niv.")} {c.niveauXP}</BadgeUi>
                         </div>
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <div className="text-sm text-muted-foreground">
-                    Le classement n'est pas encore disponible.
+                    {t("Le classement n'est pas encore disponible.")}
                   </div>
                 )}
               </CardContent>

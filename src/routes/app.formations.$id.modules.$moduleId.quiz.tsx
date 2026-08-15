@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,8 +39,13 @@ export const Route = createFileRoute("/app/formations/$id/modules/$moduleId/quiz
     return { id: params.id, moduleId: params.moduleId };
   },
   component: QuizPage,
-  notFoundComponent: () => <p>Quiz introuvable.</p>,
+  notFoundComponent: () => <NotFoundMessage />,
 });
+
+function NotFoundMessage() {
+  const { t } = useI18n();
+  return <p>{t("Quiz introuvable.")}</p>;
+}
 
 // ─────────────────────────────────────────────
 // AFFICHAGE DES RÉPONSES PENDANT LE QUIZ
@@ -54,12 +60,13 @@ function AnswerInput({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { t } = useI18n();
   if (question.type === "TEXTE_LIBRE") {
     return (
       <Textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Saisis ta réponse…"
+        placeholder={t("Saisis ta réponse…")}
         rows={3}
       />
     );
@@ -93,6 +100,7 @@ function QuizRunner({
   quiz: Quiz;
   onFinish: (result: QuizAttemptResult) => void;
 }) {
+  const { t } = useI18n();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const startedAt = useRef(Date.now());
@@ -112,7 +120,7 @@ function QuizRunner({
       onFinish(result);
     } catch (err: any) {
       toast.error(
-        err instanceof QuizApiError ? err.message : "Erreur lors de la soumission du quiz.",
+        err instanceof QuizApiError ? err.message : t("Erreur lors de la soumission du quiz."),
       );
     } finally {
       setSubmitting(false);
@@ -159,12 +167,12 @@ function QuizRunner({
         <div className="flex justify-end">
           <Button onClick={handleSubmit} disabled={!allAnswered || submitting}>
             {submitting && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-            Soumettre mes réponses
+            {t("Soumettre mes réponses")}
           </Button>
         </div>
         {!allAnswered && (
           <p className="text-right text-xs text-muted-foreground">
-            Réponds à toutes les questions pour pouvoir soumettre.
+            {t("Réponds à toutes les questions pour pouvoir soumettre.")}
           </p>
         )}
       </CardContent>
@@ -187,6 +195,7 @@ function QuizResult({
   onRetry: () => void;
   onBack: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Card>
       <CardContent className="space-y-5 p-6">
@@ -203,13 +212,13 @@ function QuizResult({
             ) : (
               <XCircle className="h-3.5 w-3.5" />
             )}
-            {result.reussi ? "Réussi" : "Échoué"}
+            {result.reussi ? t("Réussi") : t("Échoué")}
           </Badge>
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Score</span>
+            <span className="text-muted-foreground">{t("Score")}</span>
             <span className="font-medium">
               {result.score} / {result.maxScore} ({result.pourcentage}%)
             </span>
@@ -222,14 +231,13 @@ function QuizResult({
 
         {result.moduleEtat === "TERMINE" && (
           <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-            <CheckCircle2 className="h-4 w-4" /> Module terminé ! Tu peux passer au module suivant.
+            <CheckCircle2 className="h-4 w-4" /> {t("Module terminé ! Tu peux passer au module suivant.")}
           </div>
         )}
 
         {result.moduleEtat === "EN_ATTENTE_VALIDATION" && (
           <div className="flex items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-700">
-            <Clock className="h-4 w-4" /> Module validé par le quiz — en attente de validation par
-            ton mentor.
+            <Clock className="h-4 w-4" /> {t("Module validé par le quiz — en attente de validation par ton mentor.")}
           </div>
         )}
 
@@ -242,7 +250,7 @@ function QuizResult({
 
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Correction
+            {t("Correction")}
           </p>
           {result.correction.map((c, index) => {
             const question = quiz.questions.find((q) => q.id === c.questionId);
@@ -259,14 +267,14 @@ function QuizResult({
                     {c.question}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Ta réponse :{" "}
+                    {t("Ta réponse :")}{" "}
                     <span className={c.correct ? "text-emerald-600" : "text-destructive"}>
                       {c.reponseUtilisateur || "—"}
                     </span>
                   </p>
                   {!c.correct && question && question.options?.length > 0 && (
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                      Suggestions : {question.options.join(" · ")}
+                      {t("Suggestions :")} {question.options.join(" · ")}
                     </p>
                   )}
                 </div>
@@ -277,12 +285,12 @@ function QuizResult({
 
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onBack}>
-            Retour aux quiz
+            {t("Retour aux quiz")}
           </Button>
           <Button onClick={onRetry}>
             {!result.reussi && result.moduleEtat === "BLOQUE"
-              ? "Reprendre le quiz"
-              : "Recommencer"}
+              ? t("Reprendre le quiz")
+              : t("Recommencer")}
           </Button>
         </div>
       </CardContent>
@@ -295,9 +303,10 @@ function QuizResult({
 // ─────────────────────────────────────────────
 
 function QuizHistory({ attempts }: { attempts: QuizAttemptSummary[] }) {
+  const { t } = useI18n();
   if (!attempts || attempts.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Aucune tentative pour l'instant. Lance-toi !</p>
+      <p className="text-sm text-muted-foreground">{t("Aucune tentative pour l'instant. Lance-toi !")}</p>
     );
   }
 
@@ -315,7 +324,7 @@ function QuizHistory({ attempts }: { attempts: QuizAttemptSummary[] }) {
           <span className="flex items-center gap-2">
             <span className="font-medium">{a.pourcentage}%</span>
             <Badge variant={a.reussi ? "secondary" : "outline"} className="h-5">
-              {a.reussi ? "Réussi" : "Échoué"}
+              {a.reussi ? t("Réussi") : t("Échoué")}
             </Badge>
           </span>
         </li>
@@ -329,6 +338,7 @@ function QuizHistory({ attempts }: { attempts: QuizAttemptSummary[] }) {
 // ─────────────────────────────────────────────
 
 function QuizPage() {
+  const { t } = useI18n();
   const { id, moduleId } = Route.useLoaderData() as { id: string; moduleId: string };
   const { role } = useRole();
   const canCreate = role === "mentor" || role === "admin";
@@ -359,7 +369,7 @@ function QuizPage() {
       );
       setHistory(histories);
     } catch (err: any) {
-      setError(err instanceof QuizApiError ? err.message : "Impossible de charger les quiz.");
+      setError(err instanceof QuizApiError ? err.message : t("Impossible de charger les quiz."));
     } finally {
       setLoading(false);
     }
@@ -384,13 +394,13 @@ function QuizPage() {
     <>
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
         <Link to="/app/formations/$id/modules/$moduleId" params={{ id, moduleId }}>
-          <ArrowLeft className="mr-1 h-4 w-4" /> Retour au module
+          <ArrowLeft className="mr-1 h-4 w-4" /> {t("Retour au module")}
         </Link>
       </Button>
 
       <PageHeader
-        titre="Quiz du module"
-        description="Teste tes connaissances à la fin du module."
+        titre={t("Quiz du module")}
+        description={t("Teste tes connaissances à la fin du module.")}
         action={
           canCreate && !activeQuiz ? (
             <CreateQuizDialog moduleId={moduleId} onCreated={load} />
@@ -400,7 +410,7 @@ function QuizPage() {
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement des quiz…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement des quiz…")}
         </div>
       )}
 
@@ -409,7 +419,7 @@ function QuizPage() {
           <AlertCircle className="h-6 w-6" />
           <p className="text-sm">{error}</p>
           <Button size="sm" variant="outline" onClick={() => load()}>
-            Réessayer
+            {t("Réessayer")}
           </Button>
         </div>
       )}
@@ -437,7 +447,7 @@ function QuizPage() {
             <Card>
               <CardContent className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
                 <Target className="h-8 w-8" />
-                Aucun quiz pour ce module pour le moment.
+                {t("Aucun quiz pour ce module pour le moment.")}
               </CardContent>
             </Card>
           ) : (
@@ -456,27 +466,27 @@ function QuizPage() {
                       </div>
                       <Badge variant="secondary">
                         {q.type === "QCM"
-                          ? "QCM"
+                          ? t("QCM")
                           : q.type === "VRAI_FAUX"
-                            ? "Vrai / Faux"
-                            : "Texte libre"}
+                            ? t("Vrai / Faux")
+                            : t("Texte libre")}
                       </Badge>
                     </div>
 
                     {best && (
                       <div className="flex items-center gap-3 rounded-md border bg-muted/30 px-3 py-2 text-sm">
                         <Badge variant={best.reussi ? "secondary" : "outline"} className="shrink-0">
-                          Meilleur : {best.pourcentage}%
+                          {t("Meilleur :")} {best.pourcentage}%
                         </Badge>
                         <span className="text-xs text-muted-foreground">
-                          {best.reussi ? "Quiz réussi, bravo !" : "Continue, tu peux faire mieux."}
+                          {best.reussi ? t("Quiz réussi, bravo !") : t("Continue, tu peux faire mieux.")}
                         </span>
                       </div>
                     )}
 
                     <details className="rounded-md border px-3 py-2">
                       <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
-                        Historique des tentatives
+                        {t("Historique des tentatives")}
                       </summary>
                       <div className="pt-2">
                         <QuizHistory attempts={history[q.id] ?? []} />
@@ -485,7 +495,7 @@ function QuizPage() {
 
                     <div className="flex justify-end">
                       <Button onClick={() => startQuiz(q)}>
-                        {best ? "Recommencer" : "Commencer le quiz"}
+                        {best ? t("Recommencer") : t("Commencer le quiz")}
                       </Button>
                     </div>
                   </CardContent>

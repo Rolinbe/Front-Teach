@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FileAudio, FileText, FileVideo, ExternalLink, Image as ImageIcon } from "lucide-react";
 import { PdfPreview } from "@/components/pdf-preview";
+import { useI18n } from "@/lib/i18n";
 
 export interface PreviewableDocument {
   id?: string;
@@ -44,6 +45,7 @@ export function DocumentPreviewDialog({
   const isPdf = doc.type === "PDF" || doc.mimeType === "application/pdf";
   const isImage = doc.type === "IMAGE";
   const previewable = isVideo || isAudio || isPdf || isImage;
+  const { t } = useI18n();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,12 +68,12 @@ export function DocumentPreviewDialog({
             <div className="flex flex-col items-center gap-3 py-10 text-center">
               <FileText className="h-10 w-10 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">
-                Ce type de document ({TYPE_LABEL[doc.type] ?? doc.type}) ne peut pas être affiché
-                dans le navigateur.
+                {t("Ce type de document")} ({t(TYPE_LABEL[doc.type] ?? doc.type)}){" "}
+                {t("ne peut pas être affiché dans le navigateur.")}
               </p>
               <a href={doc.urlFichier} target="_blank" rel="noreferrer">
                 <Button size="sm" variant="outline" className="gap-1.5">
-                  <ExternalLink className="h-4 w-4" /> Ouvrir / Télécharger
+                  <ExternalLink className="h-4 w-4" /> {t("Ouvrir / Télécharger")}
                 </Button>
               </a>
             </div>

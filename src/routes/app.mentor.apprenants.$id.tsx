@@ -24,11 +24,17 @@ import {
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
 import { BadgeCheck, Send, MessageSquare } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+
+function ApprenantNotFound() {
+  const { t } = useI18n();
+  return <p>{t("Apprenant introuvable.")}</p>;
+}
 
 export const Route = createFileRoute("/app/mentor/apprenants/$id")({
   head: () => ({ meta: [{ title: "Apprenant — Teach" }] }),
   component: ApprenantDetail,
-  notFoundComponent: () => <p>Apprenant introuvable.</p>,
+  notFoundComponent: ApprenantNotFound,
 });
 
 const NIVEAUX: Record<string, string> = {
@@ -51,12 +57,13 @@ function ApprenantDetail() {
   const [formationId, setFormationId] = useState<string>("");
   const [sending, setSending] = useState(false);
   const [validating, setValidating] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const load = () => {
     setLoading(true);
     getApprenantDetail(id)
       .then(setApprenant)
-      .catch((err) => toast.error(err.message || "Erreur lors du chargement de l'apprenant"))
+      .catch((err) => toast.error(err.message || t("Erreur lors du chargement de l'apprenant")))
       .finally(() => setLoading(false));
   };
 
@@ -65,12 +72,12 @@ function ApprenantDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (loading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (loading) return <p className="text-sm text-muted-foreground">{t("Chargement…")}</p>;
   if (!apprenant) throw notFound();
 
   const handleSubmit = async () => {
     if (contenu.trim().length < 3) {
-      toast.error("Le feedback doit contenir au moins 3 caractères");
+      toast.error(t("Le feedback doit contenir au moins 3 caractères"));
       return;
     }
     setSending(true);
@@ -80,12 +87,12 @@ function ApprenantDetail() {
         formationId: formationId || null,
         contenu: contenu.trim(),
       });
-      toast.success("Feedback envoyé à l'apprenant");
+      toast.success(t("Feedback envoyé à l'apprenant"));
       setContenu("");
       setFormationId("");
       load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erreur lors de l'envoi du feedback");
+      toast.error(err instanceof Error ? err.message : t("Erreur lors de l'envoi du feedback"));
     } finally {
       setSending(false);
     }
@@ -97,11 +104,11 @@ function ApprenantDetail() {
     setValidating(p.progressionId);
     try {
       await validateProgression(p.progressionId, { valide: !p.validationMentor });
-      toast.success(p.validationMentor ? "Validation révoquée" : "Niveau validé");
+      toast.success(p.validationMentor ? t("Validation révoquée") : t("Niveau validé"));
       load();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Erreur lors de la validation de la progression",
+        err instanceof Error ? err.message : t("Erreur lors de la validation de la progression"),
       );
     } finally {
       setValidating(null);
@@ -119,7 +126,7 @@ function ApprenantDetail() {
               to="/app/mentorat"
               search={{ avec: apprenant.id, nom: fullName }}
             >
-              <MessageSquare className="mr-1 h-4 w-4" /> Discuter
+              <MessageSquare className="mr-1 h-4 w-4" /> {t("Discuter")}
             </Link>
           </Button>
         }
@@ -127,22 +134,22 @@ function ApprenantDetail() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Progression</CardTitle>
+            <CardTitle className="text-base">{t("Progression")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {apprenant.progressions.length === 0 && (
-              <p className="text-sm text-muted-foreground">Aucune formation en cours.</p>
+              <p className="text-sm text-muted-foreground">{t("Aucune formation en cours.")}</p>
             )}
             {apprenant.progressions.map((p) => (
               <div key={p.formationId} className="space-y-2 rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium">{p.formationTitre}</span>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline">{NIVEAUX[p.niveau] ?? p.niveau}</Badge>
+                    <Badge variant="outline">{t(NIVEAUX[p.niveau] ?? p.niveau)}</Badge>
                     {p.validationMentor ? (
-                      <Badge variant="secondary">Validée</Badge>
+                      <Badge variant="secondary">{t("Validée")}</Badge>
                     ) : (
-                      <Badge variant="outline">À valider</Badge>
+                      <Badge variant="outline">{t("À valider")}</Badge>
                     )}
                   </div>
                 </div>
@@ -162,10 +169,10 @@ function ApprenantDetail() {
                 >
                   <BadgeCheck className="mr-1 h-4 w-4" />
                   {validating === p.progressionId
-                    ? "Enregistrement…"
+                    ? t("Enregistrement…")
                     : p.validationMentor
-                      ? "Révoquer la validation"
-                      : "Valider le niveau"}
+                      ? t("Révoquer la validation")
+                      : t("Valider le niveau")}
                 </Button>
               </div>
             ))}
@@ -173,7 +180,7 @@ function ApprenantDetail() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Profil</CardTitle>
+            <CardTitle className="text-base">{t("Profil")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-3 text-center">
             <Avatar className="h-16 w-16">
@@ -187,11 +194,11 @@ function ApprenantDetail() {
             </div>
             <div className="grid w-full grid-cols-2 gap-2 text-sm">
               <div className="rounded-md border p-2">
-                <p className="text-xs text-muted-foreground">Niveau global</p>
+                <p className="text-xs text-muted-foreground">{t("Niveau global")}</p>
                 <p className="font-medium">{apprenant.niveauGlobal}</p>
               </div>
               <div className="rounded-md border p-2">
-                <p className="text-xs text-muted-foreground">Note moyenne</p>
+                <p className="text-xs text-muted-foreground">{t("Note moyenne")}</p>
                 <p className="font-medium">{apprenant.noteMoyenne ?? "—"}</p>
               </div>
             </div>
@@ -207,11 +214,11 @@ function ApprenantDetail() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Consignes reçues</CardTitle>
+            <CardTitle className="text-base">{t("Consignes reçues")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {apprenant.consignes.length === 0 && (
-              <p className="text-sm text-muted-foreground">Aucune consigne envoyée.</p>
+              <p className="text-sm text-muted-foreground">{t("Aucune consigne envoyée.")}</p>
             )}
             {apprenant.consignes.map((c) => (
               <div key={c.id} className="rounded-md border p-3 text-sm">
@@ -229,17 +236,19 @@ function ApprenantDetail() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Feedback</CardTitle>
+            <CardTitle className="text-base">{t("Feedback")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {apprenant.feedbacks.length === 0 && (
-              <p className="text-sm text-muted-foreground">Aucun retour envoyé pour l'instant.</p>
+              <p className="text-sm text-muted-foreground">
+                {t("Aucun retour envoyé pour l'instant.")}
+              </p>
             )}
             {apprenant.feedbacks.map((f) => (
               <div key={f.id} className="rounded-md border p-3 text-sm">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">
-                    {f.formationTitre ?? "Retour global"} · {formatDate(f.createdAt)}
+                    {f.formationTitre ?? t("Retour global")} · {formatDate(f.createdAt)}
                   </span>
                 </div>
                 <p>{f.contenu}</p>
@@ -247,7 +256,7 @@ function ApprenantDetail() {
             ))}
             <div className="space-y-2">
               <Textarea
-                placeholder="Laisser un retour personnalisé…"
+                placeholder={t("Laisser un retour personnalisé…")}
                 rows={3}
                 value={contenu}
                 onChange={(e) => setContenu(e.target.value)}
@@ -255,7 +264,7 @@ function ApprenantDetail() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Select value={formationId} onValueChange={setFormationId}>
                   <SelectTrigger className="w-[220px]">
-                    <SelectValue placeholder="Formation (optionnel)" />
+                    <SelectValue placeholder={t("Formation (optionnel)")} />
                   </SelectTrigger>
                   <SelectContent>
                     {apprenant.progressions.map((p) => (
@@ -266,7 +275,7 @@ function ApprenantDetail() {
                   </SelectContent>
                 </Select>
                 <Button onClick={handleSubmit} disabled={sending}>
-                  <Send className="mr-1 h-4 w-4" /> Envoyer
+                  <Send className="mr-1 h-4 w-4" /> {t("Envoyer")}
                 </Button>
               </div>
             </div>
@@ -276,12 +285,12 @@ function ApprenantDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Résultats des quiz</CardTitle>
+          <CardTitle className="text-base">{t("Résultats des quiz")}</CardTitle>
         </CardHeader>
         <CardContent>
           {apprenant.quizs.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Aucun quiz passé pour l'instant.
+              {t("Aucun quiz passé pour l'instant.")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -297,7 +306,7 @@ function ApprenantDetail() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{q.pourcentage}%</span>
                     <Badge variant={q.reussi ? "secondary" : "outline"}>
-                      {q.reussi ? "Réussi" : "À retravailler"}
+                      {q.reussi ? t("Réussi") : t("À retravailler")}
                     </Badge>
                   </div>
                 </li>

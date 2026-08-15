@@ -20,6 +20,7 @@ import { Loader2, AlertCircle, ClipboardCheck, Upload, FileText, CheckCircle2, E
 import { toast } from "sonner";
 import { useRole } from "@/lib/role-context";
 import { formatDateTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listRendus,
   soumettreRendu,
@@ -39,6 +40,7 @@ function initials(nom: string | null, prenom: string | null): string {
 }
 
 function Rendus() {
+  const { t } = useI18n();
   const { role } = useRole();
   const isMentor = role !== "apprenant";
 
@@ -67,7 +69,7 @@ function Rendus() {
     try {
       setRendus(await listRendus());
     } catch (err) {
-      setError(err instanceof RenduApiError ? err.message : "Erreur lors du chargement.");
+      setError(err instanceof RenduApiError ? err.message : t("Erreur lors du chargement."));
     } finally {
       setLoading(false);
     }
@@ -90,9 +92,9 @@ function Rendus() {
       : null;
 
   const handleSubmit = async () => {
-    if (!sTitre.trim()) return toast.error("Le titre du rendu est requis.");
+    if (!sTitre.trim()) return toast.error(t("Le titre du rendu est requis."));
     if (!sLien.trim() && !sDescription.trim())
-      return toast.error("Fournis un lien ou une description de ton travail.");
+      return toast.error(t("Fournis un lien ou une description de ton travail."));
     setSaving(true);
     try {
       await soumettreRendu({
@@ -101,7 +103,7 @@ function Rendus() {
         lien: sLien.trim() || null,
         consigneId: sConsigneId || null,
       });
-      toast.success("Rendu soumis. Ton mentor a été notifié.");
+      toast.success(t("Rendu soumis. Ton mentor a été notifié."));
       setShowSubmit(false);
       setSTitre("");
       setSDescription("");
@@ -109,7 +111,7 @@ function Rendus() {
       setSConsigneId("");
       await load();
     } catch (err) {
-      toast.error(err instanceof RenduApiError ? err.message : "Erreur lors de la soumission.");
+      toast.error(err instanceof RenduApiError ? err.message : t("Erreur lors de la soumission."));
     } finally {
       setSaving(false);
     }
@@ -125,15 +127,15 @@ function Rendus() {
     if (!correction) return;
     const note = Number(cNote);
     if (Number.isNaN(note) || note < 0 || note > 20)
-      return toast.error("La note doit être comprise entre 0 et 20.");
+      return toast.error(t("La note doit être comprise entre 0 et 20."));
     setCorrigeSaving(true);
     try {
       await corrigerRendu(correction.id, { note, feedback: cFeedback.trim() });
-      toast.success("Rendu corrigé et notifié à l'apprenant.");
+      toast.success(t("Rendu corrigé et notifié à l'apprenant."));
       setCorrection(null);
       await load();
     } catch (err) {
-      toast.error(err instanceof RenduApiError ? err.message : "Erreur lors de la correction.");
+      toast.error(err instanceof RenduApiError ? err.message : t("Erreur lors de la correction."));
     } finally {
       setCorrigeSaving(false);
     }
@@ -151,7 +153,7 @@ function Rendus() {
         action={
           !isMentor ? (
             <Button onClick={() => setShowSubmit(true)} className="gap-1.5">
-              <Upload className="h-4 w-4" /> Soumettre un rendu
+              <Upload className="h-4 w-4" /> {t("Soumettre un rendu")}
             </Button>
           ) : undefined
         }
@@ -159,14 +161,14 @@ function Rendus() {
 
       {loading && !rendus.length ? (
         <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
           <AlertCircle className="h-6 w-6" />
           <p className="text-sm">{error}</p>
           <Button variant="outline" size="sm" onClick={() => void load()}>
-            Réessayer
+            {t("Réessayer")}
           </Button>
         </div>
       ) : (
@@ -175,19 +177,19 @@ function Rendus() {
             <div className="grid gap-4 sm:grid-cols-3">
               <Card>
                 <CardContent className="p-4">
-                  <div className="text-sm text-muted-foreground">Rendus en attente</div>
+                  <div className="text-sm text-muted-foreground">{t("Rendus en attente")}</div>
                   <div className="mt-1 text-2xl font-semibold">{enAttente.length}</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <div className="text-sm text-muted-foreground">Rendus corrigés</div>
+                  <div className="text-sm text-muted-foreground">{t("Rendus corrigés")}</div>
                   <div className="mt-1 text-2xl font-semibold">{corriges.length}</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4">
-                  <div className="text-sm text-muted-foreground">Note moyenne</div>
+                  <div className="text-sm text-muted-foreground">{t("Note moyenne")}</div>
                   <div className="mt-1 text-2xl font-semibold">
                     {moyCorriges !== null ? `${moyCorriges}/20` : "—"}
                   </div>
@@ -200,7 +202,7 @@ function Rendus() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <ClipboardCheck className="h-4 w-4" />
-                {isMentor ? "Travaux de mes apprenants" : "Mes rendus"}
+                {isMentor ? t("Travaux de mes apprenants") : t("Mes rendus")}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -209,8 +211,8 @@ function Rendus() {
                   <FileText className="h-8 w-8" />
                   <p className="text-sm">
                     {isMentor
-                      ? "Aucun rendu soumis pour le moment."
-                      : "Aucun rendu soumis. Soumets ton premier travail."}
+                      ? t("Aucun rendu soumis pour le moment.")
+                      : t("Aucun rendu soumis. Soumets ton premier travail.")}
                   </p>
                 </div>
               ) : (
@@ -235,7 +237,7 @@ function Rendus() {
                                 : "bg-amber-50 text-amber-700 border-amber-200"
                             }
                           >
-                            {r.statut === "CORRIGE" ? "Corrigé" : "En attente"}
+                            {r.statut === "CORRIGE" ? t("Corrigé") : t("En attente")}
                           </Badge>
                           {r.statut === "CORRIGE" && r.note != null && (
                             <Badge className="bg-primary/10 text-primary">
@@ -245,7 +247,7 @@ function Rendus() {
                         </div>
                         <div className="mt-1 text-sm text-muted-foreground">
                           {isMentor && r.apprenantNom ? `${r.apprenantNom} · ` : ""}
-                          Soumis le {formatDateTime(r.dateSoumission)}
+                          {t("Soumis le")} {formatDateTime(r.dateSoumission)}
                           {r.consigneTitre ? ` · Consigne : ${r.consigneTitre}` : ""}
                         </div>
                         {r.description ? (
@@ -258,13 +260,13 @@ function Rendus() {
                             rel="noreferrer"
                             className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" /> Voir le document
+                            <ExternalLink className="h-3.5 w-3.5" /> {t("Voir le document")}
                           </a>
                         ) : null}
                         {r.statut === "CORRIGE" && r.feedback ? (
                           <div className="mt-2 rounded-lg border bg-muted/40 p-3 text-sm">
                             <div className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Retour du mentor
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> {t("Retour du mentor")}
                               {r.dateCorrection ? ` · ${formatDateTime(r.dateCorrection)}` : ""}
                             </div>
                             {r.feedback}
@@ -273,7 +275,7 @@ function Rendus() {
                       </div>
                       {isMentor && r.statut === "SOUMIS" && (
                         <Button size="sm" onClick={() => openCorrection(r)}>
-                          Corriger
+                          {t("Corriger")}
                         </Button>
                       )}
                     </li>
@@ -289,29 +291,29 @@ function Rendus() {
       <Dialog open={showSubmit} onOpenChange={setShowSubmit}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Soumettre un rendu</DialogTitle>
-            <DialogDescription>Ton mentor sera notifié et corrigera ton travail.</DialogDescription>
+            <DialogTitle>{t("Soumettre un rendu")}</DialogTitle>
+            <DialogDescription>{t("Ton mentor sera notifié et corrigera ton travail.")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="r-titre">Titre *</Label>
+              <Label htmlFor="r-titre">{t("Titre *")}</Label>
               <Input
                 id="r-titre"
                 value={sTitre}
                 onChange={(e) => setSTitre(e.target.value)}
-                placeholder="Ex. Exercice 2 — Structures de données"
+                placeholder={t("Ex. Exercice 2 — Structures de données")}
               />
             </div>
             {consignes.length > 0 && (
               <div className="grid gap-1.5">
-                <Label htmlFor="r-consigne">Lier à une consigne (optionnel)</Label>
+                <Label htmlFor="r-consigne">{t("Lier à une consigne (optionnel)")}</Label>
                 <select
                   id="r-consigne"
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
                   value={sConsigneId}
                   onChange={(e) => setSConsigneId(e.target.value)}
                 >
-                  <option value="">Aucune consigne</option>
+                  <option value="">{t("Aucune consigne")}</option>
                   {consignes.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.titre}
@@ -321,7 +323,7 @@ function Rendus() {
               </div>
             )}
             <div className="grid gap-1.5">
-              <Label htmlFor="r-lien">Lien du travail (optionnel)</Label>
+              <Label htmlFor="r-lien">{t("Lien du travail (optionnel)")}</Label>
               <Input
                 id="r-lien"
                 type="url"
@@ -331,23 +333,23 @@ function Rendus() {
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="r-desc">Description (optionnel)</Label>
+              <Label htmlFor="r-desc">{t("Description (optionnel)")}</Label>
               <Textarea
                 id="r-desc"
                 rows={3}
                 value={sDescription}
                 onChange={(e) => setSDescription(e.target.value)}
-                placeholder="Décris brièvement ce que tu as fait…"
+                placeholder={t("Décris brièvement ce que tu as fait…")}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowSubmit(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button onClick={handleSubmit} disabled={saving}>
               {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-              Soumettre
+              {t("Soumettre")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -357,15 +359,15 @@ function Rendus() {
       <Dialog open={correction !== null} onOpenChange={(o) => !o && setCorrection(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Corriger — {correction?.titre}</DialogTitle>
+            <DialogTitle>{t("Corriger")} — {correction?.titre}</DialogTitle>
             <DialogDescription>
-              {correction?.apprenantNom} · soumis le{" "}
+              {correction?.apprenantNom} · {t("soumis le")}{" "}
               {correction ? formatDateTime(correction.dateSoumission) : ""}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="c-note">Note / 20 *</Label>
+              <Label htmlFor="c-note">{t("Note / 20 *")}</Label>
               <Input
                 id="c-note"
                 type="number"
@@ -377,23 +379,23 @@ function Rendus() {
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="c-feedback">Retour (optionnel)</Label>
+              <Label htmlFor="c-feedback">{t("Retour (optionnel)")}</Label>
               <Textarea
                 id="c-feedback"
                 rows={4}
                 value={cFeedback}
                 onChange={(e) => setCFeedback(e.target.value)}
-                placeholder="Points forts, points à améliorer…"
+                placeholder={t("Points forts, points à améliorer…")}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCorrection(null)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button onClick={handleCorriger} disabled={corrigeSaving}>
               {corrigeSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-              Valider la correction
+              {t("Valider la correction")}
             </Button>
           </DialogFooter>
         </DialogContent>

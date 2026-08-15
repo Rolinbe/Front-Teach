@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { listForumPosts, createForumPost, ForumApiError, type ForumPost } from "@/api/forum";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { MessageCircle, MessageSquarePlus, Plus, ThumbsUp } from "lucide-react";
 
 export const Route = createFileRoute("/app/forum")({
@@ -32,6 +33,7 @@ function initials(prenom?: string, nom?: string): string {
 }
 
 function Forum() {
+  const { t } = useI18n();
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,7 @@ function Forum() {
       setPosts(data.posts ?? []);
       setError(null);
     } catch (err: any) {
-      setError(err instanceof ForumApiError ? err.message : "Impossible de charger le forum.");
+      setError(err instanceof ForumApiError ? err.message : t("Impossible de charger le forum."));
     } finally {
       setLoading(false);
     }
@@ -61,11 +63,11 @@ function Forum() {
 
   async function handleCreate() {
     if (!titre.trim() || titre.trim().length < 3) {
-      toast.error("Le titre doit contenir au moins 3 caractères.");
+      toast.error(t("Le titre doit contenir au moins 3 caractères."));
       return;
     }
     if (!contenu.trim() || contenu.trim().length < 5) {
-      toast.error("Le contenu doit contenir au moins 5 caractères.");
+      toast.error(t("Le contenu doit contenir au moins 5 caractères."));
       return;
     }
     setSubmitting(true);
@@ -78,14 +80,14 @@ function Forum() {
           .map((t) => t.trim())
           .filter(Boolean),
       });
-      toast.success("Post publié dans le Club TEACH !");
+      toast.success(t("Post publié dans le Club TEACH !"));
       setOpen(false);
       setTitre("");
       setContenu("");
       setTags("");
       load();
     } catch (err: any) {
-      toast.error(err instanceof ForumApiError ? err.message : "Erreur lors de la publication.");
+      toast.error(err instanceof ForumApiError ? err.message : t("Erreur lors de la publication."));
     } finally {
       setSubmitting(false);
     }
@@ -94,11 +96,11 @@ function Forum() {
   return (
     <>
       <PageHeader
-        titre="Forum Club TEACH"
-        description="Échange avec la communauté : questions, conseils et projets."
+        titre={t("Forum Club TEACH")}
+        description={t("Échange avec la communauté : questions, conseils et projets.")}
         action={
           <Button onClick={() => setOpen(true)} className="gap-1.5">
-            <Plus className="h-4 w-4" /> Nouveau post
+            <Plus className="h-4 w-4" /> {t("Nouveau post")}
           </Button>
         }
       />
@@ -117,9 +119,9 @@ function Forum() {
         <Card>
           <CardContent className="flex flex-col items-center gap-2 p-10 text-center">
             <MessageCircle className="h-10 w-10 text-muted-foreground" />
-            <p className="text-sm font-medium">Aucun post pour le moment</p>
+            <p className="text-sm font-medium">{t("Aucun post pour le moment")}</p>
             <p className="text-sm text-muted-foreground">
-              Sois le premier à lancer une discussion !
+              {t("Sois le premier à lancer une discussion !")}
             </p>
           </CardContent>
         </Card>
@@ -138,14 +140,14 @@ function Forum() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate font-semibold">{post.titre}</h3>
-                        {post.modere && <Badge variant="secondary">Modéré</Badge>}
+                        {post.modere && <Badge variant="secondary">{t("Modéré")}</Badge>}
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                         {post.contenu}
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                         <span className="font-medium text-foreground">
-                          {post.auteur ? `${post.auteur.prenom} ${post.auteur.nom}` : "Anonyme"}
+                          {post.auteur ? `${post.auteur.prenom} ${post.auteur.nom}` : t("Anonyme")}
                         </span>
                         <span>{formatDate(post.createdAt)}</span>
                         <span className="inline-flex items-center gap-1">
@@ -174,36 +176,36 @@ function Forum() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nouveau post</DialogTitle>
+            <DialogTitle>{t("Nouveau post")}</DialogTitle>
             <DialogDescription>
-              Partage une question, un conseil ou ton expérience avec le Club TEACH.
+              {t("Partage une question, un conseil ou ton expérience avec le Club TEACH.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="post-titre">Titre</Label>
+              <Label htmlFor="post-titre">{t("Titre")}</Label>
               <Input
                 id="post-titre"
-                placeholder="Ex : Comment débuter sur le freelancing ?"
+                placeholder={t("Ex : Comment débuter sur le freelancing ?")}
                 value={titre}
                 onChange={(e) => setTitre(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="post-contenu">Contenu</Label>
+              <Label htmlFor="post-contenu">{t("Contenu")}</Label>
               <Textarea
                 id="post-contenu"
                 rows={5}
-                placeholder="Décris ton sujet en détail…"
+                placeholder={t("Décris ton sujet en détail…")}
                 value={contenu}
                 onChange={(e) => setContenu(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="post-tags">Tags (séparés par des virgules)</Label>
+              <Label htmlFor="post-tags">{t("Tags (séparés par des virgules)")}</Label>
               <Input
                 id="post-tags"
-                placeholder="freelance, projet, aide"
+                placeholder={t("freelance, projet, aide")}
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
               />
@@ -211,10 +213,10 @@ function Forum() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button onClick={handleCreate} disabled={submitting}>
-              {submitting ? "Publication…" : "Publier"}
+              {submitting ? t("Publication…") : t("Publier")}
             </Button>
           </DialogFooter>
         </DialogContent>

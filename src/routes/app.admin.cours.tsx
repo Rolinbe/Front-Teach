@@ -51,6 +51,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { useState, useEffect, useCallback } from "react";
 import {
   listFormationsSummary,
@@ -174,6 +175,7 @@ interface CreateCoursDialogProps {
 }
 
 function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDialogProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -199,15 +201,15 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
-      toast.error("Titre trop court (min. 3 caractères)");
+      toast.error(t("Titre trop court (min. 3 caractères)"));
       return;
     }
     if (!form.ordre || Number(form.ordre) < 1) {
-      toast.error("L'ordre doit être ≥ 1");
+      toast.error(t("L'ordre doit être ≥ 1"));
       return;
     }
     if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) {
-      toast.error("Durée invalide");
+      toast.error(t("Durée invalide"));
       return;
     }
 
@@ -223,12 +225,12 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
         typeCours: form.typeCours,
         estGratuit: form.estGratuit,
       });
-      toast.success("Cours créé avec succès");
+      toast.success(t("Cours créé avec succès"));
       setOpen(false);
       reset();
       onCreated();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la création");
+      toast.error(err.message || t("Erreur lors de la création"));
     } finally {
       setSubmitting(false);
     }
@@ -238,24 +240,25 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1.5 h-8">
-          <Plus className="h-3.5 w-3.5" /> Ajouter un cours
+          <Plus className="h-3.5 w-3.5" /> {t("Ajouter un cours")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Nouveau cours</DialogTitle>
+          <DialogTitle>{t("Nouveau cours")}</DialogTitle>
           <DialogDescription>
-            Dans le module : <span className="font-medium text-foreground">{moduleTitre}</span>
+            {t("Dans le module : ")}
+            <span className="font-medium text-foreground">{moduleTitre}</span>
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>
-              Titre <span className="text-destructive">*</span>
+              {t("Titre")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ex. : Introduction à Node.js"
+              placeholder={t("Ex. : Introduction à Node.js")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -264,7 +267,7 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Ordre <span className="text-destructive">*</span>
+                {t("Ordre")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -276,7 +279,7 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
             </div>
             <div className="space-y-1.5">
               <Label>
-                Durée (min) <span className="text-destructive">*</span>
+                {t("Durée (min)")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -289,7 +292,7 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
             </div>
             <div className="space-y-1.5">
               <Label>
-                Type <span className="text-destructive">*</span>
+                {t("Type")} <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={form.typeCours}
@@ -299,10 +302,10 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="THEORIQUE">Théorique</SelectItem>
-                  <SelectItem value="PRATIQUE">Pratique</SelectItem>
-                  <SelectItem value="QUIZ">Quiz</SelectItem>
-                  <SelectItem value="PROJET">Projet</SelectItem>
+                  <SelectItem value="THEORIQUE">{t("Théorique")}</SelectItem>
+                  <SelectItem value="PRATIQUE">{t("Pratique")}</SelectItem>
+                  <SelectItem value="QUIZ">{t("Quiz")}</SelectItem>
+                  <SelectItem value="PROJET">{t("Projet")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -310,20 +313,20 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
 
           <div className="space-y-1.5">
             <Label>
-              Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span>
+              {t("Résumé")} <span className="text-muted-foreground text-xs">{t("(visible dans la liste)")}</span>
             </Label>
             <Input
-              placeholder="Aperçu court du cours"
+              placeholder={t("Aperçu court du cours")}
               value={form.resume}
               onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={3}
-              placeholder="Description détaillée..."
+              placeholder={t("Description détaillée...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -338,18 +341,18 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
               className="h-4 w-4 rounded border-input accent-primary"
             />
             <Label htmlFor="estGratuit" className="cursor-pointer font-normal">
-              Cours gratuit (accessible sans abonnement)
+              {t("Cours gratuit (accessible sans abonnement)")}
             </Label>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            Créer le cours
+            {t("Créer le cours")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -368,6 +371,7 @@ interface CreateSupportDialogProps {
 }
 
 function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDialogProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -395,15 +399,15 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
-      toast.error("Titre trop court (min. 3 caractères)");
+      toast.error(t("Titre trop court (min. 3 caractères)"));
       return;
     }
     if (!form.ordre || Number(form.ordre) < 1) {
-      toast.error("L'ordre doit être ≥ 1");
+      toast.error(t("L'ordre doit être ≥ 1"));
       return;
     }
     if (!file) {
-      toast.error("Un fichier est requis");
+      toast.error(t("Un fichier est requis"));
       return;
     }
 
@@ -425,7 +429,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
         mimeType: uploaded.mimeType,
       });
 
-      toast.success("Support ajouté avec succès");
+      toast.success(t("Support ajouté avec succès"));
       setOpen(false);
       reset();
       onCreated();
@@ -433,7 +437,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
       if (err instanceof CloudinaryError) {
         toast.error(`Échec de l'upload : ${err.message}`);
       } else {
-        toast.error(err.message || "Erreur lors de l'ajout");
+        toast.error(err.message || t("Erreur lors de l'ajout"));
       }
     } finally {
       setSubmitting(false);
@@ -447,24 +451,25 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1.5 h-7 text-xs">
-          <Plus className="h-3 w-3" /> Support
+          <Plus className="h-3 w-3" /> {t("Support")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Nouveau support</DialogTitle>
+          <DialogTitle>{t("Nouveau support")}</DialogTitle>
           <DialogDescription>
-            Pour le cours : <span className="font-medium text-foreground">{coursTitre}</span>
+            {t("Pour le cours : ")}
+            <span className="font-medium text-foreground">{coursTitre}</span>
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>
-              Titre <span className="text-destructive">*</span>
+              {t("Titre")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ex. : Vidéo d'introduction"
+              placeholder={t("Ex. : Vidéo d'introduction")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -473,25 +478,25 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Type <span className="text-destructive">*</span>
+                {t("Type")} <span className="text-destructive">*</span>
               </Label>
               <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="VIDEO">Vidéo</SelectItem>
-                  <SelectItem value="PDF">PDF</SelectItem>
-                  <SelectItem value="AUDIO">Audio</SelectItem>
-                  <SelectItem value="SLIDES">Slides</SelectItem>
-                  <SelectItem value="TEXTE">Texte</SelectItem>
-                  <SelectItem value="EXERCICE_PRATIQUE">Exercice</SelectItem>
+                  <SelectItem value="VIDEO">{t("Vidéo")}</SelectItem>
+                  <SelectItem value="PDF">{t("PDF")}</SelectItem>
+                  <SelectItem value="AUDIO">{t("Audio")}</SelectItem>
+                  <SelectItem value="SLIDES">{t("Slides")}</SelectItem>
+                  <SelectItem value="TEXTE">{t("Texte")}</SelectItem>
+                  <SelectItem value="EXERCICE_PRATIQUE">{t("Exercice")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>
-                Ordre <span className="text-destructive">*</span>
+                {t("Ordre")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -502,7 +507,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Accès</Label>
+              <Label>{t("Accès")}</Label>
               <Select
                 value={form.accessLevel}
                 onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}
@@ -511,9 +516,9 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="FREE">Gratuit</SelectItem>
-                  <SelectItem value="PREMIUM">Premium</SelectItem>
-                  <SelectItem value="VIP">VIP</SelectItem>
+                  <SelectItem value="FREE">{t("Gratuit")}</SelectItem>
+                  <SelectItem value="PREMIUM">{t("Premium")}</SelectItem>
+                  <SelectItem value="VIP">{t("VIP")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -522,13 +527,13 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           {needsDuree && (
             <div className="space-y-1.5">
               <Label>
-                Durée (secondes)
+                {t("Durée (secondes)")}
                 {form.type === "VIDEO" && <span className="text-destructive"> *</span>}
               </Label>
               <Input
                 type="number"
                 min={1}
-                placeholder="Ex. : 600 pour 10 minutes"
+                placeholder={t("Ex. : 600 pour 10 minutes")}
                 value={form.dureeSecondes}
                 onChange={(e) => setForm((f) => ({ ...f, dureeSecondes: e.target.value }))}
               />
@@ -536,10 +541,10 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           )}
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={2}
-              placeholder="Description optionnelle..."
+              placeholder={t("Description optionnelle...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -547,7 +552,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 
           <div className="space-y-1.5">
             <Label>
-              Fichier <span className="text-destructive">*</span>
+              {t("Fichier")} <span className="text-destructive">*</span>
             </Label>
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
@@ -581,13 +586,13 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
                   <p className="text-xs text-muted-foreground">
                     {(file.size / 1024 / 1024).toFixed(2)} Mo
                   </p>
-                  <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
+                  <p className="text-xs text-muted-foreground">{t("(cliquer pour changer)")}</p>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Cliquer pour choisir un fichier</p>
+                  <p className="text-sm text-muted-foreground">{t("Cliquer pour choisir un fichier")}</p>
                   <p className="text-xs text-muted-foreground/60">
-                    Stockage Cloudinary — vidéos, PDF, audio, slides
+                    {t("Stockage Cloudinary — vidéos, PDF, audio, slides")}
                   </p>
                 </div>
               )}
@@ -608,13 +613,13 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             {uploadProgress !== null && uploadProgress < 100
               ? `Upload... ${uploadProgress}%`
-              : "Ajouter"}
+              : t("Ajouter")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -632,6 +637,7 @@ interface EditCoursDialogProps {
 }
 
 function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -660,15 +666,15 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
-      toast.error("Titre trop court (min. 3 caractères)");
+      toast.error(t("Titre trop court (min. 3 caractères)"));
       return;
     }
     if (!form.ordre || Number(form.ordre) < 1) {
-      toast.error("L'ordre doit être ≥ 1");
+      toast.error(t("L'ordre doit être ≥ 1"));
       return;
     }
     if (!form.dureeMinutes || Number(form.dureeMinutes) < 1) {
-      toast.error("Durée invalide");
+      toast.error(t("Durée invalide"));
       return;
     }
 
@@ -683,11 +689,11 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
         typeCours: form.typeCours,
         estGratuit: form.estGratuit,
       });
-      toast.success("Cours mis à jour avec succès");
+      toast.success(t("Cours mis à jour avec succès"));
       setOpen(false);
       onSaved();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la mise à jour");
+      toast.error(err.message || t("Erreur lors de la mise à jour"));
     } finally {
       setSubmitting(false);
     }
@@ -696,25 +702,26 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="icon" variant="ghost" className="h-7 w-7" title="Modifier le cours">
+        <Button size="icon" variant="ghost" className="h-7 w-7" title={t("Modifier le cours")}>
           <Pencil className="h-3.5 w-3.5" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Modifier le cours</DialogTitle>
+          <DialogTitle>{t("Modifier le cours")}</DialogTitle>
           <DialogDescription>
-            Dans le module : <span className="font-medium text-foreground">{cours.titre}</span>
+            {t("Dans le module : ")}
+            <span className="font-medium text-foreground">{cours.titre}</span>
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>
-              Titre <span className="text-destructive">*</span>
+              {t("Titre")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ex. : Introduction à Node.js"
+              placeholder={t("Ex. : Introduction à Node.js")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -723,7 +730,7 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Ordre <span className="text-destructive">*</span>
+                {t("Ordre")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -735,7 +742,7 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
             </div>
             <div className="space-y-1.5">
               <Label>
-                Durée (min) <span className="text-destructive">*</span>
+                {t("Durée (min)")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -748,7 +755,7 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
             </div>
             <div className="space-y-1.5">
               <Label>
-                Type <span className="text-destructive">*</span>
+                {t("Type")} <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={form.typeCours}
@@ -758,10 +765,10 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="THEORIQUE">Théorique</SelectItem>
-                  <SelectItem value="PRATIQUE">Pratique</SelectItem>
-                  <SelectItem value="QUIZ">Quiz</SelectItem>
-                  <SelectItem value="PROJET">Projet</SelectItem>
+                  <SelectItem value="THEORIQUE">{t("Théorique")}</SelectItem>
+                  <SelectItem value="PRATIQUE">{t("Pratique")}</SelectItem>
+                  <SelectItem value="QUIZ">{t("Quiz")}</SelectItem>
+                  <SelectItem value="PROJET">{t("Projet")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -769,20 +776,20 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
 
           <div className="space-y-1.5">
             <Label>
-              Résumé <span className="text-muted-foreground text-xs">(visible dans la liste)</span>
+              {t("Résumé")} <span className="text-muted-foreground text-xs">{t("(visible dans la liste)")}</span>
             </Label>
             <Input
-              placeholder="Aperçu court du cours"
+              placeholder={t("Aperçu court du cours")}
               value={form.resume}
               onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={3}
-              placeholder="Description détaillée..."
+              placeholder={t("Description détaillée...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -797,18 +804,18 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
               className="h-4 w-4 rounded border-input accent-primary"
             />
             <Label htmlFor={`edit-estGratuit-${cours.id}`} className="cursor-pointer font-normal">
-              Cours gratuit (accessible sans abonnement)
+              {t("Cours gratuit (accessible sans abonnement)")}
             </Label>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            Enregistrer
+            {t("Enregistrer")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -826,6 +833,7 @@ interface DeleteCoursButtonProps {
 }
 
 function DeleteCoursButton({ cours, onDeleted }: DeleteCoursButtonProps) {
+  const { t } = useI18n();
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
@@ -835,10 +843,10 @@ function DeleteCoursButton({ cours, onDeleted }: DeleteCoursButtonProps) {
     setDeleting(true);
     try {
       await deleteCours(cours.id);
-      toast.success("Cours supprimé");
+      toast.success(t("Cours supprimé"));
       onDeleted();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la suppression");
+      toast.error(err.message || t("Erreur lors de la suppression"));
     } finally {
       setDeleting(false);
     }
@@ -849,7 +857,7 @@ function DeleteCoursButton({ cours, onDeleted }: DeleteCoursButtonProps) {
       size="icon"
       variant="ghost"
       className="h-7 w-7 text-destructive hover:text-destructive"
-      title="Supprimer le cours"
+      title={t("Supprimer le cours")}
       onClick={handleDelete}
       disabled={deleting}
     >
@@ -872,6 +880,7 @@ interface EditSupportDialogProps {
 }
 
 function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -894,11 +903,11 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
-      toast.error("Titre trop court (min. 3 caractères)");
+      toast.error(t("Titre trop court (min. 3 caractères)"));
       return;
     }
     if (!form.ordre || Number(form.ordre) < 1) {
-      toast.error("L'ordre doit être ≥ 1");
+      toast.error(t("L'ordre doit être ≥ 1"));
       return;
     }
 
@@ -910,11 +919,11 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
         ordre: Number(form.ordre),
         accessLevel: form.accessLevel,
       });
-      toast.success("Support mis à jour avec succès");
+      toast.success(t("Support mis à jour avec succès"));
       setOpen(false);
       onSaved();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la mise à jour");
+      toast.error(err.message || t("Erreur lors de la mise à jour"));
     } finally {
       setSubmitting(false);
     }
@@ -923,25 +932,25 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="icon" variant="ghost" className="h-7 w-7" title="Modifier le support">
+        <Button size="icon" variant="ghost" className="h-7 w-7" title={t("Modifier le support")}>
           <Pencil className="h-3.5 w-3.5" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Modifier le support</DialogTitle>
+          <DialogTitle>{t("Modifier le support")}</DialogTitle>
           <DialogDescription>
-            {support.titre} — {TYPE_SUPPORT_CONFIG[support.type]?.label ?? support.type}
+            {support.titre} — {t(TYPE_SUPPORT_CONFIG[support.type]?.label ?? support.type)}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>
-              Titre <span className="text-destructive">*</span>
+              {t("Titre")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ex. : Vidéo d'introduction"
+              placeholder={t("Ex. : Vidéo d'introduction")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -950,7 +959,7 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Ordre <span className="text-destructive">*</span>
+                {t("Ordre")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -961,7 +970,7 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Accès</Label>
+              <Label>{t("Accès")}</Label>
               <Select
                 value={form.accessLevel}
                 onValueChange={(v) => setForm((f) => ({ ...f, accessLevel: v }))}
@@ -970,19 +979,19 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="FREE">Gratuit</SelectItem>
-                  <SelectItem value="PREMIUM">Premium</SelectItem>
-                  <SelectItem value="VIP">VIP</SelectItem>
+                  <SelectItem value="FREE">{t("Gratuit")}</SelectItem>
+                  <SelectItem value="PREMIUM">{t("Premium")}</SelectItem>
+                  <SelectItem value="VIP">{t("VIP")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={2}
-              placeholder="Description optionnelle..."
+              placeholder={t("Description optionnelle...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -991,11 +1000,11 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            Enregistrer
+            {t("Enregistrer")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1013,6 +1022,7 @@ interface DeleteSupportButtonProps {
 }
 
 function DeleteSupportButton({ support, onDeleted }: DeleteSupportButtonProps) {
+  const { t } = useI18n();
   const [deleting, setDeleting] = useState(false);
   const published = support.status === "PUBLIE";
 
@@ -1023,10 +1033,10 @@ function DeleteSupportButton({ support, onDeleted }: DeleteSupportButtonProps) {
     setDeleting(true);
     try {
       await deleteSupport(support.id);
-      toast.success("Support supprimé");
+      toast.success(t("Support supprimé"));
       onDeleted();
     } catch (err: any) {
-      toast.error(err.message || "Erreur lors de la suppression");
+      toast.error(err.message || t("Erreur lors de la suppression"));
     } finally {
       setDeleting(false);
     }
@@ -1037,7 +1047,9 @@ function DeleteSupportButton({ support, onDeleted }: DeleteSupportButtonProps) {
       size="icon"
       variant="ghost"
       className="h-7 w-7 text-destructive hover:text-destructive"
-      title={published ? "Un support publié doit d'abord être archivé" : "Supprimer le support"}
+      title={
+        published ? t("Un support publié doit d'abord être archivé") : t("Supprimer le support")
+      }
       onClick={handleDelete}
       disabled={deleting || published}
     >
@@ -1061,6 +1073,7 @@ function SupportCard({
   support: Support;
   onChanged?: () => void;
 }) {
+  const { t } = useI18n();
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const cfg = TYPE_SUPPORT_CONFIG[support.type] ?? {
@@ -1087,7 +1100,7 @@ function SupportCard({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{support.titre}</p>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-xs text-muted-foreground">{cfg.label}</span>
+            <span className="text-xs text-muted-foreground">{t(cfg.label)}</span>
             {support.dureeSecondes && (
               <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                 <Clock className="h-2.5 w-2.5" />
@@ -1105,7 +1118,7 @@ function SupportCard({
           {previewable ? (
             <button
               type="button"
-              title="Visualiser le document"
+              title={t("Visualiser le document")}
               onClick={() => setPreviewOpen(true)}
               className="text-muted-foreground hover:text-primary transition-colors"
             >
@@ -1116,24 +1129,24 @@ function SupportCard({
               href={support.urlFichier}
               target="_blank"
               rel="noreferrer"
-              title="Ouvrir le document"
+              title={t("Ouvrir le document")}
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           )}
           {support.isOfflineAllowed ? (
-            <span title="Disponible hors ligne" className="text-muted-foreground">
+            <span title={t("Disponible hors ligne")} className="text-muted-foreground">
               <Unlock className="h-3.5 w-3.5" />
             </span>
           ) : (
-            <span title="Non disponible hors ligne" className="text-muted-foreground/40">
+            <span title={t("Non disponible hors ligne")} className="text-muted-foreground/40">
               <Lock className="h-3.5 w-3.5" />
             </span>
           )}
           <Badge variant="outline" className={`text-xs gap-1 ${accessCfg.color}`}>
             {accessCfg.icon}
-            {accessCfg.label}
+            {t(accessCfg.label)}
           </Badge>
           {onChanged && (
             <>
@@ -1164,6 +1177,7 @@ interface ModuleCoursProps {
 }
 
 function ModuleCours({ module }: ModuleCoursProps) {
+  const { t } = useI18n();
   const [cours, setCours] = useState<Cours[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1229,7 +1243,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
   if (loading)
     return (
       <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Chargement des cours...
+        <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des cours...")}
       </div>
     );
 
@@ -1249,8 +1263,8 @@ function ModuleCours({ module }: ModuleCoursProps) {
 
       {cours.length === 0 ? (
         <div className="rounded-md border border-dashed py-6 text-center">
-          <p className="text-sm text-muted-foreground">Aucun cours dans ce module.</p>
-          <p className="text-xs text-muted-foreground mt-1">Ajoutez un premier cours ci-dessus.</p>
+          <p className="text-sm text-muted-foreground">{t("Aucun cours dans ce module.")}</p>
+          <p className="text-xs text-muted-foreground mt-1">{t("Ajoutez un premier cours ci-dessus.")}</p>
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -1290,12 +1304,12 @@ function ModuleCours({ module }: ModuleCoursProps) {
                             variant="outline"
                             className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
                           >
-                            <Gift className="h-2.5 w-2.5" /> Gratuit
+                            <Gift className="h-2.5 w-2.5" /> {t("Gratuit")}
                           </Badge>
                         )}
                         <Badge variant="outline" className={`text-xs gap-1 ${typeCfg.color}`}>
                           {typeCfg.icon}
-                          {typeCfg.label}
+                          {t(typeCfg.label)}
                         </Badge>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Clock className="h-3 w-3" />
@@ -1319,7 +1333,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
                     <div className="border-t bg-muted/10 px-3 py-3 space-y-2">
                       <div className="flex items-center justify-between mb-2">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                          Supports
+                          {t("Supports")}
                         </p>
                         <CreateSupportDialog
                           coursId={c.id}
@@ -1330,7 +1344,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
 
                       {loadingSupportsId === c.id ? (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement...
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Chargement...")}
                         </div>
                       ) : supports && supports.length > 0 ? (
                         <div className="space-y-1.5">
@@ -1346,7 +1360,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
                         </div>
                       ) : (
                         <div className="rounded-md border border-dashed py-4 text-center">
-                          <p className="text-xs text-muted-foreground">Aucun support attaché.</p>
+                          <p className="text-xs text-muted-foreground">{t("Aucun support attaché.")}</p>
                         </div>
                       )}
                     </div>
@@ -1365,6 +1379,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
 // ─────────────────────────────────────────────
 
 function AdminCours() {
+  const { t } = useI18n();
   const [formations, setFormations] = useState<FormationSummary[]>([]);
   const [loadingFormations, setLoadingFormations] = useState(true);
   const [selectedFormationId, setSelectedFormationId] = useState<string | null>(null);
@@ -1381,7 +1396,7 @@ function AdminCours() {
         const data = await listFormationsSummary();
         setFormations(data);
       } catch {
-        toast.error("Impossible de charger les formations");
+        toast.error(t("Impossible de charger les formations"));
       } finally {
         setLoadingFormations(false);
       }
@@ -1416,8 +1431,8 @@ function AdminCours() {
   return (
     <>
       <PageHeader
-        titre="Cours & Supports"
-        description="Gérez les cours et leurs supports pédagogiques par formation."
+        titre={t("Cours & Supports")}
+        description={t("Gérez les cours et leurs supports pédagogiques par formation.")}
       />
 
       {/* ── Sélecteur de formation ── */}
@@ -1431,10 +1446,10 @@ function AdminCours() {
             <SelectTrigger className="h-10">
               {loadingFormations ? (
                 <span className="flex items-center gap-2 text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Chargement...
+                  <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement...")}
                 </span>
               ) : (
-                <SelectValue placeholder="Choisir une formation..." />
+                <SelectValue placeholder={t("Choisir une formation...")} />
               )}
             </SelectTrigger>
             <SelectContent>
@@ -1444,7 +1459,7 @@ function AdminCours() {
                     <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="truncate">{f.titre}</span>
                     <Badge variant="secondary" className="text-xs shrink-0">
-                      {f.volet === "FREELANCE" ? "Freelance" : "Business"}
+                      {f.volet === "FREELANCE" ? t("Freelance") : t("Business")}
                     </Badge>
                   </span>
                 </SelectItem>
@@ -1468,9 +1483,9 @@ function AdminCours() {
       {!selectedFormationId && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-24 text-center">
           <BookOpen className="h-10 w-10 text-muted-foreground/40 mb-3" />
-          <p className="text-sm font-medium text-muted-foreground">Sélectionnez une formation</p>
+          <p className="text-sm font-medium text-muted-foreground">{t("Sélectionnez une formation")}</p>
           <p className="text-xs text-muted-foreground/70 mt-1">
-            Les modules et leurs cours s'afficheront ici.
+            {t("Les modules et leurs cours s'afficheront ici.")}
           </p>
         </div>
       )}
@@ -1478,7 +1493,7 @@ function AdminCours() {
       {/* ── Chargement des modules ── */}
       {selectedFormationId && loadingModules && (
         <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement des modules...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement des modules...")}
         </div>
       )}
 
@@ -1495,10 +1510,10 @@ function AdminCours() {
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
           <Layers className="h-8 w-8 text-muted-foreground/40 mb-3" />
           <p className="text-sm font-medium text-muted-foreground">
-            Aucun module dans cette formation
+            {t("Aucun module dans cette formation")}
           </p>
           <p className="text-xs text-muted-foreground/70 mt-1">
-            Créez d'abord des modules depuis la page Formations.
+            {t("Créez d'abord des modules depuis la page Formations.")}
           </p>
         </div>
       )}
@@ -1532,7 +1547,7 @@ function AdminCours() {
                         variant="outline"
                         className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
                       >
-                        Gratuit
+                        {t("Gratuit")}
                       </Badge>
                     )}
                   </div>

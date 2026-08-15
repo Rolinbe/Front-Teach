@@ -8,6 +8,7 @@ import { listFeedbacks, type CoachFeedback } from "@/api/coach";
 import { formatDateTime } from "@/lib/format";
 import { toast } from "sonner";
 import { MessageSquare } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/mentor/feedback")({
   head: () => ({ meta: [{ title: "Feedback — Teach" }] }),
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/app/mentor/feedback")({
 function FeedbackPage() {
   const [feedbacks, setFeedbacks] = useState<CoachFeedback[]>([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useI18n();
 
   useEffect(() => {
     let cancelled = false;
@@ -26,7 +28,7 @@ function FeedbackPage() {
         if (!cancelled) setFeedbacks(data);
       })
       .catch((err) => {
-        if (!cancelled) toast.error(err.message || "Erreur lors du chargement des retours");
+        if (!cancelled) toast.error(err.message || t("Erreur lors du chargement des retours"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -39,16 +41,18 @@ function FeedbackPage() {
   return (
     <>
       <PageHeader
-        titre="Retours envoyés"
-        description="Historique des retours personnalisés adressés à vos apprenants."
+        titre={t("Retours envoyés")}
+        description={t("Historique des retours personnalisés adressés à vos apprenants.")}
       />
       <Card>
         <CardContent className="p-0">
-          {loading && <p className="p-6 text-center text-sm text-muted-foreground">Chargement…</p>}
+          {loading && <p className="p-6 text-center text-sm text-muted-foreground">{t("Chargement…")}</p>}
           {!loading && feedbacks.length === 0 && (
             <div className="flex flex-col items-center gap-2 p-10 text-center">
               <MessageSquare className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Aucun retour envoyé pour l'instant.</p>
+              <p className="text-sm text-muted-foreground">
+                {t("Aucun retour envoyé pour l'instant.")}
+              </p>
             </div>
           )}
           {!loading && feedbacks.length > 0 && (
@@ -76,7 +80,7 @@ function FeedbackPage() {
                   </div>
                   <Button asChild size="sm" variant="outline">
                     <Link to="/app/mentor/apprenants/$id" params={{ id: f.apprenantId }}>
-                      Voir l'apprenant
+                      {t("Voir l'apprenant")}
                     </Link>
                   </Button>
                 </li>

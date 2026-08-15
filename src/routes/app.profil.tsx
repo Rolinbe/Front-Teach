@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import {
   Camera,
   Calendar,
@@ -98,6 +99,7 @@ function InfoRow({
 }
 
 function Profil() {
+  const { t } = useI18n();
   const { user, userName, setUser } = useRole();
   const initials = userName
     .split(" ")
@@ -140,7 +142,7 @@ function Profil() {
         setTelephone(data.telephone ?? "");
         setAdresse(data.adresse ?? "");
       } catch (err: any) {
-        if (mounted) setLoadError(err.message || "Impossible de charger le profil.");
+        if (mounted) setLoadError(err.message || t("Impossible de charger le profil."));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -160,10 +162,10 @@ function Profil() {
       const updated = await updateProfile({ prenom, nom, email, telephone, adresse });
       setProfile((prev) => (prev ? { ...prev, ...updated } : updated));
       syncSession(updated);
-      toast.success("Profil mis à jour avec succès.");
+      toast.success(t("Profil mis à jour avec succès."));
     } catch (err: any) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Erreur lors de la mise à jour du profil.",
+        err instanceof UsersApiError ? err.message : t("Erreur lors de la mise à jour du profil."),
       );
     } finally {
       setSavingInfo(false);
@@ -173,23 +175,23 @@ function Profil() {
   async function handleSavePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (newPassword.length < 6) {
-      toast.error("Le nouveau mot de passe doit contenir au moins 6 caractères.");
+      toast.error(t("Le nouveau mot de passe doit contenir au moins 6 caractères."));
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("La confirmation du mot de passe ne correspond pas.");
+      toast.error(t("La confirmation du mot de passe ne correspond pas."));
       return;
     }
     setSavingPassword(true);
     try {
       await updateProfile({ currentPassword, newPassword });
-      toast.success("Mot de passe modifié avec succès.");
+      toast.success(t("Mot de passe modifié avec succès."));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: any) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Erreur lors du changement de mot de passe.",
+        err instanceof UsersApiError ? err.message : t("Erreur lors du changement de mot de passe."),
       );
     } finally {
       setSavingPassword(false);
@@ -207,12 +209,12 @@ function Profil() {
       const updated = await updateProfile({ photoUrl: result.url });
       setProfile((prev) => (prev ? { ...prev, ...updated } : updated));
       syncSession(updated);
-      toast.success("Photo de profil mise à jour.");
+      toast.success(t("Photo de profil mise à jour."));
     } catch (err: any) {
       toast.error(
         err instanceof UsersApiError || err instanceof CloudinaryError
           ? err.message
-          : "Impossible de mettre à jour la photo.",
+          : t("Impossible de mettre à jour la photo."),
       );
     } finally {
       setUploadingPhoto(false);
@@ -241,11 +243,11 @@ function Profil() {
 
   return (
     <>
-      <PageHeader titre="Mon profil" description="Gère tes informations personnelles." />
+      <PageHeader titre={t("Mon profil")} description={t("Gère tes informations personnelles.")} />
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement du profil…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement du profil…")}
         </div>
       ) : loadError ? (
         <p className="text-sm text-destructive">{loadError}</p>
@@ -282,7 +284,7 @@ function Profil() {
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadingPhoto}
                     className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-background text-foreground shadow-md ring-2 ring-white/20 transition-transform hover:scale-105 disabled:opacity-60"
-                    aria-label="Changer la photo de profil"
+                    aria-label={t("Changer la photo de profil")}
                   >
                     {uploadingPhoto ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -309,7 +311,7 @@ function Profil() {
                       )}
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                      {statutInfo.label}
+                      {t(statutInfo.label)}
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-white/70">
@@ -319,7 +321,7 @@ function Profil() {
                   </p>
                   <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-white">
                     <Layers className="h-3.5 w-3.5" style={{ color: TEAL }} />
-                    Volet {voletLabel}
+                    {t("Volet")} {t(voletLabel)}
                   </span>
                 </div>
               </div>
@@ -328,11 +330,11 @@ function Profil() {
               <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
                 <HeroStat
                   icon={Calendar}
-                  label="Inscrit le"
+                  label={t("Inscrit le")}
                   value={profile?.createdAt ? formatDate(profile.createdAt) : "-"}
                 />
-                <HeroStat icon={Phone} label="Téléphone" value={profile?.telephone ?? "—"} />
-                <HeroStat icon={Star} label="Niveau" value={String(profile?.niveauGlobal ?? 0)} />
+                <HeroStat icon={Phone} label={t("Téléphone")} value={profile?.telephone ?? "—"} />
+                <HeroStat icon={Star} label={t("Niveau")} value={String(profile?.niveauGlobal ?? 0)} />
               </div>
             </div>
           </Card>
@@ -342,23 +344,23 @@ function Profil() {
             <Tabs defaultValue="infos" className="lg:col-span-2">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="infos" className="gap-2">
-                  <UserRound className="h-4 w-4" /> Informations
+                  <UserRound className="h-4 w-4" /> {t("Informations")}
                 </TabsTrigger>
                 <TabsTrigger value="securite" className="gap-2">
-                  <KeyRound className="h-4 w-4" /> Sécurité
+                  <KeyRound className="h-4 w-4" /> {t("Sécurité")}
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value="infos">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">Informations personnelles</CardTitle>
+                    <CardTitle className="text-base">{t("Informations personnelles")}</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-6">
                     <form className="space-y-4" onSubmit={handleSaveInfo}>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label htmlFor="prenom">Prénom</Label>
+                          <Label htmlFor="prenom">{t("Prénom")}</Label>
                           <Input
                             id="prenom"
                             value={prenom}
@@ -367,7 +369,7 @@ function Profil() {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="nom">Nom</Label>
+                          <Label htmlFor="nom">{t("Nom")}</Label>
                           <Input
                             id="nom"
                             value={nom}
@@ -377,7 +379,7 @@ function Profil() {
                         </div>
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="email">Email</Label>
+                        <Label htmlFor="email">{t("Email")}</Label>
                         <Input
                           id="email"
                           type="email"
@@ -388,7 +390,7 @@ function Profil() {
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                          <Label htmlFor="telephone">Téléphone</Label>
+                          <Label htmlFor="telephone">{t("Téléphone")}</Label>
                           <Input
                             id="telephone"
                             value={telephone}
@@ -396,7 +398,7 @@ function Profil() {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="adresse">Adresse</Label>
+                          <Label htmlFor="adresse">{t("Adresse")}</Label>
                           <Input
                             id="adresse"
                             value={adresse}
@@ -415,7 +417,7 @@ function Profil() {
                           ) : (
                             <Save className="mr-2 h-4 w-4" />
                           )}
-                          Enregistrer
+                          {t("Enregistrer")}
                         </Button>
                       </div>
                     </form>
@@ -426,12 +428,12 @@ function Profil() {
               <TabsContent value="securite">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">Changer le mot de passe</CardTitle>
+                    <CardTitle className="text-base">{t("Changer le mot de passe")}</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-6">
                     <form className="space-y-4" onSubmit={handleSavePassword}>
                       <div className="space-y-1.5">
-                        <Label htmlFor="currentPassword">Mot de passe actuel</Label>
+                        <Label htmlFor="currentPassword">{t("Mot de passe actuel")}</Label>
                         <Input
                           id="currentPassword"
                           type="password"
@@ -441,7 +443,7 @@ function Profil() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="newPassword">Nouveau mot de passe</Label>
+                        <Label htmlFor="newPassword">{t("Nouveau mot de passe")}</Label>
                         <Input
                           id="newPassword"
                           type="password"
@@ -451,7 +453,7 @@ function Profil() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
+                        <Label htmlFor="confirmPassword">{t("Confirmer le nouveau mot de passe")}</Label>
                         <Input
                           id="confirmPassword"
                           type="password"
@@ -471,7 +473,7 @@ function Profil() {
                           ) : (
                             <KeyRound className="mr-2 h-4 w-4" />
                           )}
-                          Changer le mot de passe
+                          {t("Changer le mot de passe")}
                         </Button>
                       </div>
                     </form>
@@ -485,31 +487,31 @@ function Profil() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <CreditCard className="h-4 w-4" /> Mon abonnement
+                    <CreditCard className="h-4 w-4" /> {t("Mon abonnement")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5 p-4 sm:p-6">
                   <InfoRow
                     icon={Layers}
-                    label="Volet de formation"
-                    value={voletLabel}
+                    label={t("Volet de formation")}
+                    value={t(voletLabel)}
                     tint="oklch(0.85 0.09 180 / 0.35)"
                   />
                   <InfoRow
                     icon={Calendar}
-                    label="Date d'inscription"
+                    label={t("Date d'inscription")}
                     value={profile?.createdAt ? formatDate(profile.createdAt) : "-"}
                     tint="oklch(0.88 0.1 258 / 0.4)"
                   />
                   <InfoRow
                     icon={Shield}
-                    label="Statut de l'abonnement"
-                    value={statutInfo.label}
+                    label={t("Statut de l'abonnement")}
+                    value={t(statutInfo.label)}
                     tint="oklch(0.9 0.12 150 / 0.45)"
                   />
                   <InfoRow
                     icon={UserRound}
-                    label="Rôle"
+                    label={t("Rôle")}
                     value={profile?.role ? profile.role.toLowerCase() : "-"}
                     tint="oklch(0.9 0.08 60 / 0.4)"
                   />
@@ -519,31 +521,31 @@ function Profil() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <Mail className="h-4 w-4" /> Compte
+                    <Mail className="h-4 w-4" /> {t("Compte")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5 p-4 sm:p-6">
                   <InfoRow
                     icon={Mail}
-                    label="Email"
+                    label={t("Email")}
                     value={profile?.email ?? "-"}
                     tint="oklch(0.88 0.1 258 / 0.4)"
                   />
                   <InfoRow
                     icon={CheckCircle2}
-                    label="Email vérifié"
-                    value={profile?.emailVerifie ? "Oui" : "Non"}
+                    label={t("Email vérifié")}
+                    value={profile?.emailVerifie ? t("Oui") : t("Non")}
                     tint="oklch(0.9 0.12 150 / 0.45)"
                   />
                   <InfoRow
                     icon={Phone}
-                    label="Pseudo"
+                    label={t("Pseudo")}
                     value={profile?.pseudo ? `@${profile.pseudo}` : "-"}
                     tint="oklch(0.85 0.09 180 / 0.35)"
                   />
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Badge variant="outline">Volet {voletLabel}</Badge>
-                    <Badge variant={statutInfo.badge}>{statutInfo.label}</Badge>
+                    <Badge variant="outline">{t("Volet")} {t(voletLabel)}</Badge>
+                    <Badge variant={statutInfo.badge}>{t(statutInfo.label)}</Badge>
                   </div>
                 </CardContent>
               </Card>

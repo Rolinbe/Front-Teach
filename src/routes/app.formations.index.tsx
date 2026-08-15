@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/app/formations/")({
 });
 
 function FormationsList() {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [volet, setVolet] = useState<string>("tous");
   const [niveau, setNiveau] = useState<string>("tous");
@@ -41,12 +43,12 @@ function FormationsList() {
     setBusyId(f.id);
     try {
       await enrollToFormation({ formationId: f.id });
-      toast.success("Inscription réussie. Bienvenue dans la formation !");
+      toast.success(t("Inscription réussie. Bienvenue dans la formation !"));
       navigate({ to: "/app/formations/$id", params: { id: f.id } });
     } catch (err: any) {
-      const msg = err?.message || "Impossible de vous inscrire à cette formation.";
+      const msg = err?.message || t("Impossible de vous inscrire à cette formation.");
       if (msg.toLowerCase().includes("déjà inscrit")) {
-        toast.info("Vous êtes déjà inscrit à cette formation.");
+        toast.info(t("Vous êtes déjà inscrit à cette formation."));
         navigate({ to: "/app/formations/$id", params: { id: f.id } });
       } else {
         toast.error(msg);
@@ -75,7 +77,7 @@ function FormationsList() {
         setFormations(resp.data ?? resp.data);
         setTotalPages(resp.totalPages ?? Math.max(1, Math.ceil((resp.total ?? 0) / limit)));
       } catch (err: any) {
-        setError(err.message || "Erreur lors du chargement des formations.");
+        setError(err.message || t("Erreur lors du chargement des formations."));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -96,36 +98,36 @@ function FormationsList() {
 
   return (
     <>
-      <PageHeader titre="Catalogue de formations" description="Nouveaux contenus ajoutés chaque semaine." />
+      <PageHeader titre={t("Catalogue de formations")} description={t("Nouveaux contenus ajoutés chaque semaine.")} />
       <Card>
         <CardContent className="flex flex-wrap items-center gap-2 p-4">
           <Input
-            placeholder="Rechercher…"
+            placeholder={t("Rechercher…")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="max-w-xs"
           />
           <Select value={volet} onValueChange={setVolet}>
-            <SelectTrigger className="w-[160px]"><SelectValue placeholder="Volet" /></SelectTrigger>
+            <SelectTrigger className="w-[160px]"><SelectValue placeholder={t("Volet")} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="tous">Tous les volets</SelectItem>
-              <SelectItem value="FREELANCE">Freelance</SelectItem>
-              <SelectItem value="BUSINESS">Business</SelectItem>
+              <SelectItem value="tous">{t("Tous les volets")}</SelectItem>
+              <SelectItem value="FREELANCE">{t("Freelance")}</SelectItem>
+              <SelectItem value="BUSINESS">{t("Business")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={niveau} onValueChange={setNiveau}>
-            <SelectTrigger className="w-[160px]"><SelectValue placeholder="Niveau" /></SelectTrigger>
+            <SelectTrigger className="w-[160px]"><SelectValue placeholder={t("Niveau")} /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="tous">Tous niveaux</SelectItem>
-              <SelectItem value="DEBUTANT">Débutant</SelectItem>
-              <SelectItem value="INTERMEDIAIRE">Intermédiaire</SelectItem>
-              <SelectItem value="AVANCE">Avancé</SelectItem>
+              <SelectItem value="tous">{t("Tous niveaux")}</SelectItem>
+              <SelectItem value="DEBUTANT">{t("Débutant")}</SelectItem>
+              <SelectItem value="INTERMEDIAIRE">{t("Intermédiaire")}</SelectItem>
+              <SelectItem value="AVANCE">{t("Avancé")}</SelectItem>
             </SelectContent>
           </Select>
         </CardContent>
       </Card>
 
-      {loading && <p className="text-center py-8">Chargement des formations…</p>}
+      {loading && <p className="text-center py-8">{t("Chargement des formations…")}</p>}
       {error && <p className="text-center py-8 text-destructive">{error}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -157,7 +159,7 @@ function FormationsList() {
                   ) : (
                     <PlayCircle className="h-4 w-4" />
                   )}
-                  Accéder
+                  {t("Accéder")}
                 </Button>
               </div>
             </CardContent>
@@ -166,14 +168,14 @@ function FormationsList() {
       </div>
 
       {filtered.length === 0 && !loading && (
-        <p className="text-center text-sm text-muted-foreground">Aucune formation ne correspond.</p>
+        <p className="text-center text-sm text-muted-foreground">{t("Aucune formation ne correspond.")}</p>
       )}
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 py-6">
-          <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="btn">Préc.</button>
+          <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="btn">{t("Préc.")}</button>
           <span>Page {page} / {totalPages}</span>
-          <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="btn">Suiv.</button>
+          <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="btn">{t("Suiv.")}</button>
         </div>
       )}
     </>

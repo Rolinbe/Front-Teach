@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { Loader2, AlertCircle, Search, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import {
   listMentorAssignments,
@@ -42,6 +43,7 @@ function initials(nom: string, prenom: string): string {
 
 function AdminMentors() {
   const { user: currentUser } = useRole();
+  const { t } = useI18n();
   const [data, setData] = useState<MentorAssignmentsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +58,7 @@ function AdminMentors() {
       setData(await listMentorAssignments());
     } catch (err) {
       setError(
-        err instanceof MentorAssignApiError ? err.message : "Erreur lors du chargement.",
+        err instanceof MentorAssignApiError ? err.message : t("Erreur lors du chargement."),
       );
     } finally {
       setLoading(false);
@@ -90,11 +92,11 @@ function AdminMentors() {
     setSaving(apprenantId);
     try {
       await assignMentor(apprenantId, value);
-      toast.success(value ? "Mentor assigné." : "Assignation retirée.");
+      toast.success(value ? t("Mentor assigné.") : t("Assignation retirée."));
       await load();
     } catch (err) {
       toast.error(
-        err instanceof MentorAssignApiError ? err.message : "Erreur lors de l'assignation.",
+        err instanceof MentorAssignApiError ? err.message : t("Erreur lors de l'assignation."),
       );
     } finally {
       setSaving(null);
@@ -106,20 +108,20 @@ function AdminMentors() {
   return (
     <>
       <PageHeader
-        titre="Assignation des mentors"
-        description="Attribue un mentor à chaque apprenant pour le suivi pédagogique."
+        titre={t("Assignation des mentors")}
+        description={t("Attribue un mentor à chaque apprenant pour le suivi pédagogique.")}
       />
 
       {loading && !data ? (
         <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
           <AlertCircle className="h-6 w-6" />
           <p className="text-sm">{error}</p>
           <Button variant="outline" size="sm" onClick={() => void load()}>
-            Réessayer
+            {t("Réessayer")}
           </Button>
         </div>
       ) : (
@@ -127,19 +129,19 @@ function AdminMentors() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardContent className="p-4">
-                <div className="text-sm text-muted-foreground">Mentors disponibles</div>
+                <div className="text-sm text-muted-foreground">{t("Mentors disponibles")}</div>
                 <div className="mt-1 text-2xl font-semibold">{mentors.length}</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <div className="text-sm text-muted-foreground">Apprenants</div>
+                <div className="text-sm text-muted-foreground">{t("Apprenants")}</div>
                 <div className="mt-1 text-2xl font-semibold">{data?.apprenants.length ?? 0}</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <div className="text-sm text-muted-foreground">Assignés à un mentor</div>
+                <div className="text-sm text-muted-foreground">{t("Assignés à un mentor")}</div>
                 <div className="mt-1 text-2xl font-semibold">{mentores}</div>
               </CardContent>
             </Card>
@@ -150,7 +152,7 @@ function AdminMentors() {
               <div className="relative max-w-xs flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Rechercher (nom, email)…"
+                  placeholder={t("Rechercher (nom, email)…")}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   className="pl-9"
@@ -161,8 +163,8 @@ function AdminMentors() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="tous">Tous les mentors</SelectItem>
-                  <SelectItem value="sans">Sans mentor</SelectItem>
+                  <SelectItem value="tous">{t("Tous les mentors")}</SelectItem>
+                  <SelectItem value="sans">{t("Sans mentor")}</SelectItem>
                   {mentors.map((m) => (
                     <SelectItem key={m.id} value={m.id}>
                       {m.prenom} {m.nom}
@@ -178,16 +180,16 @@ function AdminMentors() {
               {apprenants.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
                   <UsersRound className="h-8 w-8" />
-                  <p className="text-sm">Aucun apprenant trouvé.</p>
+                  <p className="text-sm">{t("Aucun apprenant trouvé.")}</p>
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Apprenant</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Mentor actuel</TableHead>
-                      <TableHead className="text-right">Assigner</TableHead>
+                      <TableHead>{t("Apprenant")}</TableHead>
+                      <TableHead>{t("Email")}</TableHead>
+                      <TableHead>{t("Mentor actuel")}</TableHead>
+                      <TableHead className="text-right">{t("Assigner")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -206,7 +208,7 @@ function AdminMentors() {
                                   {a.prenom} {a.nom}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
-                                  {a.mentorNom ? `Suivi par ${a.mentorNom}` : "Sans mentor"}
+                                  {a.mentorNom ? `Suivi par ${a.mentorNom}` : t("Sans mentor")}
                                 </div>
                               </div>
                             </div>
@@ -220,7 +222,7 @@ function AdminMentors() {
                               </Badge>
                             ) : (
                               <Badge variant="outline" className="bg-muted text-muted-foreground">
-                                Aucun
+                                {t("Aucun")}
                               </Badge>
                             )}
                           </TableCell>
@@ -231,10 +233,10 @@ function AdminMentors() {
                               disabled={isSelf || saving === a.id}
                             >
                               <SelectTrigger className="ml-auto w-[190px]">
-                                <SelectValue placeholder="Choisir…" />
+                                <SelectValue placeholder={t("Choisir…")} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="sans">Sans mentor</SelectItem>
+                                <SelectItem value="sans">{t("Sans mentor")}</SelectItem>
                                 {mentors.map((m) => (
                                   <SelectItem key={m.id} value={m.id}>
                                     {m.prenom} {m.nom}

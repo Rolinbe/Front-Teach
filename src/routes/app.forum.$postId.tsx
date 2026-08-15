@@ -18,6 +18,7 @@ import {
   type ForumPost,
 } from "@/api/forum";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { ArrowLeft, Loader2, ShieldAlert, ThumbsUp } from "lucide-react";
 
 export const Route = createFileRoute("/app/forum/$postId")({
@@ -30,6 +31,7 @@ function initials(prenom?: string, nom?: string): string {
 }
 
 function ForumDetail() {
+  const { t } = useI18n();
   const { postId } = Route.useParams();
   const navigate = useNavigate();
   const { role } = useRole();
@@ -52,7 +54,7 @@ function ForumDetail() {
       setPost(data);
       setError(null);
     } catch (err: any) {
-      setError(err instanceof ForumApiError ? err.message : "Impossible de charger le post.");
+      setError(err instanceof ForumApiError ? err.message : t("Impossible de charger le post."));
     } finally {
       setLoading(false);
     }
@@ -64,17 +66,17 @@ function ForumDetail() {
 
   async function handleReply() {
     if (!reponse.trim() || reponse.trim().length < 2) {
-      toast.error("La réponse doit contenir au moins 2 caractères.");
+      toast.error(t("La réponse doit contenir au moins 2 caractères."));
       return;
     }
     setSending(true);
     try {
       await createForumReply(postId, reponse.trim());
-      toast.success("Réponse publiée !");
+      toast.success(t("Réponse publiée !"));
       setReponse("");
       load();
     } catch (err: any) {
-      toast.error(err instanceof ForumApiError ? err.message : "Erreur lors de l'envoi.");
+      toast.error(err instanceof ForumApiError ? err.message : t("Erreur lors de l'envoi."));
     } finally {
       setSending(false);
     }
@@ -86,25 +88,25 @@ function ForumDetail() {
       await toggleForumLike(postId, true, replyId);
       load();
     } catch (err: any) {
-      toast.error(err instanceof ForumApiError ? err.message : "Erreur lors du like.");
+      toast.error(err instanceof ForumApiError ? err.message : t("Erreur lors du like."));
     } finally {
       setLiking(false);
     }
   }
 
   async function handleModerate(replyId?: string) {
-    if (!window.confirm("Confirmer la suppression de ce contenu (modération) ?")) return;
+    if (!window.confirm(t("Confirmer la suppression de ce contenu (modération) ?"))) return;
     setModerating(true);
     try {
       await moderateForumContent(postId, replyId);
-      toast.success(replyId ? "Réponse supprimée." : "Post supprimé.");
+      toast.success(replyId ? t("Réponse supprimée.") : t("Post supprimé."));
       if (replyId) {
         load();
       } else {
         navigate({ to: "/app/forum" });
       }
     } catch (err: any) {
-      toast.error(err instanceof ForumApiError ? err.message : "Erreur lors de la modération.");
+      toast.error(err instanceof ForumApiError ? err.message : t("Erreur lors de la modération."));
     } finally {
       setModerating(false);
     }
@@ -116,7 +118,7 @@ function ForumDetail() {
         to="/app/forum"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Retour au forum
+        <ArrowLeft className="h-4 w-4" /> {t("Retour au forum")}
       </Link>
 
       {loading ? (
@@ -150,7 +152,7 @@ function ForumDetail() {
                   </Avatar>
                   <div>
                     <div className="text-sm font-medium">
-                      {post.auteur ? `${post.auteur.prenom} ${post.auteur.nom}` : "Anonyme"}
+                      {post.auteur ? `${post.auteur.prenom} ${post.auteur.nom}` : t("Anonyme")}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {formatDate(post.createdAt)}
@@ -184,19 +186,19 @@ function ForumDetail() {
                     onClick={() => handleModerate()}
                     disabled={moderating}
                   >
-                    <ShieldAlert className="h-4 w-4" /> Supprimer le post
+                    <ShieldAlert className="h-4 w-4" /> {t("Supprimer le post")}
                   </Button>
                 )}
               </div>
             </CardContent>
           </Card>
 
-          <h2 className="mt-6 text-lg font-semibold">Réponses ({post.replies?.length ?? 0})</h2>
+          <h2 className="mt-6 text-lg font-semibold">{t("Réponses")} ({post.replies?.length ?? 0})</h2>
           <div className="mt-3 space-y-3">
             {(post.replies?.length ?? 0) === 0 ? (
               <Card>
                 <CardContent className="p-6 text-sm text-muted-foreground">
-                  Aucune réponse pour le moment. Sois le premier à répondre !
+                  {t("Aucune réponse pour le moment. Sois le premier à répondre !")}
                 </CardContent>
               </Card>
             ) : (
@@ -211,7 +213,7 @@ function ForumDetail() {
                           </AvatarFallback>
                         </Avatar>
                         <span className="text-sm font-medium">
-                          {reply.auteur ? `${reply.auteur.prenom} ${reply.auteur.nom}` : "Anonyme"}
+                          {reply.auteur ? `${reply.auteur.prenom} ${reply.auteur.nom}` : t("Anonyme")}
                         </span>
                         <span className="text-xs text-muted-foreground">
                           {formatDate(reply.createdAt)}
@@ -253,14 +255,14 @@ function ForumDetail() {
             <CardContent className="space-y-3 p-5">
               <Textarea
                 rows={3}
-                placeholder="Écris ta réponse…"
+                placeholder={t("Écris ta réponse…")}
                 value={reponse}
                 onChange={(e) => setReponse(e.target.value)}
               />
               <div className="flex justify-end">
                 <Button onClick={handleReply} disabled={sending} className="gap-1.5">
                   {sending && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Répondre
+                  {t("Répondre")}
                 </Button>
               </div>
             </CardContent>

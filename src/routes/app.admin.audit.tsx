@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { listAuditLogs, exportAuditCsv, AuditApiError, type AuditLogEntry } from "@/api/audit";
 import { formatDateTime } from "@/lib/format";
 import { Download, Loader2, RefreshCw } from "lucide-react";
@@ -36,6 +37,7 @@ function actionColor(action: string): BadgeVariant {
 }
 
 function AdminAudit() {
+  const { t } = useI18n();
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [action, setAction] = useState("");
@@ -56,7 +58,7 @@ function AdminAudit() {
       setTotal(data.total ?? 0);
     } catch (err: any) {
       toast.error(
-        err instanceof AuditApiError ? err.message : "Erreur lors du chargement du journal.",
+        err instanceof AuditApiError ? err.message : t("Erreur lors du chargement du journal."),
       );
     } finally {
       setLoading(false);
@@ -71,9 +73,9 @@ function AdminAudit() {
     setExporting(true);
     try {
       await exportAuditCsv();
-      toast.success("Export CSV téléchargé.");
+      toast.success(t("Export CSV téléchargé."));
     } catch (err: any) {
-      toast.error(err instanceof AuditApiError ? err.message : "Erreur lors de l'export.");
+      toast.error(err instanceof AuditApiError ? err.message : t("Erreur lors de l'export."));
     } finally {
       setExporting(false);
     }
@@ -82,8 +84,8 @@ function AdminAudit() {
   return (
     <>
       <PageHeader
-        titre="Journal d'audit"
-        description="Traçabilité des actions sensibles sur la plateforme (RBAC : réservé aux administrateurs)."
+        titre={t("Journal d'audit")}
+        description={t("Traçabilité des actions sensibles sur la plateforme (RBAC : réservé aux administrateurs).")}
         action={
           <Button variant="outline" onClick={handleExport} disabled={exporting} className="gap-1.5">
             {exporting ? (
@@ -91,7 +93,7 @@ function AdminAudit() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-            Exporter CSV
+            {t("Exporter CSV")}
           </Button>
         }
       />
@@ -99,16 +101,16 @@ function AdminAudit() {
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Action</label>
+            <label className="text-xs font-medium text-muted-foreground">{t("Action")}</label>
             <Input
-              placeholder="Ex : LOGIN, QUIZ_PASS, PORTFOLIO_CREATE"
+              placeholder={t("Ex : LOGIN, QUIZ_PASS, PORTFOLIO_CREATE")}
               value={action}
               onChange={(e) => setAction(e.target.value)}
               className="w-64"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Du</label>
+            <label className="text-xs font-medium text-muted-foreground">{t("Du")}</label>
             <Input
               type="date"
               value={from}
@@ -117,7 +119,7 @@ function AdminAudit() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Au</label>
+            <label className="text-xs font-medium text-muted-foreground">{t("Au")}</label>
             <Input
               type="date"
               value={to}
@@ -126,7 +128,7 @@ function AdminAudit() {
             />
           </div>
           <Button variant="outline" onClick={load} className="gap-1.5">
-            <RefreshCw className="h-4 w-4" /> Filtrer
+            <RefreshCw className="h-4 w-4" /> {t("Filtrer")}
           </Button>
         </CardContent>
       </Card>
@@ -148,19 +150,19 @@ function AdminAudit() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Action</TableHead>
-                      <TableHead>Utilisateur</TableHead>
-                      <TableHead>Cible</TableHead>
-                      <TableHead>IP</TableHead>
-                      <TableHead>Détails</TableHead>
+                      <TableHead>{t("Date")}</TableHead>
+                      <TableHead>{t("Action")}</TableHead>
+                      <TableHead>{t("Utilisateur")}</TableHead>
+                      <TableHead>{t("Cible")}</TableHead>
+                      <TableHead>{t("IP")}</TableHead>
+                      <TableHead>{t("Détails")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {logs.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                          Aucun événement pour ces filtres.
+                          {t("Aucun événement pour ces filtres.")}
                         </TableCell>
                       </TableRow>
                     ) : (

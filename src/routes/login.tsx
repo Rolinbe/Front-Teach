@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/api/auth";
 import { useRole } from "@/lib/role-context";
+import { useI18n } from "@/lib/i18n";
 import teachLogo from "@/assets/img/teach.png";
 
 export const Route = createFileRoute("/login")({
@@ -23,12 +24,6 @@ export const Route = createFileRoute("/login")({
 });
 
 const ACCENT = "oklch(0.72 0.17 170)"; // même teal que le volet Freelance sur /register
-
-const HIGHLIGHTS = [
-  { icon: TrendingUp, label: "Suivi de progression en temps réel" },
-  { icon: BookOpen, label: "Contenus premium à ton rythme" },
-  { icon: Users, label: "Une communauté d'apprenants actifs" },
-];
 
 const CONSTELLATION_DOTS = [
   { cx: 30, cy: 20, r: 2, delay: 0 },
@@ -58,6 +53,14 @@ const ROLE_REDIRECTS: Record<string, string> = {
 function Login() {
   const navigate = useNavigate();
   const { setUser } = useRole();
+  const { t } = useI18n();
+
+  const HIGHLIGHTS = [
+    { icon: TrendingUp, label: t("Suivi de progression en temps réel") },
+    { icon: BookOpen, label: t("Contenus premium à ton rythme") },
+    { icon: Users, label: t("Une communauté d'apprenants actifs") },
+  ];
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -73,7 +76,7 @@ function Login() {
       setUser(data.data.user);
       navigate({ to: ROLE_REDIRECTS[data.data.user.role] ?? "/app/dashboard" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connexion échouée.");
+      setError(err instanceof Error ? err.message : t("Connexion échouée."));
     } finally {
       setIsSubmitting(false);
     }
@@ -120,7 +123,7 @@ function Login() {
 
         <img
           src={teachLogo}
-          alt="Teach Logo"
+          alt={t("Teach Logo")}
           className="relative z-10 h-36 w-auto self-start object-contain"
         />
 
@@ -164,7 +167,7 @@ function Login() {
                   className="text-slate-300"
                   style={{ fontFamily: "'JetBrains Mono', monospace" }}
                 >
-                  Bon retour sur Teach
+                  {t("Bon retour sur Teach")}
                 </span>
               </div>
 
@@ -172,13 +175,13 @@ function Login() {
                 className="mt-4 text-[36px] leading-[1.12] font-semibold text-white tracking-tight"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Une destination,
+                {t("Une destination,")}
                 <br />
-                <span style={{ color: "var(--accent-volet)" }}>retrouvée.</span>
+                <span style={{ color: "var(--accent-volet)" }}>{t("retrouvée.")}</span>
               </h1>
 
               <p className="mt-3 max-w-[320px] text-[15px] leading-relaxed text-slate-300">
-                Reprends exactement là où tu t'es arrêté. Ton parcours t'attend.
+                {t("Reprends exactement là où tu t'es arrêté. Ton parcours t'attend.")}
               </p>
             </div>
 
@@ -186,7 +189,7 @@ function Login() {
               <div className="flex items-center gap-2 pb-2 border-b border-white/10">
                 <Sparkles className="h-4 w-4" style={{ color: "var(--accent-volet)" }} />
                 <span className="text-xs font-semibold uppercase tracking-wider text-white">
-                  Sur Teach
+                  {t("Sur Teach")}
                 </span>
               </div>
               <ul className="space-y-2">
@@ -265,7 +268,7 @@ function Login() {
               fill="var(--accent-volet)"
               style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}
             >
-              Ton espace
+              {t("Ton espace")}
             </text>
           </svg>
         </div>
@@ -275,26 +278,26 @@ function Login() {
       <div className="flex items-center justify-center px-6 py-10 md:px-16">
         <div className="w-full max-w-sm">
           <div className="field flex items-center gap-2 md:hidden">
-            <img src={teachLogo} alt="Teach Logo" className="h-8 w-auto object-contain" />
+            <img src={teachLogo} alt={t("Teach Logo")} className="h-8 w-auto object-contain" />
           </div>
 
           <h2
             className="field mt-6 text-2xl font-semibold text-foreground"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
-            Se connecter
+            {t("Se connecter")}
           </h2>
           <p className="field mt-1 text-sm text-muted-foreground">
-            Accède à ton espace d'apprentissage.
+            {t("Accède à ton espace d'apprentissage.")}
           </p>
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
             <div className="field space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="toi@example.com"
+                placeholder={t("toi@example.com")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -303,7 +306,7 @@ function Login() {
             </div>
 
             <div className="field space-y-1.5">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t("Mot de passe")}</Label>
 
               <div className="relative">
                 <Input
@@ -320,7 +323,7 @@ function Login() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-label={t(showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe")}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -338,18 +341,18 @@ function Login() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
+                  {t("Connexion en cours...")}
                 </>
               ) : (
-                "Se connecter"
+                t("Se connecter")
               )}
             </Button>
           </form>
 
           <p className="field mt-4 text-center text-sm text-muted-foreground">
-            Pas encore de compte ?{" "}
+            {t("Pas encore de compte ?")}{" "}
             <Link to="/register" className="font-medium hover:underline" style={{ color: ACCENT }}>
-              S'inscrire
+              {t("S'inscrire")}
             </Link>
           </p>
         </div>

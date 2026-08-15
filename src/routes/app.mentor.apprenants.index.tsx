@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { listApprenants, type CoachApprenant } from "@/api/coach";
 import { toast } from "sonner";
 import { Users, MessageSquare } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/mentor/apprenants/")({
   head: () => ({ meta: [{ title: "Mes apprenants — Teach" }] }),
@@ -24,6 +25,7 @@ function ApprenantsList() {
   const [q, setQ] = useState("");
   const [apprenants, setApprenants] = useState<CoachApprenant[]>([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useI18n();
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +35,7 @@ function ApprenantsList() {
         if (!cancelled) setApprenants(data);
       })
       .catch((err) => {
-        if (!cancelled) toast.error(err.message || "Erreur lors du chargement des apprenants");
+        if (!cancelled) toast.error(err.message || t("Erreur lors du chargement des apprenants"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -50,11 +52,11 @@ function ApprenantsList() {
 
   return (
     <>
-      <PageHeader titre="Mes apprenants" description="Suivi et accompagnement individuel." />
+      <PageHeader titre={t("Mes apprenants")} description={t("Suivi et accompagnement individuel.")} />
       <Card>
         <CardContent className="p-4">
           <Input
-            placeholder="Rechercher un apprenant…"
+            placeholder={t("Rechercher un apprenant…")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="max-w-xs"
@@ -63,13 +65,14 @@ function ApprenantsList() {
       </Card>
       <Card>
         <CardContent className="p-0">
-          {loading && <p className="p-6 text-center text-sm text-muted-foreground">Chargement…</p>}
+          {loading && <p className="p-6 text-center text-sm text-muted-foreground">{t("Chargement…")}</p>}
           {!loading && filtered.length === 0 && (
             <div className="flex flex-col items-center gap-2 p-10 text-center">
               <Users className="h-8 w-8 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Aucun apprenant trouvé. Les apprenants liés à vos consignes ou à vos formations
-                apparaîtront ici.
+                {t(
+                  "Aucun apprenant trouvé. Les apprenants liés à vos consignes ou à vos formations apparaîtront ici.",
+                )}
               </p>
             </div>
           )}
@@ -108,12 +111,12 @@ function ApprenantsList() {
                           to="/app/mentorat"
                           search={{ avec: a.id, nom: `${a.prenom} ${a.nom}` }}
                         >
-                          <MessageSquare className="mr-1 h-3.5 w-3.5" /> Discuter
+                          <MessageSquare className="mr-1 h-3.5 w-3.5" /> {t("Discuter")}
                         </Link>
                       </Button>
                       <Button asChild size="sm" variant="outline">
                         <Link to="/app/mentor/apprenants/$id" params={{ id: a.id }}>
-                          Voir
+                          {t("Voir")}
                         </Link>
                       </Button>
                     </div>

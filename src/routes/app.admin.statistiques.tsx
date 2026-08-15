@@ -19,6 +19,7 @@ import {
 } from "recharts";
 import { Users, UserPlus, Activity, MailCheck, Download, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { getUserStats, exportStatsCsv, StatsApiError, type UserStats } from "@/api/stats";
 import { InsertionRapportSection } from "@/components/insertion-rapport";
 
@@ -76,6 +77,7 @@ function StatCard({
 }
 
 function Stats() {
+  const { t } = useI18n();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ function Stats() {
     getUserStats()
       .then(setStats)
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Erreur lors du chargement.");
+        setError(err instanceof Error ? err.message : t("Erreur lors du chargement."));
       })
       .finally(() => setLoading(false));
   };
@@ -100,9 +102,9 @@ function Stats() {
     setExporting(true);
     try {
       await exportStatsCsv();
-      toast.success("Export CSV téléchargé.");
+      toast.success(t("Export CSV téléchargé."));
     } catch (err) {
-      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'export.");
+      toast.error(err instanceof StatsApiError ? err.message : t("Erreur lors de l'export."));
     } finally {
       setExporting(false);
     }
@@ -111,9 +113,9 @@ function Stats() {
   if (loading) {
     return (
       <>
-        <PageHeader titre="Statistiques" description="Performance globale de la plateforme." />
+        <PageHeader titre={t("Statistiques")} description={t("Performance globale de la plateforme.")} />
         <div className="flex items-center justify-center gap-2 py-24 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
         </div>
       </>
     );
@@ -122,12 +124,12 @@ function Stats() {
   if (error || !stats) {
     return (
       <>
-        <PageHeader titre="Statistiques" description="Performance globale de la plateforme." />
+        <PageHeader titre={t("Statistiques")} description={t("Performance globale de la plateforme.")} />
         <div className="flex flex-col items-center justify-center gap-3 py-24 text-destructive">
           <AlertCircle className="h-6 w-6" />
           <p className="text-sm">{error}</p>
           <Button variant="outline" size="sm" onClick={load}>
-            Réessayer
+            {t("Réessayer")}
           </Button>
         </div>
       </>
@@ -136,24 +138,29 @@ function Stats() {
 
   const roleData = Object.entries(stats.byRole)
     .filter(([, v]) => v > 0)
-    .map(([k, v]) => ({ name: ROLE_LABELS[k] ?? k, value: v }));
+    .map(([k, v]) => ({ name: t(ROLE_LABELS[k] ?? k), value: v }));
 
   const statusData = Object.entries(stats.byStatus)
     .filter(([, v]) => v > 0)
-    .map(([k, v]) => ({ name: STATUS_LABELS[k] ?? k, value: v }));
+    .map(([k, v]) => ({ name: t(STATUS_LABELS[k] ?? k), value: v }));
 
   const voletData = Object.entries(stats.byVolet)
     .filter(([, v]) => v > 0)
     .map(([k, v]) => ({
-      name: k === "BUSINESS" ? "Business Academy" : k === "FREELANCE" ? "Freelance Academy" : k,
+      name:
+        k === "BUSINESS"
+          ? t("Business Academy")
+          : k === "FREELANCE"
+          ? t("Freelance Academy")
+          : k,
       value: v,
     }));
 
   return (
     <>
       <PageHeader
-        titre="Statistiques"
-        description="Performance globale de la plateforme."
+        titre={t("Statistiques")}
+        description={t("Performance globale de la plateforme.")}
         action={
           <Button variant="outline" onClick={handleExport} disabled={exporting} className="gap-1.5">
             {exporting ? (
@@ -161,37 +168,37 @@ function Stats() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-            Exporter CSV
+            {t("Exporter CSV")}
           </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Utilisateurs (total)"
+          label={t("Utilisateurs (total)")}
           value={String(stats.total)}
-          hint="Tous rôles confondus"
+          hint={t("Tous rôles confondus")}
           icon={<Users className="h-4 w-4 text-blue-500" />}
         />
         <StatCard
-          label="Nouveaux ce mois"
+          label={t("Nouveaux ce mois")}
           value={String(stats.newThisMonth)}
-          hint="Inscrits depuis le 1er du mois"
+          hint={t("Inscrits depuis le 1er du mois")}
           icon={<UserPlus className="h-4 w-4 text-emerald-500" />}
         />
         <StatCard
-          label="Actifs (30 j)"
+          label={t("Actifs (30 j)")}
           value={String(stats.activeLastMonth)}
-          hint="Connectés au cours du dernier mois"
+          hint={t("Connectés au cours du dernier mois")}
           icon={<Activity className="h-4 w-4 text-amber-500" />}
         />
         <StatCard
-          label="Emails vérifiés"
+          label={t("Emails vérifiés")}
           value={`${stats.emailVerified}/${stats.total}`}
           hint={
             stats.total > 0
-              ? `${Math.round((stats.emailVerified / stats.total) * 100)}% du total`
-              : "Aucun utilisateur"
+              ? `${Math.round((stats.emailVerified / stats.total) * 100)}% ${t("du total")}`
+              : t("Aucun utilisateur")
           }
           icon={<MailCheck className="h-4 w-4 text-purple-500" />}
         />
@@ -200,14 +207,14 @@ function Stats() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Répartition par rôle</CardTitle>
+            <CardTitle className="text-base">{t("Répartition par rôle")}</CardTitle>
           </CardHeader>
           <CardContent>
             {roleData.length === 0 ? (
-              <p className="py-16 text-center text-sm text-muted-foreground">Aucune donnée</p>
+              <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
               <ChartContainer
-                config={{ valeur: { label: "Utilisateurs", color: "var(--chart-1)" } }}
+                config={{ valeur: { label: t("Utilisateurs"), color: "var(--chart-1)" } }}
                 className="h-[260px] w-full"
               >
                 <ResponsiveContainer>
@@ -226,14 +233,14 @@ function Stats() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Répartition par statut</CardTitle>
+            <CardTitle className="text-base">{t("Répartition par statut")}</CardTitle>
           </CardHeader>
           <CardContent>
             {statusData.length === 0 ? (
-              <p className="py-16 text-center text-sm text-muted-foreground">Aucune donnée</p>
+              <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
               <ChartContainer
-                config={{ valeur: { label: "Comptes", color: "var(--chart-2)" } }}
+                config={{ valeur: { label: t("Comptes"), color: "var(--chart-2)" } }}
                 className="h-[260px] w-full"
               >
                 <ResponsiveContainer>
@@ -254,11 +261,11 @@ function Stats() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Répartition par volet</CardTitle>
+            <CardTitle className="text-base">{t("Répartition par volet")}</CardTitle>
           </CardHeader>
           <CardContent>
             {voletData.length === 0 ? (
-              <p className="py-16 text-center text-sm text-muted-foreground">Aucune donnée</p>
+              <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
               <div className="flex h-[240px] w-full items-center gap-4">
                 <ResponsiveContainer width="55%" height="100%">

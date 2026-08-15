@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -48,8 +49,13 @@ export const Route = createFileRoute("/app/formations/$id/modules/$moduleId")({
     return { id: params.id, moduleId: params.moduleId };
   },
   component: ModulePage,
-  notFoundComponent: () => <p>Module introuvable.</p>,
+  notFoundComponent: () => <NotFoundMessage />,
 });
+
+function NotFoundMessage() {
+  const { t } = useI18n();
+  return <p>{t("Module introuvable.")}</p>;
+}
 
 // ─────────────────────────────────────────────
 // HELPERS
@@ -93,6 +99,7 @@ function MediaSupportPlayer({
   type: "VIDEO" | "AUDIO";
   onCompleted: (coursId: string) => void;
 }) {
+  const { t } = useI18n();
   const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement | null>(null);
   const doneRef = useRef(support.termine === true);
   const lastSavedRef = useRef(0);
@@ -181,7 +188,7 @@ function MediaSupportPlayer({
       />
       {completed && (
         <div className="mt-2 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Visionnage terminé — cours marqué comme lu.
+          <CheckCircle2 className="h-3.5 w-3.5" /> {t("Visionnage terminé — cours marqué comme lu.")}
         </div>
       )}
     </div>
@@ -197,6 +204,7 @@ function SupportReader({
   coursId: string;
   onCompleted: (coursId: string) => void;
 }) {
+  const { t } = useI18n();
   const type = (support.type || "").toUpperCase();
   const url = support.urlFichier;
 
@@ -248,7 +256,7 @@ function SupportReader({
       <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
         <div className="text-center">
           <FileText className="mx-auto h-10 w-10" />
-          <p className="mt-2 text-sm">Ce support est indisponible.</p>
+          <p className="mt-2 text-sm">{t("Ce support est indisponible.")}</p>
         </div>
       </div>
     );
@@ -293,11 +301,11 @@ function SupportReader({
         <div className="flex flex-col items-center gap-3 rounded-lg border bg-muted/30 py-8 text-center">
           <AlertCircle className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
-            Impossible d'afficher ce document en ligne.
+            {t("Impossible d'afficher ce document en ligne.")}
           </p>
           <a href={url} target="_blank" rel="noopener noreferrer">
             <Button size="sm" variant="outline" className="gap-1.5">
-              <ExternalLink className="h-4 w-4" /> Ouvrir le fichier
+              <ExternalLink className="h-4 w-4" /> {t("Ouvrir le fichier")}
             </Button>
           </a>
         </div>
@@ -307,7 +315,7 @@ function SupportReader({
     if (text === null) {
       return (
         <div className="flex items-center justify-center gap-2 rounded-lg border bg-muted/30 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement du document...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement du document...")}
         </div>
       );
     }
@@ -316,7 +324,7 @@ function SupportReader({
       <div className="space-y-2">
         {offline && (
           <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-700">
-            <WifiOff className="h-3.5 w-3.5" /> Affiché depuis ta copie hors-ligne.
+            <WifiOff className="h-3.5 w-3.5" /> {t("Affiché depuis ta copie hors-ligne.")}
           </div>
         )}
         <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-lg border bg-muted/20 p-5 font-mono text-sm leading-relaxed">
@@ -339,7 +347,7 @@ function SupportReader({
       </p>
       <a href={url} target="_blank" rel="noopener noreferrer">
         <Button size="sm" variant="outline" className="gap-1.5">
-          <FileDown className="h-4 w-4" /> Ouvrir / Télécharger
+          <FileDown className="h-4 w-4" /> {t("Ouvrir / Télécharger")}
         </Button>
       </a>
     </div>
@@ -351,6 +359,7 @@ function SupportReader({
 // ─────────────────────────────────────────────
 
 function ModulePage() {
+  const { t } = useI18n();
   const { id, moduleId } = Route.useLoaderData() as { id: string; moduleId: string };
   const { role } = useRole();
   const canCreate = role === "mentor" || role === "admin";
@@ -384,7 +393,7 @@ function ModulePage() {
         setModules(sorted);
 
         const mod = sorted.find((m) => m.id === moduleId) ?? null;
-        if (!mod) throw new Error("Module introuvable.");
+        if (!mod) throw new Error(t("Module introuvable."));
         setModule(mod);
 
         const cours = await listCoursByModule(moduleId);
@@ -408,7 +417,7 @@ function ModulePage() {
           });
       } catch (err: unknown) {
         if (mounted)
-          setError(err instanceof Error ? err.message : "Erreur lors du chargement du module.");
+          setError(err instanceof Error ? err.message : t("Erreur lors du chargement du module."));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -476,18 +485,18 @@ function ModulePage() {
     <>
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
         <Link to="/app/formations/$id" params={{ id }}>
-          <ArrowLeft className="mr-1 h-4 w-4" /> Retour à la formation
+          <ArrowLeft className="mr-1 h-4 w-4" /> {t("Retour à la formation")}
         </Link>
       </Button>
 
       <PageHeader
-        titre={module?.titre ?? "Module"}
+        titre={module?.titre ?? t("Module")}
         description={module?.description ?? undefined}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild>
               <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
-                <HelpCircle className="mr-1 h-4 w-4" /> Quiz du module
+                <HelpCircle className="mr-1 h-4 w-4" /> {t("Quiz du module")}
               </Link>
             </Button>
             {canCreate && <CreateQuizDialog moduleId={moduleId} onCreated={() => {}} />}
@@ -497,17 +506,16 @@ function ModulePage() {
 
       {moduleEtat?.etat === "TERMINE" && (
         <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-          <CheckCircle2 className="h-4 w-4" /> Module terminé
+          <CheckCircle2 className="h-4 w-4" /> {t("Module terminé")}
           {moduleEtat.validationHumaine && moduleEtat.validationMentor && (
-            <span className="text-xs text-emerald-600">— validé par ton mentor</span>
+            <span className="text-xs text-emerald-600">{t("— validé par ton mentor")}</span>
           )}
         </div>
       )}
 
       {moduleEtat?.etat === "EN_ATTENTE_VALIDATION" && (
         <div className="flex items-center gap-2 rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-700">
-          <Hourglass className="h-4 w-4" /> Quiz réussi — module en attente de validation par ton
-          mentor.
+          <Hourglass className="h-4 w-4" /> {t("Quiz réussi — module en attente de validation par ton mentor.")}
         </div>
       )}
 
@@ -515,12 +523,12 @@ function ModulePage() {
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
           <AlertCircle className="h-4 w-4" />
           <span>
-            Module bloqué — réussis le quiz du module pour le valider
+            {t("Module bloqué — réussis le quiz du module pour le valider")}
             {moduleEtat.nbEchecs > 0 ? ` · ${moduleEtat.nbEchecs} échec(s)` : ""}.
           </span>
           <Button asChild size="sm" variant="outline" className="gap-1.5">
             <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
-              <RotateCcw className="h-3.5 w-3.5" /> Reprendre le quiz
+              <RotateCcw className="h-3.5 w-3.5" /> {t("Reprendre le quiz")}
             </Link>
           </Button>
         </div>
@@ -528,14 +536,13 @@ function ModulePage() {
 
       {moduleLu && (
         <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-          <BookOpenCheck className="h-4 w-4" /> Module lu — tous les cours de ce module ont été
-          consultés.
+          <BookOpenCheck className="h-4 w-4" /> {t("Module lu — tous les cours de ce module ont été consultés.")}
         </div>
       )}
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement du module...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement du module...")}
         </div>
       )}
 
@@ -553,13 +560,13 @@ function ModulePage() {
               <CardContent className="space-y-4 p-5">
                 {!active ? (
                   <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
-                    <p className="text-sm">Aucun cours dans ce module.</p>
+                    <p className="text-sm">{t("Aucun cours dans ce module.")}</p>
                   </div>
                 ) : isLocked ? (
                   <div className="grid aspect-video place-items-center rounded-lg bg-muted text-muted-foreground">
                     <div className="text-center">
                       <Lock className="mx-auto h-10 w-10" />
-                      <p className="mt-2 text-sm">Ce cours nécessite un abonnement.</p>
+                      <p className="mt-2 text-sm">{t("Ce cours nécessite un abonnement.")}</p>
                     </div>
                   </div>
                 ) : (
@@ -596,7 +603,7 @@ function ModulePage() {
                       <div className="min-w-0">
                         <h2 className="text-lg font-semibold">{active.titre}</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          Durée : {active.dureeMinutes} min
+                          {t("Durée :")} {active.dureeMinutes} min
                         </p>
                         {active.description && (
                           <p className="mt-2 text-sm text-muted-foreground">{active.description}</p>
@@ -604,7 +611,7 @@ function ModulePage() {
                       </div>
                       {active.lu && (
                         <Badge variant="secondary" className="shrink-0 gap-1">
-                          <CheckCircle2 className="h-3 w-3" /> Lu
+                          <CheckCircle2 className="h-3 w-3" /> {t("Lu")}
                         </Badge>
                       )}
                     </div>
@@ -616,7 +623,7 @@ function ModulePage() {
             <Card>
               <CardContent className="p-2">
                 <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Cours du module
+                  {t("Cours du module")}
                 </p>
                 <ul className="divide-y">
                   {coursList.map((c) => {
@@ -638,10 +645,10 @@ function ModulePage() {
                           <span className="flex-1 truncate">{c.titre}</span>
                           {c.lu ? (
                             <Badge variant="secondary" className="gap-1">
-                              <Check className="h-3 w-3" /> Lu
+                              <Check className="h-3 w-3" /> {t("Lu")}
                             </Badge>
                           ) : (
-                            <Badge variant="outline">À lire</Badge>
+                            <Badge variant="outline">{t("À lire")}</Badge>
                           )}
                         </button>
                       </li>
@@ -655,13 +662,13 @@ function ModulePage() {
           <div className="flex items-center justify-between gap-3 border-t pt-4">
             <Button asChild variant="ghost" size="sm">
               <Link to="/app/formations/$id" params={{ id }}>
-                <ArrowLeft className="mr-1 h-4 w-4" /> Sommaire de la formation
+                <ArrowLeft className="mr-1 h-4 w-4" /> {t("Sommaire de la formation")}
               </Link>
             </Button>
 
             <Button asChild variant="outline" size="sm">
               <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>
-                <HelpCircle className="mr-1 h-4 w-4" /> Quiz du module
+                <HelpCircle className="mr-1 h-4 w-4" /> {t("Quiz du module")}
               </Link>
             </Button>
 
@@ -671,14 +678,14 @@ function ModulePage() {
                   to="/app/formations/$id/modules/$moduleId"
                   params={{ id, moduleId: nextModule.id }}
                 >
-                  Module suivant : {nextModule.titre}
+                  {t("Module suivant :")} {nextModule.titre}
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
             ) : (
               <Button asChild variant="outline">
                 <Link to="/app/formations/$id" params={{ id }}>
-                  Terminer la formation
+                  {t("Terminer la formation")}
                 </Link>
               </Button>
             )}

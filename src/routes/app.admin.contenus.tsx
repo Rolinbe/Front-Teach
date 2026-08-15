@@ -20,6 +20,7 @@ import {
   type SupportWithContexte,
 } from "@/api/cours";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { useState, useEffect, useCallback } from "react";
 import {
   Loader2,
@@ -84,6 +85,7 @@ function formatSecondes(s: number | null) {
 }
 
 function DocumentsAdmin() {
+  const { t } = useI18n();
   const [documents, setDocuments] = useState<SupportWithContexte[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +104,7 @@ function DocumentsAdmin() {
   useEffect(() => {
     listFormationsSummary()
       .then(setFormations)
-      .catch(() => toast.error("Impossible de charger les formations"));
+      .catch(() => toast.error(t("Impossible de charger les formations")));
   }, []);
 
   const load = useCallback(
@@ -124,7 +126,7 @@ function DocumentsAdmin() {
         setTotal(res.total);
       } catch (err: unknown) {
         const message =
-          err instanceof Error ? err.message : "Erreur lors du chargement des documents";
+          err instanceof Error ? err.message : t("Erreur lors du chargement des documents");
         setError(message);
       } finally {
         setLoading(false);
@@ -145,8 +147,8 @@ function DocumentsAdmin() {
   return (
     <>
       <PageHeader
-        titre="Documents"
-        description="Consultez tous les documents (supports de cours) stockés sur la plateforme."
+        titre={t("Documents")}
+        description={t("Consultez tous les documents (supports de cours) stockés sur la plateforme.")}
       />
 
       {/* ── Filtres ── */}
@@ -160,12 +162,12 @@ function DocumentsAdmin() {
             }}
           >
             <div className="space-y-1.5 min-w-[220px] flex-1">
-              <Label>Rechercher</Label>
+              <Label>{t("Rechercher")}</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   className="pl-9"
-                  placeholder="Titre du document..."
+                  placeholder={t("Titre du document...")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -173,15 +175,15 @@ function DocumentsAdmin() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{t("Type")}</Label>
               <Select value={type} onValueChange={(v) => setType(v || "")}>
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Tous les types" />
+                  <SelectValue placeholder={t("Tous les types")} />
                 </SelectTrigger>
                 <SelectContent>
                   {TYPE_OPTIONS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                      {t(o.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -189,15 +191,15 @@ function DocumentsAdmin() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Statut</Label>
+              <Label>{t("Statut")}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v || "")}>
                 <SelectTrigger className="w-36">
-                  <SelectValue placeholder="Tous" />
+                  <SelectValue placeholder={t("Tous")} />
                 </SelectTrigger>
                 <SelectContent>
                   {STATUS_OPTIONS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                      {t(o.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -205,10 +207,10 @@ function DocumentsAdmin() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Formation</Label>
+              <Label>{t("Formation")}</Label>
               <Select value={formationId} onValueChange={(v) => setFormationId(v || "")}>
                 <SelectTrigger className="w-56">
-                  <SelectValue placeholder="Toutes les formations" />
+                  <SelectValue placeholder={t("Toutes les formations")} />
                 </SelectTrigger>
                 <SelectContent>
                   {formations.map((f) => (
@@ -220,7 +222,7 @@ function DocumentsAdmin() {
               </Select>
             </div>
 
-            <Button type="submit">Filtrer</Button>
+            <Button type="submit">{t("Filtrer")}</Button>
           </form>
         </CardContent>
       </Card>
@@ -235,7 +237,7 @@ function DocumentsAdmin() {
       {/* ── Liste ── */}
       {loading && documents.length === 0 ? (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement des documents...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement des documents...")}
         </div>
       ) : error ? (
         <div className="flex items-center gap-2 py-8 text-destructive">
@@ -244,9 +246,9 @@ function DocumentsAdmin() {
       ) : documents.length === 0 ? (
         <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
           <FolderOpen className="h-10 w-10 text-muted-foreground/40 mb-3" />
-          <p className="text-sm font-medium text-muted-foreground">Aucun document trouvé</p>
+          <p className="text-sm font-medium text-muted-foreground">{t("Aucun document trouvé")}</p>
           <p className="text-xs text-muted-foreground/70 mt-1">
-            Modifiez les filtres ou ajoutez un support depuis la page Cours & Supports.
+            {t("Modifiez les filtres ou ajoutez un support depuis la page Cours & Supports.")}
           </p>
         </div>
       ) : (
@@ -269,12 +271,12 @@ function DocumentsAdmin() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{doc.titre}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {doc.contexte?.formation?.titre ?? "Formation inconnue"}
+                        {doc.contexte?.formation?.titre ?? t("Formation inconnue")}
                         {doc.contexte?.module?.titre ? ` · ${doc.contexte.module.titre}` : ""}
                         {doc.contexte?.cours?.titre ? ` · ${doc.contexte.cours.titre}` : ""}
                       </p>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{typeLabel(doc.type)}</span>
+                        <span>{t(typeLabel(doc.type))}</span>
                         {doc.dureeSecondes && (
                           <span className="flex items-center gap-0.5">
                             <Clock className="h-2.5 w-2.5" />
@@ -293,17 +295,17 @@ function DocumentsAdmin() {
                         {(doc.status ?? "—").toLowerCase()}
                       </Badge>
                       <Badge variant="outline" className={`text-xs gap-1 ${access.cls}`}>
-                        {access.label === "Gratuit" ? (
+                        {doc.accessLevel === "FREE" ? (
                           <Gift className="h-2.5 w-2.5" />
                         ) : (
                           <Lock className="h-2.5 w-2.5" />
                         )}
-                        {access.label}
+                        {t(access.label)}
                       </Badge>
                       {isPreviewable ? (
                         <button
                           type="button"
-                          title="Visualiser"
+                          title={t("Visualiser")}
                           onClick={() => setPreview(doc)}
                           className="ml-1 text-muted-foreground hover:text-primary transition-colors"
                         >
@@ -314,7 +316,7 @@ function DocumentsAdmin() {
                           href={doc.urlFichier}
                           target="_blank"
                           rel="noreferrer"
-                          title="Ouvrir le document"
+                          title={t("Ouvrir le document")}
                           className="ml-1 text-muted-foreground hover:text-primary transition-colors"
                         >
                           <ExternalLink className="h-4 w-4" />
@@ -333,7 +335,7 @@ function DocumentsAdmin() {
       {hasNextPage && !loading && (
         <div className="mt-4 text-center">
           <Button variant="outline" onClick={() => load(page + 1, false)}>
-            Charger plus
+            {t("Charger plus")}
           </Button>
         </div>
       )}

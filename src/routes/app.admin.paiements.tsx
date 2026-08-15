@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate, formatFCFA } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listPendingPayments,
   confirmPayment,
@@ -87,6 +88,7 @@ function Stat({
 }
 
 function AdminPaiements() {
+  const { t } = useI18n();
   const [payments, setPayments] = useState<PendingPayment[]>([]);
   const [total, setTotal] = useState(0);
   const [totalAmount, setTotalAmount] = useState(0);
@@ -121,7 +123,7 @@ function AdminPaiements() {
       setTotalAmount(data.totalAmount);
       setTotalPages(data.totalPages);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors du chargement.");
+      setError(err instanceof Error ? err.message : t("Erreur lors du chargement."));
     } finally {
       setLoading(false);
     }
@@ -135,9 +137,9 @@ function AdminPaiements() {
     setExporting(true);
     try {
       await exportStatsCsv();
-      toast.success("Export CSV téléchargé.");
+      toast.success(t("Export CSV téléchargé."));
     } catch (err) {
-      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'export.");
+      toast.error(err instanceof StatsApiError ? err.message : t("Erreur lors de l'export."));
     } finally {
       setExporting(false);
     }
@@ -158,25 +160,25 @@ function AdminPaiements() {
       switch (action) {
         case "confirm":
           await confirmPayment(target.id, { transactionId: transactionId.trim() || undefined });
-          toast.success("Paiement confirmé.");
+          toast.success(t("Paiement confirmé."));
           break;
         case "cancel":
           await cancelPayment(target.id, { reason: reason.trim() || undefined });
-          toast.success("Paiement annulé.");
+          toast.success(t("Paiement annulé."));
           break;
         case "suspend":
           await suspendEnrollment(target.id, { reason: reason.trim() || undefined });
-          toast.success("Inscription suspendue.");
+          toast.success(t("Inscription suspendue."));
           break;
         case "reactivate":
           await reactivateEnrollment(target.id);
-          toast.success("Inscription réactivée.");
+          toast.success(t("Inscription réactivée."));
           break;
       }
       setConfirmOpen(false);
       load();
     } catch (err) {
-      toast.error(err instanceof StatsApiError ? err.message : "Erreur lors de l'action.");
+      toast.error(err instanceof StatsApiError ? err.message : t("Erreur lors de l'action."));
     } finally {
       setSubmitting(false);
     }
@@ -187,8 +189,8 @@ function AdminPaiements() {
   return (
     <>
       <PageHeader
-        titre="Suivi des paiements"
-        description="Paiements en attente de confirmation et inscriptions."
+        titre={t("Suivi des paiements")}
+        description={t("Paiements en attente de confirmation et inscriptions.")}
         action={
           <Button variant="outline" onClick={handleExport} disabled={exporting} className="gap-1.5">
             {exporting ? (
@@ -196,28 +198,28 @@ function AdminPaiements() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-            Exporter les statistiques (CSV)
+            {t("Exporter les statistiques (CSV)")}
           </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
-          label="Paiements en attente"
+          label={t("Paiements en attente")}
           value={String(total)}
           hint={`${totalPages} page${totalPages > 1 ? "s" : ""} au total`}
           icon={<Clock className="h-4 w-4 text-amber-500" />}
         />
         <Stat
-          label="Montant en attente"
+          label={t("Montant en attente")}
           value={formatFCFA(totalAmount)}
-          hint="Somme des montants non confirmés"
+          hint={t("Somme des montants non confirmés")}
           icon={<CreditCard className="h-4 w-4 text-muted-foreground" />}
         />
         <Stat
-          label="Demandes anciennes (> 30 j)"
+          label={t("Demandes anciennes (> 30 j)")}
           value={String(stale)}
-          hint={stale > 0 ? "À traiter en priorité" : "Aucune demande ancienne"}
+          hint={stale > 0 ? t("À traiter en priorité") : t("Aucune demande ancienne")}
           icon={<AlertCircle className="h-4 w-4 text-amber-500" />}
         />
       </div>
@@ -227,7 +229,7 @@ function AdminPaiements() {
           <div className="relative max-w-xs flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Rechercher (formation, id)…"
+              placeholder={t("Rechercher (formation, id)…")}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -243,32 +245,32 @@ function AdminPaiements() {
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+              <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
               <AlertCircle className="h-6 w-6" />
               <p className="text-sm">{error}</p>
               <Button variant="outline" size="sm" onClick={load}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : payments.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
               <CheckCircle2 className="h-8 w-8" />
-              <p className="text-sm">Aucun paiement en attente.</p>
+              <p className="text-sm">{t("Aucun paiement en attente.")}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Formation</TableHead>
-                  <TableHead>Utilisateur</TableHead>
-                  <TableHead>Inscrit le</TableHead>
-                  <TableHead>Montant</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead>En attente depuis</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("Formation")}</TableHead>
+                  <TableHead>{t("Utilisateur")}</TableHead>
+                  <TableHead>{t("Inscrit le")}</TableHead>
+                  <TableHead>{t("Montant")}</TableHead>
+                  <TableHead>{t("Mode")}</TableHead>
+                  <TableHead>{t("En attente depuis")}</TableHead>
+                  <TableHead className="text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -309,7 +311,7 @@ function AdminPaiements() {
                           className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50"
                           onClick={() => openAction(p, "confirm")}
                         >
-                          <Check className="h-4 w-4" /> Confirmer
+                          <Check className="h-4 w-4" /> {t("Confirmer")}
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -326,20 +328,19 @@ function AdminPaiements() {
                               className="gap-2"
                               onClick={() => openAction(p, "cancel")}
                             >
-                              <XCircle className="h-4 w-4 text-rose-500" /> Annuler le paiement
+                              <XCircle className="h-4 w-4 text-rose-500" /> {t("Annuler le paiement")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="gap-2"
                               onClick={() => openAction(p, "suspend")}
                             >
-                              <Ban className="h-4 w-4 text-amber-500" /> Suspendre l'inscription
+                              <Ban className="h-4 w-4 text-amber-500" /> {t("Suspendre l'inscription")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="gap-2"
                               onClick={() => openAction(p, "reactivate")}
                             >
-                              <RotateCcw className="h-4 w-4 text-blue-500" /> Réactiver
-                              l'inscription
+                              <RotateCcw className="h-4 w-4 text-blue-500" /> {t("Réactiver l'inscription")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -363,7 +364,7 @@ function AdminPaiements() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
-                  Précédent
+                  {t("Précédent")}
                 </Button>
                 <Button
                   variant="outline"
@@ -371,7 +372,7 @@ function AdminPaiements() {
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Suivant
+                  {t("Suivant")}
                 </Button>
               </div>
             </div>
@@ -384,16 +385,16 @@ function AdminPaiements() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {action === "confirm" && "Confirmer le paiement"}
-              {action === "cancel" && "Annuler le paiement"}
-              {action === "suspend" && "Suspendre l'inscription"}
-              {action === "reactivate" && "Réactiver l'inscription"}
+              {action === "confirm" && t("Confirmer le paiement")}
+              {action === "cancel" && t("Annuler le paiement")}
+              {action === "suspend" && t("Suspendre l'inscription")}
+              {action === "reactivate" && t("Réactiver l'inscription")}
             </DialogTitle>
             <DialogDescription>
               {target && (
                 <>
-                  {target.formationTitre} — {formatFCFA(target.amountPaid ?? 0)} — inscription du{" "}
-                  {formatDate(target.enrolledAt)}.
+                  {target.formationTitre} — {formatFCFA(target.amountPaid ?? 0)} —{" "}
+                  {t("inscription du")} {formatDate(target.enrolledAt)}.
                 </>
               )}
             </DialogDescription>
@@ -402,11 +403,11 @@ function AdminPaiements() {
           {action === "confirm" && (
             <div className="grid gap-2">
               <label className="text-sm font-medium" htmlFor="p-txid">
-                ID de transaction (optionnel)
+                {t("ID de transaction (optionnel)")}
               </label>
               <Input
                 id="p-txid"
-                placeholder="Référence de paiement"
+                placeholder={t("Référence de paiement")}
                 value={transactionId}
                 onChange={(e) => setTransactionId(e.target.value)}
               />
@@ -416,11 +417,11 @@ function AdminPaiements() {
           {(action === "cancel" || action === "suspend") && (
             <div className="grid gap-2">
               <label className="text-sm font-medium" htmlFor="p-reason">
-                Motif (optionnel)
+                {t("Motif (optionnel)")}
               </label>
               <Input
                 id="p-reason"
-                placeholder="Ex. : paiement échoué, doublon…"
+                placeholder={t("Ex. : paiement échoué, doublon…")}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
@@ -429,7 +430,7 @@ function AdminPaiements() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={submitting}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               variant={
@@ -444,10 +445,10 @@ function AdminPaiements() {
               }
             >
               {submitting && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-              {action === "confirm" && "Confirmer le paiement"}
-              {action === "cancel" && "Annuler"}
-              {action === "suspend" && "Suspendre"}
-              {action === "reactivate" && "Réactiver"}
+              {action === "confirm" && t("Confirmer le paiement")}
+              {action === "cancel" && t("Annuler")}
+              {action === "suspend" && t("Suspendre")}
+              {action === "reactivate" && t("Réactiver")}
             </Button>
           </DialogFooter>
         </DialogContent>

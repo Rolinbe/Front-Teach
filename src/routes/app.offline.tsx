@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listOfflineSupports,
   removeOfflineSupport,
@@ -47,6 +48,7 @@ function formatTaille(octets: number): string {
 }
 
 function AccesHorsLigne() {
+  const { t } = useI18n();
   const [supports, setSupports] = useState<OfflineSupportRecord[] | null>(null);
   const [online, setOnline] = useState<boolean>(navigator.onLine);
 
@@ -79,9 +81,9 @@ function AccesHorsLigne() {
     try {
       await removeOfflineSupport(supportId);
       setSupports((prev) => (prev ?? []).filter((s) => s.supportId !== supportId));
-      toast.success("Contenu retiré de l'accès hors-ligne.");
+      toast.success(t("Contenu retiré de l'accès hors-ligne."));
     } catch {
-      toast.error("Impossible de retirer ce contenu.");
+      toast.error(t("Impossible de retirer ce contenu."));
     }
   };
 
@@ -104,13 +106,13 @@ function AccesHorsLigne() {
             )}
             <div>
               <p className="font-medium">
-                {online ? "Connecté à internet" : "Mode hors-ligne actif"}
+                {online ? t("Connecté à internet") : t("Mode hors-ligne actif")}
               </p>
               <p className="text-sm text-muted-foreground">
                 {supports === null
-                  ? "Chargement..."
+                  ? t("Chargement...")
                   : supports.length === 0
-                    ? "Aucun contenu téléchargé pour le moment."
+                    ? t("Aucun contenu téléchargé pour le moment.")
                     : `${supports.length} contenu${supports.length > 1 ? "s" : ""} disponible${supports.length > 1 ? "s" : ""} • ${formatTaille(totalTaille)}`}
               </p>
             </div>
@@ -118,7 +120,7 @@ function AccesHorsLigne() {
           {supports !== null && supports.length > 0 && (
             <Button asChild size="sm" variant="outline">
               <a href="/app/formations" className="gap-1.5">
-                <FolderOpen className="h-4 w-4" /> Parcourir les formations
+                <FolderOpen className="h-4 w-4" /> {t("Parcourir les formations")}
               </a>
             </Button>
           )}
@@ -127,7 +129,7 @@ function AccesHorsLigne() {
 
       {supports === null && (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement des contenus...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement des contenus...")}
         </div>
       )}
 
@@ -135,13 +137,12 @@ function AccesHorsLigne() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-center">
             <FileText className="h-10 w-10 text-muted-foreground" />
-            <p className="font-medium">Aucun contenu hors-ligne</p>
+            <p className="font-medium">{t("Aucun contenu hors-ligne")}</p>
             <p className="max-w-md text-sm text-muted-foreground">
-              Ouvre une formation puis appuie sur «&nbsp;Télécharger&nbsp;» à côté d'un support
-              (texte ou PDF) pour le garder sur ton appareil.
+              {t("Ouvre une formation puis appuie sur «\u00A0Télécharger\u00A0» à côté d'un support (texte ou PDF) pour le garder sur ton appareil.")}
             </p>
             <Button asChild size="sm">
-              <a href="/app/formations">Voir les formations</a>
+              <a href="/app/formations">{t("Voir les formations")}</a>
             </Button>
           </CardContent>
         </Card>
@@ -163,17 +164,17 @@ function AccesHorsLigne() {
                   <p className="truncate text-sm font-medium">{s.titre}</p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <Badge variant="outline" className="text-xs">
-                      {typeLabel(s.type)}
+                      {t(typeLabel(s.type))}
                     </Badge>
                     <span>{formatTaille(s.tailleOctets)}</span>
                     {s.formationTitre && <span>• {s.formationTitre}</span>}
                     {s.coursTitre && <span>• {s.coursTitre}</span>}
-                    <span>• ajouté le {formatDate(s.savedAt)}</span>
+                    <span>{t("• ajouté le")} {formatDate(s.savedAt)}</span>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <Button size="sm" variant="outline" onClick={() => handleOpen(s)}>
-                    <ExternalLink className="h-4 w-4" /> Ouvrir
+                    <ExternalLink className="h-4 w-4" /> {t("Ouvrir")}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => handleRemove(s.supportId)}>
                     <Trash2 className="h-4 w-4 text-destructive" />

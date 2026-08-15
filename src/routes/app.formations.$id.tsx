@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -75,49 +76,64 @@ export const Route = createFileRoute("/app/formations/$id")({
     return { id: params.id };
   },
   component: FormationDetail,
-  notFoundComponent: () => <p>Formation introuvable.</p>,
+  notFoundComponent: () => <NotFoundMessage />,
 });
+
+function NotFoundMessage() {
+  const { t } = useI18n();
+  return <p>{t("Formation introuvable.")}</p>;
+}
 
 // ─────────────────────────────────────────────
 // CONFIG UI (même logique que côté admin)
 // ─────────────────────────────────────────────
 
-const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
-  {
-    VIDEO: { label: "Vidéo", icon: <FileVideo className="h-4 w-4" />, color: "text-blue-600" },
-    PDF: { label: "PDF", icon: <FileText className="h-4 w-4" />, color: "text-red-600" },
-    AUDIO: { label: "Audio", icon: <FileAudio className="h-4 w-4" />, color: "text-purple-600" },
+function useSupportTypeConfig(): Record<
+  string,
+  { label: string; icon: React.ReactNode; color: string }
+> {
+  const { t } = useI18n();
+  return {
+    VIDEO: { label: t("Vidéo"), icon: <FileVideo className="h-4 w-4" />, color: "text-blue-600" },
+    PDF: { label: t("PDF"), icon: <FileText className="h-4 w-4" />, color: "text-red-600" },
+    AUDIO: { label: t("Audio"), icon: <FileAudio className="h-4 w-4" />, color: "text-purple-600" },
     SLIDES: {
-      label: "Slides",
+      label: t("Slides"),
       icon: <Presentation className="h-4 w-4" />,
       color: "text-orange-600",
     },
-    TEXTE: { label: "Texte", icon: <FileText className="h-4 w-4" />, color: "text-slate-600" },
+    TEXTE: { label: t("Texte"), icon: <FileText className="h-4 w-4" />, color: "text-slate-600" },
     EXERCICE_PRATIQUE: {
-      label: "Exercice",
+      label: t("Exercice"),
       icon: <FileText className="h-4 w-4" />,
       color: "text-emerald-600",
     },
   };
+}
 
-const ACCESS_LEVEL_CONFIG: Record<string, { label: string; icon: React.ReactNode; color: string }> =
-  {
+function useAccessLevelConfig(): Record<
+  string,
+  { label: string; icon: React.ReactNode; color: string }
+> {
+  const { t } = useI18n();
+  return {
     FREE: {
-      label: "Gratuit",
+      label: t("Gratuit"),
       icon: <Gift className="h-3 w-3" />,
       color: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     PREMIUM: {
-      label: "Premium",
+      label: t("Premium"),
       icon: <Lock className="h-3 w-3" />,
       color: "bg-amber-50 text-amber-700 border-amber-200",
     },
     VIP: {
-      label: "VIP",
+      label: t("VIP"),
       icon: <Lock className="h-3 w-3" />,
       color: "bg-purple-50 text-purple-700 border-purple-200",
     },
   };
+}
 
 function formatSecondes(s: number | null) {
   if (!s) return null;
@@ -163,17 +179,6 @@ function VideoPreviewDialog({
 // DIALOG : Paiement d'inscription (US-014)
 // ─────────────────────────────────────────────
 
-const METHODES_PAIEMENT = [
-  {
-    value: "MOBILE_MONEY",
-    label: "Mobile Money (MVola, Orange Money)",
-    icon: <Smartphone className="h-4 w-4" />,
-  },
-  { value: "CARD", label: "Carte bancaire", icon: <CreditCard className="h-4 w-4" /> },
-  { value: "BANK_TRANSFER", label: "Virement bancaire", icon: <Landmark className="h-4 w-4" /> },
-  { value: "MANUAL", label: "Manuel / Espèces", icon: <Wallet className="h-4 w-4" /> },
-];
-
 function PaymentDialog({
   open,
   onOpenChange,
@@ -187,9 +192,21 @@ function PaymentDialog({
   amount?: number | null;
   onSuccess: () => void;
 }) {
+  const { t } = useI18n();
   const [method, setMethod] = useState("MOBILE_MONEY");
   const [transactionId, setTransactionId] = useState("");
   const [paying, setPaying] = useState(false);
+
+  const METHODES_PAIEMENT = [
+    {
+      value: "MOBILE_MONEY",
+      label: t("Mobile Money (MVola, Orange Money)"),
+      icon: <Smartphone className="h-4 w-4" />,
+    },
+    { value: "CARD", label: t("Carte bancaire"), icon: <CreditCard className="h-4 w-4" /> },
+    { value: "BANK_TRANSFER", label: t("Virement bancaire"), icon: <Landmark className="h-4 w-4" /> },
+    { value: "MANUAL", label: t("Manuel / Espèces"), icon: <Wallet className="h-4 w-4" /> },
+  ];
 
   const handlePay = async () => {
     setPaying(true);
@@ -198,12 +215,12 @@ function PaymentDialog({
         paymentMethod: method,
         transactionId: transactionId.trim() || undefined,
       });
-      toast.success("Paiement effectué. Tu as maintenant accès à la formation.");
+      toast.success(t("Paiement effectué. Tu as maintenant accès à la formation."));
       onSuccess();
       onOpenChange(false);
     } catch (err: any) {
       toast.error(
-        err instanceof EnrollmentsApiError ? err.message : "Erreur lors du paiement.",
+        err instanceof EnrollmentsApiError ? err.message : t("Erreur lors du paiement."),
       );
     } finally {
       setPaying(false);
@@ -214,25 +231,25 @@ function PaymentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Payer ton inscription</DialogTitle>
+          <DialogTitle>{t("Payer ton inscription")}</DialogTitle>
           <DialogDescription>
             {amount ? (
               <>
-                Montant à régler : <span className="font-medium text-foreground">{formatFCFA(amount)}</span>.
+                {t("Montant à régler :")} <span className="font-medium text-foreground">{formatFCFA(amount)}</span>.
               </>
             ) : (
-              "Finalise le règlement pour débloquer l'accès à la formation."
+              t("Finalise le règlement pour débloquer l'accès à la formation.")
             )}{" "}
-            Paiement simulé (démo) — aucun montant ne sera réellement débité.
+            {t("Paiement simulé (démo) — aucun montant ne sera réellement débité.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Méthode de paiement</Label>
+            <Label>{t("Méthode de paiement")}</Label>
             <Select value={method} onValueChange={setMethod}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Choisir une méthode" />
+                <SelectValue placeholder={t("Choisir une méthode")} />
               </SelectTrigger>
               <SelectContent>
                 {METHODES_PAIEMENT.map((m) => (
@@ -248,9 +265,9 @@ function PaymentDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Référence de transaction (optionnel)</Label>
+            <Label>{t("Référence de transaction (optionnel)")}</Label>
             <Input
-              placeholder="Ex : MV-8A2F91..."
+              placeholder={t("Ex : MV-8A2F91...")}
               value={transactionId}
               onChange={(e) => setTransactionId(e.target.value)}
             />
@@ -259,7 +276,7 @@ function PaymentDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={paying}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handlePay} disabled={paying}>
             {paying ? (
@@ -267,7 +284,7 @@ function PaymentDialog({
             ) : (
               <CreditCard className="mr-1 h-4 w-4" />
             )}
-            Payer {amount ? formatFCFA(amount) : ""}
+            {t("Payer")} {amount ? formatFCFA(amount) : ""}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -294,6 +311,9 @@ function SupportRow({
   moduleTitre?: string | null;
   formationTitre?: string | null;
 }) {
+  const { t } = useI18n();
+  const TYPE_SUPPORT_CONFIG = useSupportTypeConfig();
+  const ACCESS_LEVEL_CONFIG = useAccessLevelConfig();
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const cfg = TYPE_SUPPORT_CONFIG[support.type?.toUpperCase()] ?? {
@@ -328,13 +348,13 @@ function SupportRow({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {locked ? (
-            <span title="Verrouillé" className="text-muted-foreground">
+            <span title={t("Verrouillé")} className="text-muted-foreground">
               <Lock className="h-3.5 w-3.5" />
             </span>
           ) : canPlay ? (
             <button
               type="button"
-              title="Lire la vidéo"
+              title={t("Lire la vidéo")}
               onClick={() => setPreviewOpen(true)}
               className="text-muted-foreground hover:text-primary transition-colors"
             >
@@ -345,7 +365,7 @@ function SupportRow({
               href={support.urlFichier}
               target="_blank"
               rel="noopener noreferrer"
-              title="Ouvrir le fichier"
+              title={t("Ouvrir le fichier")}
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Eye className="h-3.5 w-3.5" />
@@ -388,6 +408,7 @@ function CoursRow({
   moduleTitre?: string | null;
   formationTitre?: string | null;
 }) {
+  const { t } = useI18n();
   const locked = !cours.estDebloque && !cours.estGratuit;
 
   return (
@@ -411,7 +432,7 @@ function CoursRow({
             variant="outline"
             className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 gap-1 shrink-0"
           >
-            <Gift className="h-2.5 w-2.5" /> Gratuit
+            <Gift className="h-2.5 w-2.5" /> {t("Gratuit")}
           </Badge>
         )}
       </div>
@@ -433,7 +454,7 @@ function CoursRow({
             ))}
         </div>
       ) : (
-        <p className="pl-6 text-xs text-muted-foreground">Aucun support attaché.</p>
+        <p className="pl-6 text-xs text-muted-foreground">{t("Aucun support attaché.")}</p>
       )}
     </div>
   );
@@ -444,6 +465,7 @@ function CoursRow({
 // ─────────────────────────────────────────────
 
 function FormationDetail() {
+  const { t } = useI18n();
   const { id } = Route.useLoaderData() as { id: string };
 
   const isModuleChild = Boolean(
@@ -477,14 +499,14 @@ function FormationDetail() {
       const fresh = await checkEnrollment(id);
       setEnrollment(fresh);
       if (fresh?.isEnrolled && fresh.paymentStatus === "PENDING") {
-        toast.success("Inscription enregistrée. Il reste le paiement à régler.");
+        toast.success(t("Inscription enregistrée. Il reste le paiement à régler."));
         setPayOpen(true);
       } else {
-        toast.success("Inscription réussie ! Tu as accès à la formation.");
+        toast.success(t("Inscription réussie ! Tu as accès à la formation."));
       }
     } catch (err: any) {
       toast.error(
-        err instanceof EnrollmentsApiError ? err.message : "Erreur lors de l'inscription.",
+        err instanceof EnrollmentsApiError ? err.message : t("Erreur lors de l'inscription."),
       );
     } finally {
       setEnrolling(false);
@@ -534,7 +556,7 @@ function FormationDetail() {
         setCoursByModule(Object.fromEntries(entries));
       } catch (err: unknown) {
         if (mounted)
-          setError(err instanceof Error ? err.message : "Erreur lors du chargement des modules.");
+          setError(err instanceof Error ? err.message : t("Erreur lors du chargement des modules."));
       } finally {
         if (mounted) setLoading(false);
       }
@@ -554,18 +576,18 @@ function FormationDetail() {
     <>
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
         <Link to="/app/formations">
-          <ArrowLeft className="mr-1 h-4 w-4" /> Retour aux formations
+          <ArrowLeft className="mr-1 h-4 w-4" /> {t("Retour aux formations")}
         </Link>
       </Button>
 
       <PageHeader
-        titre={formation?.titre ?? "Formation"}
+        titre={formation?.titre ?? t("Formation")}
         description={formation ? `${formation.volet ?? ""} • ${formation.niveau ?? ""}` : undefined}
       />
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Chargement...
+          <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement...")}
         </div>
       )}
 
@@ -583,28 +605,28 @@ function FormationDetail() {
               <div className="font-medium">
                 {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING" ? (
                   <span className="flex items-center gap-2 text-amber-600">
-                    <CreditCard className="h-5 w-5" /> Paiement en attente
+                    <CreditCard className="h-5 w-5" /> {t("Paiement en attente")}
                   </span>
                 ) : enrollment?.isEnrolled ? (
                   <span className="flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600" /> Tu es inscrit à cette formation
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600" /> {t("Tu es inscrit à cette formation")}
                   </span>
                 ) : (
-                  "Rejoins cette formation pour accéder à tous les modules."
+                  t("Rejoins cette formation pour accéder à tous les modules.")
                 )}
               </div>
               <div className="mt-0.5 text-sm text-muted-foreground">
                 {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING"
-                  ? "Ton inscription est en attente de paiement. Une fois réglée, l'accès aux modules sera débloqué."
+                  ? t("Ton inscription est en attente de paiement. Une fois réglée, l'accès aux modules sera débloqué.")
                   : enrollment?.isEnrolled
-                    ? "Tu peux maintenant lire les modules et suivre ta progression."
-                    : "L'inscription est gratuite et donne un accès immédiat."}
+                    ? t("Tu peux maintenant lire les modules et suivre ta progression.")
+                    : t("L'inscription est gratuite et donne un accès immédiat.")}
               </div>
             </div>
             {enrollment?.isEnrolled && enrollment.paymentStatus === "PENDING" ? (
               <Button onClick={() => setPayOpen(true)}>
                 <CreditCard className="mr-1 h-4 w-4" />
-                Payer maintenant
+                {t("Payer maintenant")}
               </Button>
             ) : !enrollment?.isEnrolled ? (
               <Button onClick={handleEnroll} disabled={enrolling}>
@@ -613,7 +635,7 @@ function FormationDetail() {
                 ) : (
                   <UserPlus className="mr-1 h-4 w-4" />
                 )}
-                S'inscrire
+                {t("S'inscrire")}
               </Button>
             ) : null}
           </CardContent>
@@ -643,13 +665,13 @@ function FormationDetail() {
                             to="/app/formations/$id/modules/$moduleId"
                             params={{ id, moduleId: module.id }}
                           >
-                            <BookOpen className="mr-1 h-4 w-4" /> Lire ce module
+                            <BookOpen className="mr-1 h-4 w-4" /> {t("Lire ce module")}
                           </Link>
                         </Button>
                       </div>
                       {cours.length === 0 ? (
                         <p className="py-3 text-sm text-muted-foreground">
-                          Aucun cours dans ce module.
+                          {t("Aucun cours dans ce module.")}
                         </p>
                       ) : (
                         <div className="divide-y rounded-md border">

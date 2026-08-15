@@ -1,4 +1,4 @@
-import { Bell, LogOut, Search, Languages } from "lucide-react";
+import { Bell, LogOut, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ import { useI18n } from "@/lib/i18n";
 import { logout } from "@/api/auth";
 import { getUnreadCount } from "@/api/notifications";
 import { getOptimizedImageUrl } from "@/api/cloudinary";
+import { FlagFR, FlagMG } from "@/components/flags";
 
 export function AppHeader() {
   const { user, userName, clearUser } = useRole();
@@ -70,12 +71,13 @@ export function AppHeader() {
         <Button
           variant="outline"
           size="sm"
-          className="h-8 gap-1 text-xs font-medium"
+          className="h-8 gap-1.5 px-2.5 text-xs font-medium"
           onClick={() => setLocale(locale === "FR" ? "MG" : "FR")}
-          aria-label="Changer de langue"
+          aria-label={locale === "FR" ? t("Passer en malgache") : t("Passer en français")}
+          title={locale === "FR" ? t("Passer en malgache") : t("Passer en français")}
         >
-          <Languages className="h-3.5 w-3.5" />
-          {locale === "FR" ? "MG" : "FR"}
+          {locale === "FR" ? <FlagFR className="h-4 w-6" /> : <FlagMG className="h-4 w-6" />}
+          {locale === "FR" ? "FR" : "MG"}
         </Button>
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">

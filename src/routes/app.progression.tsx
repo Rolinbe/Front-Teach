@@ -27,6 +27,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   getProgressionSynthese,
   ProgressionApiError,
@@ -107,6 +108,7 @@ function formatHeures(min: number): string {
 }
 
 function ObjectifRow({ o }: { o: ProgressionObjectif }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
@@ -120,7 +122,7 @@ function ObjectifRow({ o }: { o: ProgressionObjectif }) {
         </span>
         {o.atteint ? (
           <Badge className="shrink-0 bg-emerald-600 text-white">
-            <CheckCircle2 className="mr-1 h-3 w-3" /> Atteint
+            <CheckCircle2 className="mr-1 h-3 w-3" /> {t("Atteint")}
           </Badge>
         ) : (
           <span className="shrink-0 text-xs text-muted-foreground">
@@ -173,6 +175,7 @@ function toLocalKey(iso: string): string {
 }
 
 function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[] }) {
+  const { t } = useI18n();
   const today = new Date();
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<string>(dateKey(today));
@@ -220,7 +223,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarDays className="h-4 w-4" /> Calendrier d'activité
+          <CalendarDays className="h-4 w-4" /> {t("Calendrier d'activité")}
         </CardTitle>
         <div className="flex items-center gap-1">
           <Button
@@ -228,7 +231,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
             variant="ghost"
             className="h-8 w-8"
             onClick={goPrev}
-            aria-label="Mois précédent"
+            aria-label={t("Mois précédent")}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -240,7 +243,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
             variant="ghost"
             className="h-8 w-8"
             onClick={goNext}
-            aria-label="Mois suivant"
+            aria-label={t("Mois suivant")}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -253,7 +256,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
               key={w}
               className="pb-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
-              {w}
+              {t(w)}
             </div>
           ))}
           {cells.map((day, i) => {
@@ -305,18 +308,18 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t pt-3 text-xs text-muted-foreground">
-          {(Object.keys(ACTIVITY_DOT) as Array<keyof typeof ACTIVITY_DOT>).map((t) => (
-            <span key={t} className="inline-flex items-center gap-1.5 capitalize">
-              <span className={`h-2 w-2 rounded-full ${ACTIVITY_DOT[t]}`} />
-              {t === "FORMATION_TERMINEE"
-                ? "Formation terminée"
-                : t === "COURS_LU"
-                  ? "Cours lu"
-                  : t === "QUIZ"
-                    ? "Quiz"
-                    : t === "CERTIFICAT"
-                      ? "Certificat"
-                      : "Inscription"}
+          {(Object.keys(ACTIVITY_DOT) as Array<keyof typeof ACTIVITY_DOT>).map((typeKey) => (
+            <span key={typeKey} className="inline-flex items-center gap-1.5 capitalize">
+              <span className={`h-2 w-2 rounded-full ${ACTIVITY_DOT[typeKey]}`} />
+              {typeKey === "FORMATION_TERMINEE"
+                ? t("Formation terminée")
+                : typeKey === "COURS_LU"
+                  ? t("Cours lu")
+                  : typeKey === "QUIZ"
+                    ? t("Quiz")
+                    : typeKey === "CERTIFICAT"
+                      ? t("Certificat")
+                      : t("Inscription")}
             </span>
           ))}
         </div>
@@ -330,7 +333,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
                   month: "long",
                   year: "numeric",
                 })
-              : "Choisis un jour"}
+              : t("Choisis un jour")}
           </div>
           {selectedEvents.length ? (
             <ul className="divide-y rounded-lg border">
@@ -340,7 +343,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
             </ul>
           ) : (
             <div className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-              Aucune activité enregistrée ce jour.
+              {t("Aucune activité enregistrée ce jour.")}
             </div>
           )}
         </div>
@@ -350,6 +353,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
 }
 
 function ProgressionPage() {
+  const { t } = useI18n();
   const [data, setData] = useState<ProgressionSynthese | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -360,7 +364,7 @@ function ProgressionPage() {
       setData(synth);
     } catch (err) {
       setError(
-        err instanceof ProgressionApiError ? err.message : "Impossible de charger ta progression.",
+        err instanceof ProgressionApiError ? err.message : t("Impossible de charger ta progression."),
       );
     }
   };
@@ -377,7 +381,7 @@ function ProgressionPage() {
           description="Suivi de tes formations et compétences validées."
         />
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement de ta progression…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de ta progression…")}
         </div>
       </>
     );
@@ -394,7 +398,7 @@ function ProgressionPage() {
           <CardContent className="p-6">
             <p className="text-sm text-destructive">{error}</p>
             <Button size="sm" variant="outline" className="mt-3" onClick={() => load()}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </CardContent>
         </Card>
@@ -407,12 +411,12 @@ function ProgressionPage() {
   const terminees = formations.filter((f) => f.pourcentage >= 100);
 
   const chartConfig = {
-    pourcentage: { label: "Progression (%)", color: "var(--chart-1)" },
+    pourcentage: { label: t("Progression (%)"), color: "var(--chart-1)" },
   };
 
   const chartData = graphique.parFormation.length
     ? graphique.parFormation.map((f) => ({ titre: f.titre, pourcentage: f.pourcentage }))
-    : [{ titre: "Aucune formation", pourcentage: 0 }];
+    : [{ titre: t("Aucune formation"), pourcentage: 0 }];
 
   return (
     <>
@@ -423,26 +427,26 @@ function ProgressionPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          label="Formations suivies"
+          label={t("Formations suivies")}
           value={String(stats.totalFormationsSuivies)}
           icon={BookOpen}
           tone="blue"
         />
         <Stat
-          label="Progression moyenne"
+          label={t("Progression moyenne")}
           value={`${stats.progressionMoyenne}%`}
           icon={TrendingUp}
           tone="teal"
         />
         <Stat
-          label="Modules complétés"
+          label={t("Modules complétés")}
           value={`${stats.totalModulesCompletes} / ${stats.totalModules}`}
           icon={BookCheck}
           tone="emerald"
-          hint="Modules dont tous les cours sont lus"
+          hint={t("Modules dont tous les cours sont lus")}
         />
         <Stat
-          label="Temps d'apprentissage"
+          label={t("Temps d'apprentissage")}
           value={formatHeures(stats.totalTempsMin)}
           icon={Clock}
           tone="amber"
@@ -453,7 +457,7 @@ function ProgressionPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Progression par formation</CardTitle>
+            <CardTitle className="text-base">{t("Progression par formation")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig} className="h-[260px] w-full">
@@ -484,7 +488,7 @@ function ProgressionPage() {
             </ChartContainer>
             {!graphique.parFormation.length && (
               <p className="mt-2 text-center text-xs text-muted-foreground">
-                Inscris-toi à une formation pour voir ton graphique de progression.
+                {t("Inscris-toi à une formation pour voir ton graphique de progression.")}
               </p>
             )}
           </CardContent>
@@ -493,7 +497,7 @@ function ProgressionPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Target className="h-4 w-4" /> Objectifs atteints
+              <Target className="h-4 w-4" /> {t("Objectifs atteints")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -501,7 +505,7 @@ function ProgressionPage() {
               objectifs.map((o) => <ObjectifRow key={o.type} o={o} />)
             ) : (
               <div className="text-sm text-muted-foreground">
-                Lance-toi dans une formation pour débloquer tes premiers objectifs.
+                {t("Lance-toi dans une formation pour débloquer tes premiers objectifs.")}
               </div>
             )}
           </CardContent>
@@ -511,7 +515,7 @@ function ProgressionPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Formations en cours</CardTitle>
+            <CardTitle className="text-base">{t("Formations en cours")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {enCours.length ? (
@@ -529,7 +533,7 @@ function ProgressionPage() {
                     </span>
                     <Button asChild size="sm" variant="outline">
                       <Link to="/app/formations/$id" params={{ id: f.formationId }}>
-                        Continuer <ArrowRight className="ml-1 h-3 w-3" />
+                        {t("Continuer")} <ArrowRight className="ml-1 h-3 w-3" />
                       </Link>
                     </Button>
                   </div>
@@ -537,7 +541,7 @@ function ProgressionPage() {
               ))
             ) : (
               <div className="text-sm text-muted-foreground">
-                Tu n'es encore inscrit à aucune formation.
+                {t("Tu n'es encore inscrit à aucune formation.")}
               </div>
             )}
           </CardContent>
@@ -545,7 +549,7 @@ function ProgressionPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Formations terminées</CardTitle>
+            <CardTitle className="text-base">{t("Formations terminées")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {terminees.length ? (
@@ -565,12 +569,12 @@ function ProgressionPage() {
                   </div>
                   {f.certificatObtenu ? (
                     <Button asChild size="sm" variant="outline">
-                      <Link to="/app/certificats">Certificat</Link>
+                      <Link to="/app/certificats">{t("Certificat")}</Link>
                     </Button>
                   ) : (
                     <Button asChild size="sm" variant="outline">
                       <Link to="/app/certificats">
-                        <Award className="mr-1 h-3.5 w-3.5" /> Certificat
+                        <Award className="mr-1 h-3.5 w-3.5" /> {t("Certificat")}
                       </Link>
                     </Button>
                   )}
@@ -578,7 +582,7 @@ function ProgressionPage() {
               ))
             ) : (
               <div className="text-sm text-muted-foreground">
-                Aucune formation terminée pour le moment.
+                {t("Aucune formation terminée pour le moment.")}
               </div>
             )}
           </CardContent>
@@ -590,7 +594,7 @@ function ProgressionPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <History className="h-4 w-4" /> Historique d'apprentissage
+            <History className="h-4 w-4" /> {t("Historique d'apprentissage")}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -603,7 +607,7 @@ function ProgressionPage() {
           ) : (
             <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
               <FileCheck2 className="h-8 w-8" />
-              Ton historique d'apprentissage apparaîtra ici dès que tu commenceras une formation.
+              {t("Ton historique d'apprentissage apparaîtra ici dès que tu commenceras une formation.")}
             </div>
           )}
         </CardContent>

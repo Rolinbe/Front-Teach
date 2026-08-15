@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import { createQuiz, QuizApiError, type QuizType, type CreateQuizQuestionInput } from "@/api/quiz";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
@@ -43,6 +44,7 @@ export function CreateQuizDialog({
   moduleId: string;
   onCreated: () => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [titre, setTitre] = useState("");
   const [dureeMinute, setDureeMinute] = useState(10);
@@ -56,17 +58,17 @@ export function CreateQuizDialog({
 
   async function handleCreate() {
     if (!titre.trim() || titre.trim().length < 3) {
-      toast.error("Le titre du quiz doit contenir au moins 3 caractères.");
+      toast.error(t("Le titre du quiz doit contenir au moins 3 caractères."));
       return;
     }
     const clean = questions.filter((q) => q.question.trim().length >= 3);
     if (clean.length === 0) {
-      toast.error("Le quiz doit contenir au moins une question valide (3 caractères min).");
+      toast.error(t("Le quiz doit contenir au moins une question valide (3 caractères min)."));
       return;
     }
     for (const q of clean) {
       if (!q.reponseCorrecte.trim()) {
-        toast.error("Chaque question doit avoir une bonne réponse.");
+        toast.error(t("Chaque question doit avoir une bonne réponse."));
         return;
       }
     }
@@ -100,13 +102,13 @@ export function CreateQuizDialog({
         seuilReussite,
         questions: payload,
       });
-      toast.success("Quiz créé avec succès !");
+      toast.success(t("Quiz créé avec succès !"));
       setOpen(false);
       setTitre("");
       setQuestions([emptyQuestion()]);
       onCreated();
     } catch (err: any) {
-      toast.error(err instanceof QuizApiError ? err.message : "Erreur lors de la création.");
+      toast.error(err instanceof QuizApiError ? err.message : t("Erreur lors de la création."));
     } finally {
       setSubmitting(false);
     }
@@ -115,31 +117,31 @@ export function CreateQuizDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button onClick={() => setOpen(true)} className="gap-1.5">
-        <Plus className="h-4 w-4" /> Créer un quiz
+        <Plus className="h-4 w-4" /> {t("Créer un quiz")}
       </Button>
 
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Créer un quiz</DialogTitle>
+          <DialogTitle>{t("Créer un quiz")}</DialogTitle>
           <DialogDescription>
-            Ajoute les questions, les options et la bonne réponse de chaque question.
+            {t("Ajoute les questions, les options et la bonne réponse de chaque question.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="quiz-titre">Titre du quiz</Label>
+            <Label htmlFor="quiz-titre">{t("Titre du quiz")}</Label>
             <Input
               id="quiz-titre"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              placeholder="Ex. : Évaluation module 1"
+              placeholder={t("Ex. : Évaluation module 1")}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="quiz-duree">Durée (minutes)</Label>
+              <Label htmlFor="quiz-duree">{t("Durée (minutes)")}</Label>
               <Input
                 id="quiz-duree"
                 type="number"
@@ -149,7 +151,7 @@ export function CreateQuizDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="quiz-seuil">Seuil de réussite (%)</Label>
+              <Label htmlFor="quiz-seuil">{t("Seuil de réussite (%)")}</Label>
               <Input
                 id="quiz-seuil"
                 type="number"
@@ -163,14 +165,14 @@ export function CreateQuizDialog({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">Questions</p>
+              <p className="text-sm font-semibold">{t("Questions")}</p>
               <Button
                 size="sm"
                 variant="outline"
                 className="gap-1"
                 onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
               >
-                <Plus className="h-3.5 w-3.5" /> Ajouter
+                <Plus className="h-3.5 w-3.5" /> {t("Ajouter")}
               </Button>
             </div>
 
@@ -194,12 +196,12 @@ export function CreateQuizDialog({
                 <Input
                   value={q.question}
                   onChange={(e) => updateQuestion(index, { question: e.target.value })}
-                  placeholder="Intitulé de la question"
+                  placeholder={t("Intitulé de la question")}
                 />
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <Label className="text-xs">Type</Label>
+                    <Label className="text-xs">{t("Type")}</Label>
                     <Select
                       value={q.type}
                       onValueChange={(v) =>
@@ -213,14 +215,14 @@ export function CreateQuizDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="QCM">QCM</SelectItem>
-                        <SelectItem value="VRAI_FAUX">Vrai / Faux</SelectItem>
-                        <SelectItem value="TEXTE_LIBRE">Texte libre</SelectItem>
+                        <SelectItem value="QCM">{t("QCM")}</SelectItem>
+                        <SelectItem value="VRAI_FAUX">{t("Vrai / Faux")}</SelectItem>
+                        <SelectItem value="TEXTE_LIBRE">{t("Texte libre")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Points</Label>
+                    <Label className="text-xs">{t("Points")}</Label>
                     <Input
                       type="number"
                       min={1}
@@ -233,27 +235,27 @@ export function CreateQuizDialog({
 
                 {q.type !== "TEXTE_LIBRE" && (
                   <div className="space-y-1">
-                    <Label className="text-xs">Options (une par ligne)</Label>
+                    <Label className="text-xs">{t("Options (une par ligne)")}</Label>
                     <Textarea
                       rows={3}
                       value={q.options}
                       onChange={(e) => updateQuestion(index, { options: e.target.value })}
-                      placeholder={"Option 1\nOption 2\nOption 3"}
+                      placeholder={t("Option 1\nOption 2\nOption 3")}
                     />
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <Label className="text-xs">Bonne réponse</Label>
+                  <Label className="text-xs">{t("Bonne réponse")}</Label>
                   <Input
                     value={q.reponseCorrecte}
                     onChange={(e) => updateQuestion(index, { reponseCorrecte: e.target.value })}
                     placeholder={
                       q.type === "TEXTE_LIBRE"
-                        ? "Réponse attendue"
+                        ? t("Réponse attendue")
                         : q.type === "VRAI_FAUX"
-                          ? "Vrai ou Faux"
-                          : "Texte exact d'une des options"
+                          ? t("Vrai ou Faux")
+                          : t("Texte exact d'une des options")
                     }
                   />
                 </div>
@@ -264,11 +266,11 @@ export function CreateQuizDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleCreate} disabled={submitting}>
             {submitting && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-            Créer le quiz
+            {t("Créer le quiz")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -35,6 +35,7 @@ import {
   type Disponibilite,
 } from "@/api/disponibilites";
 import { formatDateTime, formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -76,6 +77,7 @@ function initials(prenom: string | null, nom: string | null): string {
 }
 
 function Mentorat() {
+  const { t } = useI18n();
   const { role } = useRole();
   const isApprenant = role === "apprenant";
   const { avec, nom: interlocuteurNom } = Route.useSearch();
@@ -113,7 +115,7 @@ function Mentorat() {
           toast.error(
             conv.reason instanceof MessagesApiError
               ? conv.reason.message
-              : "Erreur de chargement des conversations.",
+              : t("Erreur de chargement des conversations."),
           );
         }
         if (ment.status === "fulfilled") setMentors(ment.value);
@@ -133,7 +135,7 @@ function Mentorat() {
       setMessages(data);
       markMessagesRead(interlocuteurId).catch(() => undefined);
     } catch (err) {
-      toast.error(err instanceof MessagesApiError ? err.message : "Erreur de chargement.");
+      toast.error(err instanceof MessagesApiError ? err.message : t("Erreur de chargement."));
     } finally {
       setMessagesLoading(false);
     }
@@ -159,7 +161,7 @@ function Mentorat() {
         toast.error(
           err instanceof DisponibiliteApiError
             ? err.message
-            : "Erreur lors du chargement des créneaux.",
+            : t("Erreur lors du chargement des créneaux."),
         ),
       )
       .finally(() => setSlotsLoading(false));
@@ -169,14 +171,14 @@ function Mentorat() {
     setBooking(slot.id);
     try {
       await reserverDisponibilite(slot.id, { motif: rdvMotif.trim() || null });
-      toast.success("Créneau réservé. Le mentor a été notifié.");
+      toast.success(t("Créneau réservé. Le mentor a été notifié."));
       setRdvs(await listRdvs());
       setSlots((prev) => prev.filter((s) => s.id !== slot.id));
     } catch (err) {
       toast.error(
         err instanceof DisponibiliteApiError
           ? err.message
-          : "Erreur lors de la réservation du créneau.",
+          : t("Erreur lors de la réservation du créneau."),
       );
     } finally {
       setBooking(null);
@@ -202,7 +204,7 @@ function Mentorat() {
       await loadMessages(activeId);
       loadData();
     } catch (err) {
-      toast.error(err instanceof MessagesApiError ? err.message : "Erreur lors de l'envoi.");
+      toast.error(err instanceof MessagesApiError ? err.message : t("Erreur lors de l'envoi."));
     } finally {
       setSending(false);
     }
@@ -211,12 +213,12 @@ function Mentorat() {
   const handleRequestRdv = async () => {
     if (!activeId) return;
     if (!rdvDate) {
-      toast.error("Choisis une date et une heure pour le rendez-vous.");
+      toast.error(t("Choisis une date et une heure pour le rendez-vous."));
       return;
     }
     const dateObj = new Date(rdvDate);
     if (isNaN(dateObj.getTime())) {
-      toast.error("Date invalide.");
+      toast.error(t("Date invalide."));
       return;
     }
     setRdvSaving(true);
@@ -227,14 +229,14 @@ function Mentorat() {
         dureeMinute: 30,
         motif: rdvMotif.trim() || null,
       });
-      toast.success("Demande de RDV envoyée au mentor.");
+      toast.success(t("Demande de RDV envoyée au mentor."));
       setShowRdv(false);
       setRdvDate("");
       setRdvMotif("");
       const rdv = await listRdvs();
       setRdvs(rdv);
     } catch (err) {
-      toast.error(err instanceof RdvApiError ? err.message : "Erreur lors de la demande de RDV.");
+      toast.error(err instanceof RdvApiError ? err.message : t("Erreur lors de la demande de RDV."));
     } finally {
       setRdvSaving(false);
     }
@@ -244,11 +246,11 @@ function Mentorat() {
     setCancellingRdv(id);
     try {
       await updateRdvStatut(id, "ANNULE");
-      toast.success("Rendez-vous annulé.");
+      toast.success(t("Rendez-vous annulé."));
       const rdv = await listRdvs();
       setRdvs(rdv);
     } catch (err) {
-      toast.error(err instanceof RdvApiError ? err.message : "Erreur lors de l'annulation du RDV.");
+      toast.error(err instanceof RdvApiError ? err.message : t("Erreur lors de l'annulation du RDV."));
     } finally {
       setCancellingRdv(null);
     }
@@ -267,7 +269,7 @@ function Mentorat() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Chargement de tes conversations…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de tes conversations…")}
         </div>
       ) : (
         <div className="space-y-4">
@@ -277,12 +279,12 @@ function Mentorat() {
                 <MessageSquare className="h-8 w-8 text-muted-foreground" />
                 <p className="max-w-md text-sm text-muted-foreground">
                   {isApprenant
-                    ? "Aucune conversation pour le moment. Ton mentor apparaîtra ici dès que tu seras inscrit à une formation. Explore le catalogue pour commencer."
-                    : "Aucune conversation pour le moment. Tu peux contacter tes apprenants depuis l'espace « Mes apprenants »."}
+                    ? t("Aucune conversation pour le moment. Ton mentor apparaîtra ici dès que tu seras inscrit à une formation. Explore le catalogue pour commencer.")
+                    : t("Aucune conversation pour le moment. Tu peux contacter tes apprenants depuis l'espace « Mes apprenants ».")}
                 </p>
                 <Button asChild size="sm">
                   <Link to={isApprenant ? "/app/formations" : "/app/mentor/apprenants"}>
-                    {isApprenant ? "Explorer les formations" : "Voir mes apprenants"}
+                    {isApprenant ? t("Explorer les formations") : t("Voir mes apprenants")}
                   </Link>
                 </Button>
               </CardContent>
@@ -292,7 +294,7 @@ function Mentorat() {
               <div className="space-y-4">
                 <Card className="lg:col-span-1">
                   <CardHeader>
-                    <CardTitle className="text-base">Conversations</CardTitle>
+                    <CardTitle className="text-base">{t("Conversations")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 p-4">
                     {conversations.map((c) => (
@@ -315,7 +317,7 @@ function Mentorat() {
                             {c.interlocuteur.prenom} {c.interlocuteur.nom}
                           </div>
                           <div className="truncate text-xs text-muted-foreground">
-                            {c.dernierMessage ?? "Nouvelle conversation"}
+                            {c.dernierMessage ?? t("Nouvelle conversation")}
                           </div>
                         </div>
                         {c.nonLus > 0 && <Badge>{c.nonLus}</Badge>}
@@ -327,7 +329,7 @@ function Mentorat() {
                 {mentorsDisponibles.length > 0 && (
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-base">Tes mentors</CardTitle>
+                      <CardTitle className="text-base">{t("Tes mentors")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 p-4">
                       {mentorsDisponibles.map((m) => (
@@ -348,7 +350,7 @@ function Mentorat() {
                             )}
                           </div>
                           <Button size="sm" variant="outline" onClick={() => setActiveId(m.id)}>
-                            <UserPlus className="mr-1 h-3.5 w-3.5" /> Discuter
+                            <UserPlus className="mr-1 h-3.5 w-3.5" /> {t("Discuter")}
                           </Button>
                         </div>
                       ))}
@@ -370,13 +372,13 @@ function Mentorat() {
                     <div>
                       <CardTitle className="text-base">{activeNom}</CardTitle>
                       <p className="text-xs text-muted-foreground">
-                        {isApprenant ? "Mentor" : "Apprenant"}
+                        {isApprenant ? t("Mentor") : t("Apprenant")}
                       </p>
                     </div>
                   </div>
                   {isApprenant && activeId && (
                     <Button size="sm" variant="outline" onClick={() => setShowRdv((v) => !v)}>
-                      <CalendarClock className="mr-1 h-4 w-4" /> Demander un RDV
+                      <CalendarClock className="mr-1 h-4 w-4" /> {t("Demander un RDV")}
                     </Button>
                   )}
                 </CardHeader>
@@ -384,14 +386,14 @@ function Mentorat() {
                 {showRdv && (
                   <div className="mx-4 space-y-3 rounded-lg border bg-muted/40 p-3">
                     <div className="space-y-1.5">
-                      <Label>Céneaux libres de {activeNom}</Label>
+                      <Label>{t("Céneaux libres de")} {activeNom}</Label>
                       {slotsLoading ? (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Loader2 className="h-4 w-4 animate-spin" /> Chargement des créneaux…
+                          <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des créneaux…")}
                         </div>
                       ) : slots.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Aucun créneau libre publié par ce mentor pour le moment.
+                          {t("Aucun créneau libre publié par ce mentor pour le moment.")}
                         </p>
                       ) : (
                         <ul className="grid gap-2 sm:grid-cols-2">
@@ -414,7 +416,7 @@ function Mentorat() {
                                 {booking === s.id ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                 ) : (
-                                  "Réserver"
+                                  t("Réserver")
                                 )}
                               </Button>
                             </li>
@@ -423,17 +425,17 @@ function Mentorat() {
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="rdv-motif">Motif (optionnel)</Label>
+                      <Label htmlFor="rdv-motif">{t("Motif (optionnel)")}</Label>
                       <Textarea
                         id="rdv-motif"
                         rows={2}
-                        placeholder="Objet du rendez-vous…"
+                        placeholder={t("Objet du rendez-vous…")}
                         value={rdvMotif}
                         onChange={(e) => setRdvMotif(e.target.value)}
                       />
                     </div>
                     <div className="space-y-1.5 border-t pt-3">
-                      <Label htmlFor="rdv-date">Ou demande une date précise</Label>
+                      <Label htmlFor="rdv-date">{t("Ou demande une date précise")}</Label>
                       <Input
                         id="rdv-date"
                         type="datetime-local"
@@ -444,7 +446,7 @@ function Mentorat() {
                     <div className="flex justify-end">
                       <Button size="sm" onClick={handleRequestRdv} disabled={rdvSaving}>
                         {rdvSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-                        Envoyer la demande
+                        {t("Envoyer la demande")}
                       </Button>
                     </div>
                   </div>
@@ -453,11 +455,12 @@ function Mentorat() {
                 <CardContent className="space-y-3">
                   {messagesLoading ? (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Chargement des messages…
+                      <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des messages…")}
                     </div>
                   ) : messages.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      Aucun message. Envoie le premier message {isApprenant ? "à ton mentor" : ""}.
+                      {t("Aucun message. Envoie le premier message")}{" "}
+                      {isApprenant ? t("à ton mentor") : ""}.
                     </p>
                   ) : (
                     <ul className="space-y-2">
@@ -475,7 +478,7 @@ function Mentorat() {
                               className={`mt-1 text-xs ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                             >
                               {formatDateTime(m.createdAt)}
-                              {m.lu && mine ? " · Lu" : ""}
+                              {m.lu && mine ? t(" · Lu") : ""}
                             </p>
                           </li>
                         );
@@ -486,7 +489,7 @@ function Mentorat() {
                   <div className="flex items-end gap-2 pt-2">
                     <Textarea
                       rows={2}
-                      placeholder="Écris ton message…"
+                      placeholder={t("Écris ton message…")}
                       value={contenu}
                       onChange={(e) => setContenu(e.target.value)}
                       onKeyDown={(e) => {
@@ -508,14 +511,14 @@ function Mentorat() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <CalendarClock className="h-4 w-4" /> Mes rendez-vous
+                <CalendarClock className="h-4 w-4" /> {t("Mes rendez-vous")}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {sortedRdvs.length === 0 ? (
                 <div className="p-6 text-sm text-muted-foreground">
-                  Aucun rendez-vous planifié.{" "}
-                  {isApprenant ? "Demande un RDV depuis une conversation." : ""}
+                  {t("Aucun rendez-vous planifié.")}{" "}
+                  {isApprenant ? t("Demande un RDV depuis une conversation.") : ""}
                 </div>
               ) : (
                 <ul className="divide-y">
@@ -528,7 +531,7 @@ function Mentorat() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium">{formatDateTime(r.dateRdv)}</span>
                             <Badge className={RDV_STATUT_TONE[r.statut]}>
-                              {RDV_STATUT_LABEL[r.statut]}
+                              {t(RDV_STATUT_LABEL[r.statut])}
                             </Badge>
                           </div>
                           <div className="mt-0.5 text-sm text-muted-foreground">
@@ -539,7 +542,7 @@ function Mentorat() {
                         {r.lienVisio && peutAnnuler && (
                           <Button size="sm" variant="outline" asChild>
                             <a href={r.lienVisio} target="_blank" rel="noreferrer">
-                              <Video className="mr-1 h-3.5 w-3.5" /> Rejoindre la visio
+                              <Video className="mr-1 h-3.5 w-3.5" /> {t("Rejoindre la visio")}
                             </a>
                           </Button>
                         )}
@@ -555,7 +558,7 @@ function Mentorat() {
                             ) : (
                               <CalendarX2 className="mr-1 h-3.5 w-3.5" />
                             )}
-                            Annuler
+                            {t("Annuler")}
                           </Button>
                         )}
                       </li>

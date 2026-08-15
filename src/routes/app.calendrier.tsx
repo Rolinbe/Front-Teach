@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 import { useRole } from "@/lib/role-context";
 import { formatDateTime, formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import {
   listConsignes,
   createConsigne,
@@ -79,6 +80,7 @@ function toLocalInputValue(date: Date): string {
 }
 
 function useConsignes() {
+  const { t } = useI18n();
   const [consignes, setConsignes] = useState<Consigne[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +93,7 @@ function useConsignes() {
       setConsignes(data);
     } catch (err: any) {
       setError(
-        err instanceof ConsignesApiError ? err.message : "Impossible de charger le calendrier.",
+        err instanceof ConsignesApiError ? err.message : t("Impossible de charger le calendrier."),
       );
     } finally {
       setLoading(false);
@@ -114,6 +116,7 @@ const RDV_STATUT_LABEL: Record<RdvStatut, string> = {
 };
 
 function useRdvs() {
+  const { t } = useI18n();
   const [rdvs, setRdvs] = useState<Rdv[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +128,7 @@ function useRdvs() {
       const data = await listRdvs();
       setRdvs(data);
     } catch (err: any) {
-      setError(err instanceof RdvApiError ? err.message : "Impossible de charger les rendez-vous.");
+      setError(err instanceof RdvApiError ? err.message : t("Impossible de charger les rendez-vous."));
     } finally {
       setLoading(false);
     }
@@ -139,6 +142,7 @@ function useRdvs() {
 }
 
 function useDisponibilites() {
+  const { t } = useI18n();
   const [dispos, setDispos] = useState<Disponibilite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -153,7 +157,7 @@ function useDisponibilites() {
       setError(
         err instanceof DisponibiliteApiError
           ? err.message
-          : "Impossible de charger les disponibilités.",
+          : t("Impossible de charger les disponibilités."),
       );
     } finally {
       setLoading(false);
@@ -168,6 +172,7 @@ function useDisponibilites() {
 }
 
 function useAnnonces() {
+  const { t } = useI18n();
   const [annonces, setAnnonces] = useState<Annonce[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -180,7 +185,7 @@ function useAnnonces() {
       setAnnonces(data);
     } catch (err: any) {
       setError(
-        err instanceof AnnonceApiError ? err.message : "Impossible de charger les annonces.",
+        err instanceof AnnonceApiError ? err.message : t("Impossible de charger les annonces."),
       );
     } finally {
       setLoading(false);
@@ -214,6 +219,7 @@ function Cal() {
 }
 
 function CalendrierApprenant() {
+  const { t } = useI18n();
   const { consignes, loading, error, reload } = useConsignes();
   const {
     annonces,
@@ -231,19 +237,19 @@ function CalendrierApprenant() {
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement du calendrier…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement du calendrier…")}
             </div>
           ) : error ? (
             <div className="p-6">
               <p className="text-sm text-destructive">{error}</p>
               <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : sorted.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
               <CalendarClock className="h-8 w-8" />
-              Aucune consigne planifiée pour le moment.
+              {t("Aucune consigne planifiée pour le moment.")}
             </div>
           ) : (
             <ul className="divide-y">
@@ -271,9 +277,9 @@ function CalendrierApprenant() {
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
                       <Badge variant="secondary" className="capitalize">
-                        {cfg.label}
+                        {t(cfg.label)}
                       </Badge>
-                      {isNext && <Badge>Prochain</Badge>}
+                      {isNext && <Badge>{t("Prochain")}</Badge>}
                     </div>
                   </li>
                 );
@@ -286,25 +292,25 @@ function CalendrierApprenant() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Megaphone className="h-4 w-4" /> Annonces de tes mentors
+            <Megaphone className="h-4 w-4" /> {t("Annonces de tes mentors")}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {annoncesLoading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement des annonces…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des annonces…")}
             </div>
           ) : annoncesError ? (
             <div className="p-6">
               <p className="text-sm text-destructive">{annoncesError}</p>
               <Button size="sm" variant="outline" className="mt-3" onClick={() => reloadAnnonces()}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : annonces.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
               <Megaphone className="h-8 w-8" />
-              Aucune annonce de tes mentors pour le moment.
+              {t("Aucune annonce de tes mentors pour le moment.")}
             </div>
           ) : (
             <ul className="divide-y">
@@ -313,7 +319,7 @@ function CalendrierApprenant() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{a.titre}</span>
                     <Badge variant="secondary" className="capitalize">
-                      {a.type === "RESSOURCE" ? "Ressource" : "Annonce"}
+                      {a.type === "RESSOURCE" ? t("Ressource") : t("Annonce")}
                     </Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{a.contenu}</p>
@@ -328,7 +334,7 @@ function CalendrierApprenant() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-primary hover:underline"
                       >
-                        <Link2 className="h-3.5 w-3.5" /> Voir la ressource
+                        <Link2 className="h-3.5 w-3.5" /> {t("Voir la ressource")}
                       </a>
                     ) : null}
                   </div>
@@ -343,6 +349,7 @@ function CalendrierApprenant() {
 }
 
 function CalendrierMentor() {
+  const { t } = useI18n();
   const { consignes, loading, error, reload } = useConsignes();
   const { rdvs, loading: rdvsLoading, error: rdvsError, reload: reloadRdvs } = useRdvs();
   const {
@@ -396,12 +403,12 @@ function CalendrierMentor() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (titre.trim().length < 2) {
-      toast.error("Le titre doit contenir au moins 2 caractères.");
+      toast.error(t("Le titre doit contenir au moins 2 caractères."));
       return;
     }
     const dateObj = new Date(date);
     if (isNaN(dateObj.getTime())) {
-      toast.error("Choisis une date et une heure valides.");
+      toast.error(t("Choisis une date et une heure valides."));
       return;
     }
 
@@ -414,7 +421,7 @@ function CalendrierMentor() {
         type,
         apprenantId: apprenantSel?.id ?? null,
       });
-      toast.success("Consigne publiée. Les apprenants ont été notifiés.");
+      toast.success(t("Consigne publiée. Les apprenants ont été notifiés."));
       setTitre("");
       setDescription("");
       setDate(toLocalInputValue(new Date(Date.now() + 86400000)));
@@ -424,7 +431,7 @@ function CalendrierMentor() {
       await reload();
     } catch (err: any) {
       toast.error(
-        err instanceof ConsignesApiError ? err.message : "Erreur lors de la publication.",
+        err instanceof ConsignesApiError ? err.message : t("Erreur lors de la publication."),
       );
     } finally {
       setSaving(false);
@@ -435,11 +442,11 @@ function CalendrierMentor() {
     setDeletingId(id);
     try {
       await deleteConsigne(id);
-      toast.success("Consigne supprimée.");
+      toast.success(t("Consigne supprimée."));
       await reload();
     } catch (err: any) {
       toast.error(
-        err instanceof ConsignesApiError ? err.message : "Erreur lors de la suppression.",
+        err instanceof ConsignesApiError ? err.message : t("Erreur lors de la suppression."),
       );
     } finally {
       setDeletingId(null);
@@ -452,11 +459,11 @@ function CalendrierMentor() {
     setUpdatingRdv(id);
     try {
       await updateRdvStatut(id, statut);
-      toast.success("Rendez-vous mis à jour.");
+      toast.success(t("Rendez-vous mis à jour."));
       await reloadRdvs();
     } catch (err: any) {
       toast.error(
-        err instanceof RdvApiError ? err.message : "Erreur lors de la mise à jour du RDV.",
+        err instanceof RdvApiError ? err.message : t("Erreur lors de la mise à jour du RDV."),
       );
     } finally {
       setUpdatingRdv(null);
@@ -467,11 +474,11 @@ function CalendrierMentor() {
     setGeneratingVisioId(id);
     try {
       const rdv = await genererLienVisio(id);
-      toast.success("Lien de visioconférence créé.");
+      toast.success(t("Lien de visioconférence créé."));
       await reloadRdvs();
     } catch (err: any) {
       toast.error(
-        err instanceof RdvApiError ? err.message : "Erreur lors de la génération du lien.",
+        err instanceof RdvApiError ? err.message : t("Erreur lors de la génération du lien."),
       );
     } finally {
       setGeneratingVisioId(null);
@@ -481,9 +488,9 @@ function CalendrierMentor() {
   const handleCopierVisio = async (lien: string) => {
     try {
       await navigator.clipboard.writeText(lien);
-      toast.success("Lien de visio copié.");
+      toast.success(t("Lien de visio copié."));
     } catch {
-      toast.error("Impossible de copier le lien.");
+      toast.error(t("Impossible de copier le lien."));
     }
   };
 
@@ -492,11 +499,11 @@ function CalendrierMentor() {
   async function handleAddDispo(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!dispoDate) {
-      toast.error("Choisis une date.");
+      toast.error(t("Choisis une date."));
       return;
     }
     if (dispoFin <= dispoDebut) {
-      toast.error("L'heure de fin doit être postérieure à l'heure de début.");
+      toast.error(t("L'heure de fin doit être postérieure à l'heure de début."));
       return;
     }
 
@@ -507,12 +514,12 @@ function CalendrierMentor() {
         heureDebut: dispoDebut,
         heureFin: dispoFin,
       });
-      toast.success("Disponibilité ajoutée.");
+      toast.success(t("Disponibilité ajoutée."));
       setDispoDebut("09:00");
       setDispoFin("11:00");
       await reloadDispos();
     } catch (err: any) {
-      toast.error(err instanceof DisponibiliteApiError ? err.message : "Erreur lors de l'ajout.");
+      toast.error(err instanceof DisponibiliteApiError ? err.message : t("Erreur lors de l'ajout."));
     } finally {
       setSavingDispo(false);
     }
@@ -522,11 +529,11 @@ function CalendrierMentor() {
     setDeletingDispoId(id);
     try {
       await deleteDisponibilite(id);
-      toast.success("Disponibilité supprimée.");
+      toast.success(t("Disponibilité supprimée."));
       await reloadDispos();
     } catch (err: any) {
       toast.error(
-        err instanceof DisponibiliteApiError ? err.message : "Erreur lors de la suppression.",
+        err instanceof DisponibiliteApiError ? err.message : t("Erreur lors de la suppression."),
       );
     } finally {
       setDeletingDispoId(null);
@@ -539,34 +546,34 @@ function CalendrierMentor() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Plus className="h-4 w-4" /> Publier une consigne
+              <Plus className="h-4 w-4" /> {t("Publier une consigne")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-1.5">
-                <Label htmlFor="c-titre">Titre</Label>
+                <Label htmlFor="c-titre">{t("Titre")}</Label>
                 <Input
                   id="c-titre"
                   value={titre}
                   onChange={(e) => setTitre(e.target.value)}
-                  placeholder="Ex. Consigne : rendre l'exercice positionnement"
+                  placeholder={t("Ex. Consigne : rendre l'exercice positionnement")}
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="c-desc">Description</Label>
+                <Label htmlFor="c-desc">{t("Description")}</Label>
                 <Textarea
                   id="c-desc"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Détails de la consigne…"
+                  placeholder={t("Détails de la consigne…")}
                   rows={3}
                 />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="c-date">Date & heure</Label>
+                  <Label htmlFor="c-date">{t("Date & heure")}</Label>
                   <Input
                     id="c-date"
                     type="datetime-local"
@@ -576,21 +583,21 @@ function CalendrierMentor() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Type</Label>
+                  <Label>{t("Type")}</Label>
                   <Select value={type} onValueChange={(v) => setType(v as ConsigneType)}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Type" />
+                      <SelectValue placeholder={t("Type")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="CONSIGNE">Consigne</SelectItem>
-                      <SelectItem value="SESSION">Session</SelectItem>
-                      <SelectItem value="RDV">RDV</SelectItem>
+                      <SelectItem value="CONSIGNE">{t("Consigne")}</SelectItem>
+                      <SelectItem value="SESSION">{t("Session")}</SelectItem>
+                      <SelectItem value="RDV">{t("RDV")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Apprenant ciblé (optionnel)</Label>
+                <Label>{t("Apprenant ciblé (optionnel)")}</Label>
                 {apprenantSel ? (
                   <div className="flex items-center justify-between rounded-md border px-3 py-2">
                     <span className="text-sm">
@@ -606,7 +613,7 @@ function CalendrierMentor() {
                         setApprenantResults([]);
                       }}
                     >
-                      Retirer
+                      {t("Retirer")}
                     </button>
                   </div>
                 ) : (
@@ -614,10 +621,10 @@ function CalendrierMentor() {
                     <Input
                       value={apprenantQ}
                       onChange={(e) => setApprenantQ(e.target.value)}
-                      placeholder="Rechercher un apprenant (nom, prénom, email)…"
+                      placeholder={t("Rechercher un apprenant (nom, prénom, email)…")}
                     />
                     {searchingApp && (
-                      <p className="mt-1 text-xs text-muted-foreground">Recherche…</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{t("Recherche…")}</p>
                     )}
                     {!searchingApp && apprenantResults.length > 0 && (
                       <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-background shadow-md">
@@ -650,7 +657,7 @@ function CalendrierMentor() {
                   ) : (
                     <Plus className="mr-2 h-4 w-4" />
                   )}
-                  Publier
+                  {t("Publier")}
                 </Button>
               </div>
             </form>
@@ -659,24 +666,24 @@ function CalendrierMentor() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Mes consignes</CardTitle>
+            <CardTitle className="text-base">{t("Mes consignes")}</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
               <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
               </div>
             ) : error ? (
               <div className="p-6">
                 <p className="text-sm text-destructive">{error}</p>
                 <Button size="sm" variant="outline" className="mt-3" onClick={() => reload()}>
-                  Réessayer
+                  {t("Réessayer")}
                 </Button>
               </div>
             ) : sorted.length === 0 ? (
               <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
                 <CalendarClock className="h-8 w-8" />
-                Tu n'as encore rien publié.
+                {t("Tu n'as encore rien publié.")}
               </div>
             ) : (
               <ul className="divide-y">
@@ -703,7 +710,7 @@ function CalendrierMentor() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge variant="secondary" className="capitalize">
-                          {cfg.label}
+                          {t(cfg.label)}
                         </Badge>
                         <Button
                           size="icon"
@@ -711,7 +718,7 @@ function CalendrierMentor() {
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
                           onClick={() => handleDelete(e.id)}
                           disabled={deletingId === e.id}
-                          aria-label="Supprimer la consigne"
+                          aria-label={t("Supprimer la consigne")}
                         >
                           {deletingId === e.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -731,24 +738,24 @@ function CalendrierMentor() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Rendez-vous de coaching</CardTitle>
+          <CardTitle className="text-base">{t("Rendez-vous de coaching")}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {rdvsLoading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement des rendez-vous…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des rendez-vous…")}
             </div>
           ) : rdvsError ? (
             <div className="p-6">
               <p className="text-sm text-destructive">{rdvsError}</p>
               <Button size="sm" variant="outline" className="mt-3" onClick={() => reloadRdvs()}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : sortedRdvs.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
               <CalendarClock className="h-8 w-8" />
-              Aucun rendez-vous planifié.
+              {t("Aucun rendez-vous planifié.")}
             </div>
           ) : (
             <ul className="divide-y">
@@ -759,7 +766,7 @@ function CalendrierMentor() {
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium">
-                      {r.abonneNom ?? "Abonné"} · {formatDateTime(r.dateRdv)}
+                      {r.abonneNom ?? t("Abonné")} · {formatDateTime(r.dateRdv)}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {r.dureeMinute} min
@@ -771,7 +778,7 @@ function CalendrierMentor() {
                       variant={r.statut === "EN_ATTENTE" ? "outline" : "secondary"}
                       className="capitalize"
                     >
-                      {RDV_STATUT_LABEL[r.statut]}
+                      {t(RDV_STATUT_LABEL[r.statut])}
                     </Badge>
                     {r.statut === "EN_ATTENTE" && (
                       <Button
@@ -780,7 +787,7 @@ function CalendrierMentor() {
                         disabled={updatingRdv === r.id}
                         onClick={() => handleRdvStatut(r.id, "CONFIRME")}
                       >
-                        Confirmer
+                        {t("Confirmer")}
                       </Button>
                     )}
                     {r.statut === "CONFIRME" && (
@@ -790,7 +797,7 @@ function CalendrierMentor() {
                         disabled={updatingRdv === r.id}
                         onClick={() => handleRdvStatut(r.id, "TERMINE")}
                       >
-                        Terminer
+                        {t("Terminer")}
                       </Button>
                     )}
                     {(r.statut === "EN_ATTENTE" || r.statut === "CONFIRME") &&
@@ -798,7 +805,7 @@ function CalendrierMentor() {
                         <>
                           <Button size="sm" asChild variant="outline">
                             <a href={r.lienVisio} target="_blank" rel="noreferrer">
-                              <Video className="mr-1 h-3.5 w-3.5" /> Rejoindre
+                              <Video className="mr-1 h-3.5 w-3.5" /> {t("Rejoindre")}
                             </a>
                           </Button>
                           <Button
@@ -806,7 +813,7 @@ function CalendrierMentor() {
                             variant="ghost"
                             onClick={() => handleCopierVisio(r.lienVisio!)}
                           >
-                            Copier le lien
+                            {t("Copier le lien")}
                           </Button>
                         </>
                       ) : (
@@ -821,7 +828,7 @@ function CalendrierMentor() {
                           ) : (
                             <Video className="mr-1 h-3.5 w-3.5" />
                           )}
-                          Lien visio
+                          {t("Lien visio")}
                         </Button>
                       ))}
                     {(r.statut === "EN_ATTENTE" || r.statut === "CONFIRME") && (
@@ -832,7 +839,7 @@ function CalendrierMentor() {
                         disabled={updatingRdv === r.id}
                         onClick={() => handleRdvStatut(r.id, "ANNULE")}
                       >
-                        Annuler
+                        {t("Annuler")}
                       </Button>
                     )}
                   </div>
@@ -846,13 +853,13 @@ function CalendrierMentor() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="h-4 w-4" /> Mes disponibilités
+            <Clock className="h-4 w-4" /> {t("Mes disponibilités")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form className="grid gap-4 sm:grid-cols-4" onSubmit={handleAddDispo}>
             <div className="space-y-1.5">
-              <Label htmlFor="d-date">Date</Label>
+              <Label htmlFor="d-date">{t("Date")}</Label>
               <Input
                 id="d-date"
                 type="date"
@@ -862,7 +869,7 @@ function CalendrierMentor() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="d-debut">Début</Label>
+              <Label htmlFor="d-debut">{t("Début")}</Label>
               <Input
                 id="d-debut"
                 type="time"
@@ -872,7 +879,7 @@ function CalendrierMentor() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="d-fin">Fin</Label>
+              <Label htmlFor="d-fin">{t("Fin")}</Label>
               <Input
                 id="d-fin"
                 type="time"
@@ -888,7 +895,7 @@ function CalendrierMentor() {
                 ) : (
                   <Plus className="mr-2 h-4 w-4" />
                 )}
-                Ajouter
+                {t("Ajouter")}
               </Button>
             </div>
           </form>
@@ -896,19 +903,19 @@ function CalendrierMentor() {
         <CardContent className="p-0">
           {disposLoading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
             </div>
           ) : disposError ? (
             <div className="p-6">
               <p className="text-sm text-destructive">{disposError}</p>
               <Button size="sm" variant="outline" className="mt-3" onClick={() => reloadDispos()}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : dispos.length === 0 ? (
             <div className="flex flex-col items-center gap-2 p-6 text-center text-sm text-muted-foreground">
               <Clock className="h-7 w-7" />
-              Aucune disponibilité définie.
+              {t("Aucune disponibilité définie.")}
             </div>
           ) : (
             <ul className="divide-y">
@@ -922,12 +929,12 @@ function CalendrierMentor() {
                       {formatDate(d.date)} · {d.heureDebut} – {d.heureFin}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {d.statut === "LIBRE" ? "Libre" : "Occupée"}
+                      {d.statut === "LIBRE" ? t("Libre") : t("Occupée")}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={d.statut === "LIBRE" ? "outline" : "secondary"}>
-                      {d.statut === "LIBRE" ? "Libre" : "Occupée"}
+                      {d.statut === "LIBRE" ? t("Libre") : t("Occupée")}
                     </Badge>
                     <Button
                       size="icon"
@@ -935,7 +942,7 @@ function CalendrierMentor() {
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
                       onClick={() => handleDeleteDispo(d.id)}
                       disabled={deletingDispoId === d.id}
-                      aria-label="Supprimer la disponibilité"
+                      aria-label={t("Supprimer la disponibilité")}
                     >
                       {deletingDispoId === d.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" />

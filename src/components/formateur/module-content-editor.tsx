@@ -59,6 +59,7 @@ import {
   type Support,
 } from "@/api/cours";
 import { uploadFileToCloudinary, CloudinaryError } from "@/api/cloudinary";
+import { useI18n } from "@/lib/i18n";
 
 // ─────────────────────────────────────────────
 // HELPERS
@@ -81,20 +82,22 @@ const TYPE_SUPPORT_CONFIG: Record<string, { label: string; icon: typeof FileText
 };
 
 function TypeCoursBadge({ type }: { type: string }) {
+  const { t } = useI18n();
   const cfg = TYPE_COURS_OPTIONS.find((o) => o.value === type);
   return (
     <Badge variant="secondary" className="text-xs">
-      {cfg?.label ?? type}
+      {t(cfg?.label ?? type)}
     </Badge>
   );
 }
 
 function TypeSupportBadge({ type }: { type: string }) {
+  const { t } = useI18n();
   const cfg = TYPE_SUPPORT_CONFIG[type] ?? { label: type, icon: FileText };
   const Icon = cfg.icon;
   return (
     <Badge variant="outline" className="text-xs gap-1">
-      <Icon className="h-3 w-3" /> {cfg.label}
+      <Icon className="h-3 w-3" /> {t(cfg.label)}
     </Badge>
   );
 }
@@ -130,6 +133,7 @@ interface CoursDialogProps {
 function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { t } = useI18n();
   const [form, setForm] = useState({
     titre: "",
     description: "",
@@ -158,19 +162,19 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
 
   const handleSubmit = async () => {
     if (form.titre.trim().length < 3) {
-      toast.error("Le titre doit contenir au moins 3 caractères");
+      toast.error(t("Le titre doit contenir au moins 3 caractères"));
       return;
     }
     if (!form.ordre || Number(form.ordre) <= 0) {
-      toast.error("L'ordre doit être un nombre supérieur à 0");
+      toast.error(t("L'ordre doit être un nombre supérieur à 0"));
       return;
     }
     if (!form.dureeMinutes || Number(form.dureeMinutes) <= 0) {
-      toast.error("La durée doit être un nombre supérieur à 0");
+      toast.error(t("La durée doit être un nombre supérieur à 0"));
       return;
     }
     if (Number(form.dureeMinutes) > 180) {
-      toast.error("La durée ne peut pas dépasser 180 minutes");
+      toast.error(t("La durée ne peut pas dépasser 180 minutes"));
       return;
     }
 
@@ -188,15 +192,17 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
     try {
       if (isEdit && initial) {
         await updateCours(initial.id, payload);
-        toast.success("Cours mis à jour avec succès");
+        toast.success(t("Cours mis à jour avec succès"));
       } else {
         await createCours({ ...payload, moduleId });
-        toast.success("Cours créé avec succès");
+        toast.success(t("Cours créé avec succès"));
       }
       setOpen(false);
       onDone();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Erreur lors de l'enregistrement du cours");
+      toast.error(
+        err instanceof Error ? err.message : t("Erreur lors de l'enregistrement du cours"),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -206,31 +212,32 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {isEdit ? (
-          <Button size="sm" variant="ghost" title="Modifier le cours">
+          <Button size="sm" variant="ghost" title={t("Modifier le cours")}>
             <Pencil className="h-4 w-4" />
           </Button>
         ) : (
           <Button size="sm">
-            <Plus className="mr-1.5 h-4 w-4" /> Nouveau cours
+            <Plus className="mr-1.5 h-4 w-4" /> {t("Nouveau cours")}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Modifier le cours" : "Nouveau cours"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("Modifier le cours") : t("Nouveau cours")}</DialogTitle>
           <DialogDescription>
-            Les cours sont ajoutés dans l'ordre indiqué. Vous pourrez y associer des supports
-            ensuite.
+            {t(
+              "Les cours sont ajoutés dans l'ordre indiqué. Vous pourrez y associer des supports ensuite.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label>
-              Titre <span className="text-destructive">*</span>
+              {t("Titre")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ex. : Introduction au freelancing"
+              placeholder={t("Ex. : Introduction au freelancing")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -239,7 +246,7 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Ordre <span className="text-destructive">*</span>
+                {t("Ordre")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -251,7 +258,7 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
             </div>
             <div className="space-y-1.5">
               <Label>
-                Durée (min) <span className="text-destructive">*</span>
+                {t("Durée (min)")} <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="number"
@@ -263,7 +270,7 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{t("Type")}</Label>
               <Select
                 value={form.typeCours}
                 onValueChange={(v) => setForm((f) => ({ ...f, typeCours: v }))}
@@ -274,7 +281,7 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
                 <SelectContent>
                   {TYPE_COURS_OPTIONS.map((o) => (
                     <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                      {t(o.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -283,20 +290,20 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Résumé</Label>
+            <Label>{t("Résumé")}</Label>
             <Textarea
               rows={2}
-              placeholder="Résumé court du cours (facultatif)..."
+              placeholder={t("Résumé court du cours (facultatif)...")}
               value={form.resume}
               onChange={(e) => setForm((f) => ({ ...f, resume: e.target.value }))}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={3}
-              placeholder="Description du cours..."
+              placeholder={t("Description du cours...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -314,18 +321,18 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
               htmlFor={`cours-estGratuit-${moduleId}-${initial?.id ?? "new"}`}
               className="cursor-pointer font-normal"
             >
-              Cours gratuit (accessible sans abonnement)
+              {t("Cours gratuit (accessible sans abonnement)")}
             </Label>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            {isEdit ? "Enregistrer" : "Créer le cours"}
+            {isEdit ? t("Enregistrer") : t("Créer le cours")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -346,6 +353,7 @@ interface SupportDialogProps {
 function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { t } = useI18n();
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [form, setForm] = useState({ titre: "", type: "PDF", description: "" });
@@ -369,11 +377,11 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
 
   const handleSubmit = async () => {
     if (!file) {
-      toast.error("Choisissez un fichier à joindre");
+      toast.error(t("Choisissez un fichier à joindre"));
       return;
     }
     if (form.titre.trim().length < 3) {
-      toast.error("Le titre doit contenir au moins 3 caractères");
+      toast.error(t("Le titre doit contenir au moins 3 caractères"));
       return;
     }
 
@@ -394,7 +402,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
         dureeSecondes: uploaded.dureeSecondes ?? null,
       });
 
-      toast.success("Support ajouté avec succès");
+      toast.success(t("Support ajouté avec succès"));
       setOpen(false);
       reset();
       onDone();
@@ -404,7 +412,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
       } else if (err instanceof Error) {
         toast.error(err.message);
       } else {
-        toast.error("Erreur lors de l'ajout du support");
+        toast.error(t("Erreur lors de l'ajout du support"));
       }
     } finally {
       setSubmitting(false);
@@ -415,15 +423,15 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" title="Ajouter un support">
-          <Upload className="mr-1.5 h-4 w-4" /> Ajouter un support
+        <Button size="sm" variant="outline" title={t("Ajouter un support")}>
+          <Upload className="mr-1.5 h-4 w-4" /> {t("Ajouter un support")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Ajouter un support</DialogTitle>
+          <DialogTitle>{t("Ajouter un support")}</DialogTitle>
           <DialogDescription>
-            Vidéo, PDF, texte, audio, slides ou exercice pratique.
+            {t("Vidéo, PDF, texte, audio, slides ou exercice pratique.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -431,16 +439,16 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>
-                Titre <span className="text-destructive">*</span>
+                {t("Titre")} <span className="text-destructive">*</span>
               </Label>
               <Input
-                placeholder="Ex. : Vidéo d'introduction"
+                placeholder={t("Ex. : Vidéo d'introduction")}
                 value={form.titre}
                 onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label>{t("Type")}</Label>
               <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
                 <SelectTrigger>
                   <SelectValue />
@@ -448,7 +456,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
                 <SelectContent>
                   {Object.entries(TYPE_SUPPORT_CONFIG).map(([value, cfg]) => (
                     <SelectItem key={value} value={value}>
-                      {cfg.label}
+                      {t(cfg.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -458,7 +466,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
 
           <div className="space-y-1.5">
             <Label>
-              Fichier <span className="text-destructive">*</span>
+              {t("Fichier")} <span className="text-destructive">*</span>
             </Label>
             <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
@@ -477,12 +485,14 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
                   <p className="text-xs text-muted-foreground">
                     {(file.size / 1024 / 1024).toFixed(2)} Mo
                   </p>
-                  <p className="text-xs text-muted-foreground">(cliquer pour changer)</p>
+                  <p className="text-xs text-muted-foreground">{t("(cliquer pour changer)")}</p>
                 </div>
               ) : (
                 <div className="space-y-1">
                   <Upload className="mx-auto h-6 w-6 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">Cliquer pour choisir un fichier</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("Cliquer pour choisir un fichier")}
+                  </p>
                 </div>
               )}
             </div>
@@ -500,10 +510,10 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
+            <Label>{t("Description")}</Label>
             <Textarea
               rows={2}
-              placeholder="Description du support (facultatif)..."
+              placeholder={t("Description du support (facultatif)...")}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -512,13 +522,13 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             {uploadProgress !== null && uploadProgress < 100
               ? `Upload... ${uploadProgress}%`
-              : "Ajouter"}
+              : t("Ajouter")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -541,6 +551,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -549,7 +560,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
       const detail = await getCoursDetail(cours.id);
       setSupports(detail.supports ?? []);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erreur lors du chargement des supports");
+      setError(err instanceof Error ? err.message : t("Erreur lors du chargement des supports"));
     } finally {
       setLoading(false);
     }
@@ -566,11 +577,11 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
     setDeleting(support.id);
     try {
       await deleteSupport(support.id);
-      toast.success("Support supprimé");
+      toast.success(t("Support supprimé"));
       load();
       onChanged();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Erreur lors de la suppression");
+      toast.error(err instanceof Error ? err.message : t("Erreur lors de la suppression"));
     } finally {
       setDeleting(null);
     }
@@ -579,44 +590,44 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" title="Gérer les supports">
-          <FolderOpen className="mr-1.5 h-4 w-4" /> Supports
+        <Button size="sm" variant="outline" title={t("Gérer les supports")}>
+          <FolderOpen className="mr-1.5 h-4 w-4" /> {t("Supports")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Supports du cours</DialogTitle>
+          <DialogTitle>{t("Supports du cours")}</DialogTitle>
           <DialogDescription className="truncate">{cours.titre}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" /> Chargement...
+            <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement...")}
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-10 gap-3 text-destructive">
             <AlertCircle className="h-6 w-6" />
             <p className="text-sm">{error}</p>
             <Button variant="outline" size="sm" onClick={load}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </div>
         ) : supports && supports.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <FileText className="h-6 w-6" />
-            <p className="text-sm font-medium">Aucun support</p>
-            <p className="text-xs">Ajoutez une vidéo, un PDF ou un texte à ce cours.</p>
+            <p className="text-sm font-medium">{t("Aucun support")}</p>
+            <p className="text-xs">{t("Ajoutez une vidéo, un PDF ou un texte à ce cours.")}</p>
           </div>
         ) : supports ? (
           <div className="max-h-72 overflow-y-auto rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">N°</TableHead>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Fichier</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead className="w-10">{t("N°")}</TableHead>
+                  <TableHead>{t("Titre")}</TableHead>
+                  <TableHead>{t("Type")}</TableHead>
+                  <TableHead>{t("Fichier")}</TableHead>
+                  <TableHead className="text-right">{t("Action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -644,7 +655,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
                           className="text-destructive hover:text-destructive"
                           onClick={() => handleDelete(s)}
                           disabled={deleting === s.id}
-                          title="Supprimer"
+                          title={t("Supprimer")}
                         >
                           {deleting === s.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -663,7 +674,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
         <DialogFooter>
           <SupportDialog coursId={cours.id} nextOrdre={nextOrdre} onDone={load} />
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Fermer
+            {t("Fermer")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -686,6 +697,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -694,7 +706,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
       const list = await listCoursByModule(module.id);
       setCours(list);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erreur lors du chargement des cours");
+      setError(err instanceof Error ? err.message : t("Erreur lors du chargement des cours"));
     } finally {
       setLoading(false);
     }
@@ -709,11 +721,11 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
     setDeleting(c.id);
     try {
       await deleteCours(c.id);
-      toast.success("Cours supprimé");
+      toast.success(t("Cours supprimé"));
       load();
       onChanged();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Erreur lors de la suppression");
+      toast.error(err instanceof Error ? err.message : t("Erreur lors de la suppression"));
     } finally {
       setDeleting(null);
     }
@@ -722,35 +734,36 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" title="Gérer les cours du module">
-          <BookOpen className="mr-1.5 h-4 w-4" /> Cours
+        <Button size="sm" variant="outline" title={t("Gérer les cours du module")}>
+          <BookOpen className="mr-1.5 h-4 w-4" /> {t("Cours")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Contenu du module</DialogTitle>
+          <DialogTitle>{t("Contenu du module")}</DialogTitle>
           <DialogDescription className="truncate">{module.titre}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" /> Chargement...
+            <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement...")}
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-10 gap-3 text-destructive">
             <AlertCircle className="h-6 w-6" />
             <p className="text-sm">{error}</p>
             <Button variant="outline" size="sm" onClick={load}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </div>
         ) : cours && cours.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <BookOpen className="h-6 w-6" />
-            <p className="text-sm font-medium">Aucun cours</p>
+            <p className="text-sm font-medium">{t("Aucun cours")}</p>
             <p className="text-xs max-w-sm text-center">
-              Créez votre premier cours via « Nouveau cours », puis cliquez sur
-              « Supports » dans la ligne du cours pour ajouter vidéo, PDF ou texte.
+              {t(
+                "Créez votre premier cours via « Nouveau cours », puis cliquez sur « Supports » dans la ligne du cours pour ajouter vidéo, PDF ou texte.",
+              )}
             </p>
           </div>
         ) : cours ? (
@@ -758,12 +771,12 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">N°</TableHead>
-                  <TableHead className="w-[34%]">Titre</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Durée</TableHead>
-                  <TableHead>Supports</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="w-10">{t("N°")}</TableHead>
+                  <TableHead className="w-[34%]">{t("Titre")}</TableHead>
+                  <TableHead>{t("Type")}</TableHead>
+                  <TableHead>{t("Durée")}</TableHead>
+                  <TableHead>{t("Supports")}</TableHead>
+                  <TableHead className="text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -797,7 +810,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
                             className="text-destructive hover:text-destructive"
                             onClick={() => handleDelete(c)}
                             disabled={deleting === c.id}
-                            title="Supprimer"
+                            title={t("Supprimer")}
                           >
                             {deleting === c.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -817,7 +830,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
         <DialogFooter>
           <CoursDialog moduleId={module.id} onDone={load} />
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Fermer
+            {t("Fermer")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -848,6 +861,7 @@ export function FormationContentDialog({
   const [modules, setModules] = useState<Module[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const isControlled = open !== undefined && onOpenChange !== undefined;
   const currentOpen = isControlled ? open : internalOpen;
@@ -863,7 +877,7 @@ export function FormationContentDialog({
       const list = await listModules(formationId);
       setModules(list);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erreur lors du chargement des modules");
+      setError(err instanceof Error ? err.message : t("Erreur lors du chargement des modules"));
     } finally {
       setLoading(false);
     }
@@ -877,45 +891,45 @@ export function FormationContentDialog({
     <Dialog open={currentOpen} onOpenChange={setCurrentOpen}>
       {!isControlled && (
         <DialogTrigger asChild>
-          <Button size="sm" variant="outline" title="Gérer le contenu (cours et supports)">
-            <Layers className="mr-1.5 h-4 w-4" /> Contenu
+          <Button size="sm" variant="outline" title={t("Gérer le contenu (cours et supports)")}>
+            <Layers className="mr-1.5 h-4 w-4" /> {t("Contenu")}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Contenu de la formation</DialogTitle>
+          <DialogTitle>{t("Contenu de la formation")}</DialogTitle>
           <DialogDescription className="truncate">{formationTitre}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" /> Chargement...
+            <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement...")}
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-10 gap-3 text-destructive">
             <AlertCircle className="h-6 w-6" />
             <p className="text-sm">{error}</p>
             <Button variant="outline" size="sm" onClick={load}>
-              Réessayer
+              {t("Réessayer")}
             </Button>
           </div>
         ) : modules && modules.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <Layers className="h-6 w-6" />
-            <p className="text-sm font-medium">Aucun module</p>
-            <p className="text-xs">Créez d'abord un module, puis ajoutez-y des cours.</p>
+            <p className="text-sm font-medium">{t("Aucun module")}</p>
+            <p className="text-xs">{t("Créez d'abord un module, puis ajoutez-y des cours.")}</p>
           </div>
         ) : modules ? (
           <div className="max-h-96 overflow-y-auto rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">N°</TableHead>
-                  <TableHead className="w-[40%]">Module</TableHead>
-                  <TableHead>Durée</TableHead>
-                  <TableHead>Cours</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="w-10">{t("N°")}</TableHead>
+                  <TableHead className="w-[40%]">{t("Module")}</TableHead>
+                  <TableHead>{t("Durée")}</TableHead>
+                  <TableHead>{t("Cours")}</TableHead>
+                  <TableHead className="text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -946,7 +960,7 @@ export function FormationContentDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setCurrentOpen(false)}>
-            Fermer
+            {t("Fermer")}
           </Button>
         </DialogFooter>
       </DialogContent>

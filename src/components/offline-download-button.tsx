@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import type { Support } from "@/api/cours";
 import {
   getOfflineSupport,
@@ -31,6 +32,7 @@ export function OfflineDownloadButton({
   variant = "outline",
   showLabel = true,
 }: OfflineDownloadButtonProps) {
+  const { t } = useI18n();
   const downloadable = isOfflineDownloadable(support.type);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,15 +57,15 @@ export function OfflineDownloadButton({
       try {
         await removeOfflineSupport(support.id);
         setSaved(false);
-        toast.success("Contenu retiré de l'accès hors-ligne.");
+        toast.success(t("Contenu retiré de l'accès hors-ligne."));
       } catch {
-        toast.error("Impossible de retirer ce contenu.");
+        toast.error(t("Impossible de retirer ce contenu."));
       }
       return;
     }
 
     if (!support.urlFichier) {
-      toast.error("Ce support n'a pas de fichier téléchargeable.");
+      toast.error(t("Ce support n'a pas de fichier téléchargeable."));
       return;
     }
 
@@ -86,9 +88,9 @@ export function OfflineDownloadButton({
         blob,
       });
       setSaved(true);
-      toast.success("Contenu téléchargé. Il sera accessible hors-ligne.");
+      toast.success(t("Contenu téléchargé. Il sera accessible hors-ligne."));
     } catch {
-      toast.error("Téléchargement impossible. Vérifie ta connexion.");
+      toast.error(t("Téléchargement impossible. Vérifie ta connexion."));
     } finally {
       setBusy(false);
     }
@@ -101,12 +103,12 @@ export function OfflineDownloadButton({
       ) : saved ? (
         <>
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-          {showLabel && <span>Hors-ligne</span>}
+          {showLabel && <span>{t("Hors-ligne")}</span>}
         </>
       ) : (
         <>
           <Download className="h-3.5 w-3.5" />
-          {showLabel && <span>Télécharger</span>}
+          {showLabel && <span>{t("Télécharger")}</span>}
         </>
       )}
     </Button>

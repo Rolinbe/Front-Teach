@@ -58,6 +58,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { useRole } from "@/lib/role-context";
 import {
   listUsers,
@@ -144,6 +145,7 @@ const EMPTY_FORM: FormState = {
 
 function AdminUsers() {
   const { user: currentUser } = useRole();
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [role, setRole] = useState("tous");
@@ -178,7 +180,7 @@ function AdminUsers() {
       setTotal(data.total);
       setTotalPages(data.totalPages);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur lors du chargement.");
+      setError(err instanceof Error ? err.message : t("Erreur lors du chargement."));
     } finally {
       setLoading(false);
     }
@@ -247,12 +249,13 @@ function AdminUsers() {
 
   const handleSubmit = async () => {
     if (formMode === "create") {
-      if (!form.email.trim()) return toast.error("L'email est requis.");
-      if (form.nom.trim().length < 2) return toast.error("Le nom est requis (min. 2 caractères).");
+      if (!form.email.trim()) return toast.error(t("L'email est requis."));
+      if (form.nom.trim().length < 2)
+        return toast.error(t("Le nom est requis (min. 2 caractères)."));
       if (form.prenom.trim().length < 2)
-        return toast.error("Le prénom est requis (min. 2 caractères).");
+        return toast.error(t("Le prénom est requis (min. 2 caractères)."));
       if (form.password.length < 8)
-        return toast.error("Le mot de passe doit contenir au moins 8 caractères.");
+        return toast.error(t("Le mot de passe doit contenir au moins 8 caractères."));
     }
 
     setSaving(true);
@@ -269,7 +272,7 @@ function AdminUsers() {
           telephone: form.telephone.trim() || null,
           bio: form.bio.trim() || null,
         });
-        toast.success("Utilisateur créé avec succès.");
+        toast.success(t("Utilisateur créé avec succès."));
       } else if (editing) {
         const payload: Record<string, unknown> = {};
         if (form.nom !== editing.nom) payload.nom = form.nom.trim();
@@ -284,12 +287,14 @@ function AdminUsers() {
           payload.statut = form.statut;
         if (form.newPassword) payload.newPassword = form.newPassword;
         await updateUser(editing.id, payload);
-        toast.success("Utilisateur mis à jour.");
+        toast.success(t("Utilisateur mis à jour."));
       }
       setFormOpen(false);
       load();
     } catch (err) {
-      toast.error(err instanceof UsersApiError ? err.message : "Erreur lors de l'enregistrement.");
+      toast.error(
+        err instanceof UsersApiError ? err.message : t("Erreur lors de l'enregistrement."),
+      );
     } finally {
       setSaving(false);
     }
@@ -297,7 +302,7 @@ function AdminUsers() {
 
   const handleToggleStatut = async (u: AppUser) => {
     if (u.id === currentUser?.id) {
-      toast.error("Tu ne peux pas suspendre ton propre compte.");
+      toast.error(t("Tu ne peux pas suspendre ton propre compte."));
       return;
     }
     const next: BackendStatut = u.statut === "actif" ? "SUSPENDU" : "ACTIF";
@@ -311,7 +316,7 @@ function AdminUsers() {
       load();
     } catch (err) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Erreur lors du changement de statut.",
+        err instanceof UsersApiError ? err.message : t("Erreur lors du changement de statut."),
       );
     }
   };
@@ -322,29 +327,31 @@ function AdminUsers() {
     );
     if (newPassword === null) return;
     if (newPassword.length < 6)
-      return toast.error("Le mot de passe doit contenir au moins 6 caractères.");
+      return toast.error(t("Le mot de passe doit contenir au moins 6 caractères."));
     try {
       await updateUser(u.id, { newPassword });
-      toast.success("Mot de passe réinitialisé.");
+      toast.success(t("Mot de passe réinitialisé."));
     } catch (err) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Erreur lors de la réinitialisation.",
+        err instanceof UsersApiError ? err.message : t("Erreur lors de la réinitialisation."),
       );
     }
   };
 
   const handleDelete = async (u: AppUser) => {
     if (u.id === currentUser?.id) {
-      toast.error("Tu ne peux pas supprimer ton propre compte.");
+      toast.error(t("Tu ne peux pas supprimer ton propre compte."));
       return;
     }
     if (!window.confirm(`Supprimer définitivement le compte de ${u.prenom} ${u.nom} ?`)) return;
     try {
       await deleteUser(u.id);
-      toast.success("Utilisateur supprimé.");
+      toast.success(t("Utilisateur supprimé."));
       load();
     } catch (err) {
-      toast.error(err instanceof UsersApiError ? err.message : "Erreur lors de la suppression.");
+      toast.error(
+        err instanceof UsersApiError ? err.message : t("Erreur lors de la suppression."),
+      );
     }
   };
 
@@ -357,7 +364,7 @@ function AdminUsers() {
       setDetail(d);
     } catch (err) {
       toast.error(
-        err instanceof UsersApiError ? err.message : "Erreur lors du chargement du détail.",
+        err instanceof UsersApiError ? err.message : t("Erreur lors du chargement du détail."),
       );
     } finally {
       setDetailLoading(false);
@@ -372,11 +379,11 @@ function AdminUsers() {
   return (
     <>
       <PageHeader
-        titre="Utilisateurs"
-        description="Gestion des comptes, rôles et statuts."
+        titre={t("Utilisateurs")}
+        description={t("Gestion des comptes, rôles et statuts.")}
         action={
           <Button onClick={openCreate} className="gap-1.5">
-            <Plus className="h-4 w-4" /> Nouvel utilisateur
+            <Plus className="h-4 w-4" /> {t("Nouvel utilisateur")}
           </Button>
         }
       />
@@ -386,7 +393,7 @@ function AdminUsers() {
           <div className="relative max-w-xs flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Rechercher (nom, email)…"
+              placeholder={t("Rechercher (nom, email)…")}
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-9"
@@ -403,12 +410,12 @@ function AdminUsers() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="tous">Tous les rôles</SelectItem>
-              <SelectItem value="ADMIN">Admins</SelectItem>
-              <SelectItem value="PEDAGOGIQUE">Pédagogues</SelectItem>
-              <SelectItem value="FORMATEUR">Formateurs</SelectItem>
-              <SelectItem value="MENTOR">Mentors</SelectItem>
-              <SelectItem value="ABONNE">Apprenants</SelectItem>
+              <SelectItem value="tous">{t("Tous les rôles")}</SelectItem>
+              <SelectItem value="ADMIN">{t("Admins")}</SelectItem>
+              <SelectItem value="PEDAGOGIQUE">{t("Pédagogues")}</SelectItem>
+              <SelectItem value="FORMATEUR">{t("Formateurs")}</SelectItem>
+              <SelectItem value="MENTOR">{t("Mentors")}</SelectItem>
+              <SelectItem value="ABONNE">{t("Apprenants")}</SelectItem>
             </SelectContent>
           </Select>
           <Select
@@ -422,11 +429,11 @@ function AdminUsers() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="tous">Tous statuts</SelectItem>
-              <SelectItem value="ACTIF">Actifs</SelectItem>
-              <SelectItem value="SUSPENDU">Suspendus</SelectItem>
-              <SelectItem value="BLOQUE">Bloqués</SelectItem>
-              <SelectItem value="INACTIF">Inactifs</SelectItem>
+              <SelectItem value="tous">{t("Tous statuts")}</SelectItem>
+              <SelectItem value="ACTIF">{t("Actifs")}</SelectItem>
+              <SelectItem value="SUSPENDU">{t("Suspendus")}</SelectItem>
+              <SelectItem value="BLOQUE">{t("Bloqués")}</SelectItem>
+              <SelectItem value="INACTIF">{t("Inactifs")}</SelectItem>
             </SelectContent>
           </Select>
           <Select
@@ -440,9 +447,9 @@ function AdminUsers() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="tous">Tous volets</SelectItem>
-              <SelectItem value="BUSINESS">Business Academy</SelectItem>
-              <SelectItem value="FREELANCE">Freelance Academy</SelectItem>
+              <SelectItem value="tous">{t("Tous volets")}</SelectItem>
+              <SelectItem value="BUSINESS">{t("Business Academy")}</SelectItem>
+              <SelectItem value="FREELANCE">{t("Freelance Academy")}</SelectItem>
             </SelectContent>
           </Select>
         </CardContent>
@@ -452,32 +459,32 @@ function AdminUsers() {
         <CardContent className="p-0">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-20 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+              <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
               <AlertCircle className="h-6 w-6" />
               <p className="text-sm">{error}</p>
               <Button variant="outline" size="sm" onClick={load}>
-                Réessayer
+                {t("Réessayer")}
               </Button>
             </div>
           ) : users.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
               <Users className="h-8 w-8" />
-              <p className="text-sm">Aucun utilisateur trouvé.</p>
+              <p className="text-sm">{t("Aucun utilisateur trouvé.")}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Utilisateur</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Rôle</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Volet</TableHead>
-                  <TableHead>Inscrit le</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("Utilisateur")}</TableHead>
+                  <TableHead>{t("Email")}</TableHead>
+                  <TableHead>{t("Rôle")}</TableHead>
+                  <TableHead>{t("Statut")}</TableHead>
+                  <TableHead>{t("Volet")}</TableHead>
+                  <TableHead>{t("Inscrit le")}</TableHead>
+                  <TableHead className="text-right">{t("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -496,7 +503,7 @@ function AdminUsers() {
                           <div className="text-xs text-muted-foreground">
                             {u.derniereConnexion
                               ? `Connecté le ${formatDate(u.derniereConnexion)}`
-                              : "Jamais connecté"}
+                              : t("Jamais connecté")}
                           </div>
                         </div>
                       </div>
@@ -504,16 +511,20 @@ function AdminUsers() {
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={roleBadgeClass(u.roleBrut)}>
-                        {ROLE_LABELS[u.roleBrut] ?? u.roleBrut}
+                        {t(ROLE_LABELS[u.roleBrut] ?? u.roleBrut)}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className={STATUT_CONFIG[u.statutBrut]?.className}>
-                        {STATUT_CONFIG[u.statutBrut]?.label ?? u.statut}
+                        {t(STATUT_CONFIG[u.statutBrut]?.label ?? u.statut)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {u.volet ? (u.volet === "BUSINESS" ? "Business" : "Freelance") : "—"}
+                      {u.volet
+                        ? u.volet === "BUSINESS"
+                          ? t("Business")
+                          : t("Freelance")
+                        : "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDate(u.inscritLe)}
@@ -531,16 +542,16 @@ function AdminUsers() {
                           </DropdownMenuLabel>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="gap-2" onClick={() => openDetail(u)}>
-                            <Eye className="h-4 w-4" /> Voir le détail
+                            <Eye className="h-4 w-4" /> {t("Voir le détail")}
                           </DropdownMenuItem>
                           <DropdownMenuItem className="gap-2" onClick={() => openEdit(u)}>
-                            <Pencil className="h-4 w-4" /> Modifier
+                            <Pencil className="h-4 w-4" /> {t("Modifier")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="gap-2"
                             onClick={() =>
                               u.id === currentUser?.id
-                                ? toast.error("Changement impossible sur ton propre compte.")
+                                ? toast.error(t("Changement impossible sur ton propre compte."))
                                 : (setFormMode("edit"),
                                   setEditing(u),
                                   setForm((prev) => ({
@@ -551,17 +562,18 @@ function AdminUsers() {
                                   setFormOpen(true))
                             }
                           >
-                            <UserCog className="h-4 w-4" /> Changer le rôle / statut
+                            <UserCog className="h-4 w-4" /> {t("Changer le rôle / statut")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem className="gap-2" onClick={() => handleToggleStatut(u)}>
                             {u.statut === "actif" ? (
                               <>
-                                <Ban className="h-4 w-4 text-amber-500" /> Suspendre
+                                <Ban className="h-4 w-4 text-amber-500" /> {t("Suspendre")}
                               </>
                             ) : (
                               <>
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Réactiver
+                                <CheckCircle2 className="h-4 w-4 text-emerald-500" />{" "}
+                                {t("Réactiver")}
                               </>
                             )}
                           </DropdownMenuItem>
@@ -569,13 +581,13 @@ function AdminUsers() {
                             className="gap-2"
                             onClick={() => handleResetPassword(u)}
                           >
-                            <KeyRound className="h-4 w-4" /> Réinitialiser le mot de passe
+                            <KeyRound className="h-4 w-4" /> {t("Réinitialiser le mot de passe")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="gap-2 text-destructive focus:text-destructive"
                             onClick={() => handleDelete(u)}
                           >
-                            <Trash2 className="h-4 w-4" /> Supprimer
+                            <Trash2 className="h-4 w-4" /> {t("Supprimer")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -598,7 +610,7 @@ function AdminUsers() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Précédent
+                  <ChevronLeft className="h-4 w-4" /> {t("Précédent")}
                 </Button>
                 <Button
                   variant="outline"
@@ -606,7 +618,7 @@ function AdminUsers() {
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Suivant <ChevronRight className="h-4 w-4" />
+                  {t("Suivant")} <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -620,24 +632,24 @@ function AdminUsers() {
           <DialogHeader>
             <DialogTitle>
               {formMode === "create"
-                ? "Nouvel utilisateur"
+                ? t("Nouvel utilisateur")
                 : `Modifier — ${editing?.prenom} ${editing?.nom}`}
             </DialogTitle>
             <DialogDescription>
               {formMode === "create"
-                ? "Crée un compte et définis son rôle."
-                : "Mets à jour les informations et les permissions du compte."}
+                ? t("Crée un compte et définis son rôle.")
+                : t("Mets à jour les informations et les permissions du compte.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <Label htmlFor="u-nom">Nom *</Label>
+                <Label htmlFor="u-nom">{t("Nom *")}</Label>
                 <Input id="u-nom" value={form.nom} onChange={(e) => set("nom", e.target.value)} />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="u-prenom">Prénom *</Label>
+                <Label htmlFor="u-prenom">{t("Prénom *")}</Label>
                 <Input
                   id="u-prenom"
                   value={form.prenom}
@@ -647,7 +659,7 @@ function AdminUsers() {
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="u-email">Email *</Label>
+              <Label htmlFor="u-email">{t("Email *")}</Label>
               <Input
                 id="u-email"
                 type="email"
@@ -658,7 +670,7 @@ function AdminUsers() {
 
             {formMode === "create" ? (
               <div className="grid gap-1.5">
-                <Label htmlFor="u-password">Mot de passe * (min. 8 caractères)</Label>
+                <Label htmlFor="u-password">{t("Mot de passe * (min. 8 caractères)")}</Label>
                 <Input
                   id="u-password"
                   type="password"
@@ -668,7 +680,7 @@ function AdminUsers() {
               </div>
             ) : (
               <div className="grid gap-1.5">
-                <Label htmlFor="u-newpass">Nouveau mot de passe (optionnel)</Label>
+                <Label htmlFor="u-newpass">{t("Nouveau mot de passe (optionnel)")}</Label>
                 <Input
                   id="u-newpass"
                   type="password"
@@ -680,7 +692,7 @@ function AdminUsers() {
 
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <Label htmlFor="u-role">Rôle</Label>
+                <Label htmlFor="u-role">{t("Rôle")}</Label>
                 <Select value={form.role} onValueChange={(v) => set("role", v as BackendRole)}>
                   <SelectTrigger id="u-role">
                     <SelectValue />
@@ -688,21 +700,21 @@ function AdminUsers() {
                   <SelectContent>
                     {(Object.keys(ROLE_LABELS) as BackendRole[]).map((r) => (
                       <SelectItem key={r} value={r}>
-                        {ROLE_LABELS[r]}
+                        {t(ROLE_LABELS[r])}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="u-volet">Volet</Label>
+                <Label htmlFor="u-volet">{t("Volet")}</Label>
                 <Select value={form.volet} onValueChange={(v) => set("volet", v)}>
                   <SelectTrigger id="u-volet">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FREELANCE">Freelance Academy</SelectItem>
-                    <SelectItem value="BUSINESS">Business Academy</SelectItem>
+                    <SelectItem value="FREELANCE">{t("Freelance Academy")}</SelectItem>
+                    <SelectItem value="BUSINESS">{t("Business Academy")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -710,15 +722,15 @@ function AdminUsers() {
 
             {formMode === "edit" && (
               <div className="grid gap-1.5">
-                <Label htmlFor="u-statut">Statut</Label>
+                <Label htmlFor="u-statut">{t("Statut")}</Label>
                 <Select value={form.statut} onValueChange={(v) => changeStatut(v as BackendStatut)}>
                   <SelectTrigger id="u-statut">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ACTIF">Actif</SelectItem>
-                    <SelectItem value="INACTIF">Inactif</SelectItem>
-                    <SelectItem value="SUSPENDU">Suspendu</SelectItem>
+                    <SelectItem value="ACTIF">{t("Actif")}</SelectItem>
+                    <SelectItem value="INACTIF">{t("Inactif")}</SelectItem>
+                    <SelectItem value="SUSPENDU">{t("Suspendu")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -726,7 +738,7 @@ function AdminUsers() {
 
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <Label htmlFor="u-pseudo">Pseudo</Label>
+                <Label htmlFor="u-pseudo">{t("Pseudo")}</Label>
                 <Input
                   id="u-pseudo"
                   value={form.pseudo}
@@ -734,7 +746,7 @@ function AdminUsers() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="u-tel">Téléphone</Label>
+                <Label htmlFor="u-tel">{t("Téléphone")}</Label>
                 <Input
                   id="u-tel"
                   value={form.telephone}
@@ -744,7 +756,7 @@ function AdminUsers() {
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="u-bio">Bio</Label>
+              <Label htmlFor="u-bio">{t("Bio")}</Label>
               <Textarea
                 id="u-bio"
                 rows={3}
@@ -756,11 +768,11 @@ function AdminUsers() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setFormOpen(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button onClick={handleSubmit} disabled={saving}>
               {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-              {formMode === "create" ? "Créer" : "Enregistrer"}
+              {formMode === "create" ? t("Créer") : t("Enregistrer")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -770,11 +782,11 @@ function AdminUsers() {
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Détail du compte</DialogTitle>
+            <DialogTitle>{t("Détail du compte")}</DialogTitle>
           </DialogHeader>
           {detailLoading || !detail ? (
             <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin" /> Chargement…
+              <Loader2 className="h-5 w-5 animate-spin" /> {t("Chargement…")}
             </div>
           ) : (
             <div className="space-y-4">
@@ -792,53 +804,63 @@ function AdminUsers() {
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
-                <DetailItem label="Rôle" value={ROLE_LABELS[detail.role] ?? detail.role} />
+                <DetailItem label={t("Rôle")} value={t(ROLE_LABELS[detail.role] ?? detail.role)} />
                 <DetailItem
-                  label="Volet"
-                  value={detail.volet === "BUSINESS" ? "Business Academy" : "Freelance Academy"}
-                />
-                <DetailItem
-                  label="Statut"
-                  value={STATUT_CONFIG[detail.statut]?.label ?? detail.statut}
-                  badgeClass={STATUT_CONFIG[detail.statut]?.className}
-                />
-                <DetailItem label="Email vérifié" value={detail.emailVerifie ? "Oui" : "Non"} />
-                <DetailItem label="Niveau global" value={`${detail.niveauGlobal}%`} />
-                <DetailItem
-                  label="Note moyenne"
-                  value={detail.noteMoyenne != null ? detail.noteMoyenne.toFixed(2) : "—"}
-                />
-                <DetailItem
-                  label="Inscrit le"
-                  value={detail.createdAt ? formatDate(detail.createdAt) : "—"}
-                />
-                <DetailItem
-                  label="Dernière connexion"
+                  label={t("Volet")}
                   value={
-                    detail.derniereConnexion ? formatDateTime(detail.derniereConnexion) : "Jamais"
+                    detail.volet === "BUSINESS"
+                      ? t("Business Academy")
+                      : t("Freelance Academy")
                   }
                 />
                 <DetailItem
-                  label="Tentatives de connexion"
+                  label={t("Statut")}
+                  value={t(STATUT_CONFIG[detail.statut]?.label ?? detail.statut)}
+                  badgeClass={STATUT_CONFIG[detail.statut]?.className}
+                />
+                <DetailItem
+                  label={t("Email vérifié")}
+                  value={detail.emailVerifie ? t("Oui") : t("Non")}
+                />
+                <DetailItem label={t("Niveau global")} value={`${detail.niveauGlobal}%`} />
+                <DetailItem
+                  label={t("Note moyenne")}
+                  value={detail.noteMoyenne != null ? detail.noteMoyenne.toFixed(2) : "—"}
+                />
+                <DetailItem
+                  label={t("Inscrit le")}
+                  value={detail.createdAt ? formatDate(detail.createdAt) : "—"}
+                />
+                <DetailItem
+                  label={t("Dernière connexion")}
+                  value={
+                    detail.derniereConnexion ? formatDateTime(detail.derniereConnexion) : t("Jamais")
+                  }
+                />
+                <DetailItem
+                  label={t("Tentatives de connexion")}
                   value={String(detail.loginAttempts ?? 0)}
                 />
                 <DetailItem
-                  label="Verrouillage"
-                  value={detail.lockUntil ? formatDateTime(detail.lockUntil) : "Aucun"}
+                  label={t("Verrouillage")}
+                  value={detail.lockUntil ? formatDateTime(detail.lockUntil) : t("Aucun")}
                 />
-                {detail.pseudo ? <DetailItem label="Pseudo" value={detail.pseudo} /> : null}
+                {detail.pseudo ? <DetailItem label={t("Pseudo")} value={detail.pseudo} /> : null}
                 {detail.telephone ? (
-                  <DetailItem label="Téléphone" value={detail.telephone} />
+                  <DetailItem label={t("Téléphone")} value={detail.telephone} />
                 ) : null}
-                {detail.cin ? <DetailItem label="CIN" value={detail.cin} /> : null}
+                {detail.cin ? <DetailItem label={t("CIN")} value={detail.cin} /> : null}
                 {detail.dateNaissance ? (
-                  <DetailItem label="Date de naissance" value={formatDate(detail.dateNaissance)} />
+                  <DetailItem
+                    label={t("Date de naissance")}
+                    value={formatDate(detail.dateNaissance)}
+                  />
                 ) : null}
               </div>
 
               {detail.bio ? (
                 <div className="rounded-md border p-3">
-                  <div className="mb-1 text-xs font-medium text-muted-foreground">Bio</div>
+                  <div className="mb-1 text-xs font-medium text-muted-foreground">{t("Bio")}</div>
                   <p className="text-sm">{detail.bio}</p>
                 </div>
               ) : null}
@@ -859,7 +881,7 @@ function AdminUsers() {
                     });
                   }}
                 >
-                  <Pencil className="mr-1 h-4 w-4" /> Modifier
+                  <Pencil className="mr-1 h-4 w-4" /> {t("Modifier")}
                 </Button>
               </DialogFooter>
             </div>

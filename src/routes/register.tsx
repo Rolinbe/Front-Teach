@@ -6,31 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser, AuthApiError } from "@/api/auth";
+import { useI18n } from "@/lib/i18n";
 import teachLogo from "@/assets/img/teach.png";
 
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [{ title: "Inscription — Teach" }] }),
   component: Register,
 });
-
-const VOLETS = [
-  {
-    value: "FREELANCE" as const,
-    label: "Freelance",
-    accent: "oklch(0.72 0.17 170)",
-    icon: Briefcase,
-    tagline: "Accélère ton activité indépendante",
-    features: ["Gestion de clients", "Tarification & Pitch", "Autonomie totale"],
-  },
-  {
-    value: "BUSINESS" as const,
-    label: "Business",
-    accent: "oklch(0.68 0.18 220)",
-    icon: Rocket,
-    tagline: "Structure et développe ton entreprise",
-    features: ["Business Model", "Stratégie de Scale", "Gestion d'équipe"],
-  },
-];
 
 const CONSTELLATION_DOTS = [
   { cx: 30, cy: 20, r: 2, delay: 0 },
@@ -52,6 +34,27 @@ const CONSTELLATION_LINES = [
 
 function Register() {
   const navigate = useNavigate();
+  const { t } = useI18n();
+
+  const VOLETS = [
+    {
+      value: "FREELANCE" as const,
+      label: t("Freelance"),
+      accent: "oklch(0.72 0.17 170)",
+      icon: Briefcase,
+      tagline: t("Accélère ton activité indépendante"),
+      features: [t("Gestion de clients"), t("Tarification & Pitch"), t("Autonomie totale")],
+    },
+    {
+      value: "BUSINESS" as const,
+      label: t("Business"),
+      accent: "oklch(0.68 0.18 220)",
+      icon: Rocket,
+      tagline: t("Structure et développe ton entreprise"),
+      features: [t("Business Model"), t("Stratégie de Scale"), t("Gestion d'équipe")],
+    },
+  ];
+
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
@@ -70,13 +73,13 @@ function Register() {
 
     try {
       await registerUser({ nom, prenom, email, password, telephone, adresse, volet });
-      toast.success("Compte créé avec succès !");
+      toast.success(t("Compte créé avec succès !"));
       navigate({ to: "/login" });
     } catch (err) {
       if (err instanceof AuthApiError) {
-        toast.error(err.message || "Erreur lors de la création du compte.");
+        toast.error(err.message || t("Erreur lors de la création du compte."));
       } else {
-        toast.error("Une erreur inattendue est survenue. Réessaie plus tard.");
+        toast.error(t("Une erreur inattendue est survenue. Réessaie plus tard."));
       }
     } finally {
       setIsSubmitting(false);
@@ -129,7 +132,7 @@ function Register() {
 
         <img
           src={teachLogo}
-          alt="Teach Logo"
+          alt={t("Teach Logo")}
           className="relative z-10 h-36 w-auto self-start object-contain"
         />
 
@@ -174,7 +177,7 @@ function Register() {
                   className="text-slate-300"
                   style={{ fontFamily: "'JetBrains Mono', monospace" }}
                 >
-                  Bienvenue sur Teach
+                  {t("Bienvenue sur Teach")}
                 </span>
               </div>
 
@@ -182,18 +185,18 @@ function Register() {
                 className="mt-4 text-[36px] leading-[1.12] font-semibold text-white tracking-tight"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Deux chemins,
+                {t("Deux chemins,")}
                 <br />
                 <span
                   style={{ color: "var(--accent-volet)" }}
                   className="transition-colors duration-300"
                 >
-                  une destination.
+                  {t("une destination.")}
                 </span>
               </h1>
 
               <p className="mt-3 max-w-[320px] text-[15px] leading-relaxed text-slate-300">
-                {activeVolet.tagline}. Choisis la formule qui correspond à tes ambitions.
+                {activeVolet.tagline}. {t("Choisis la formule qui correspond à tes ambitions.")}
               </p>
             </div>
 
@@ -202,7 +205,7 @@ function Register() {
               <div className="flex items-center gap-2 pb-2 border-b border-white/10">
                 <ActiveIcon className="h-4 w-4" style={{ color: "var(--accent-volet)" }} />
                 <span className="text-xs font-semibold uppercase tracking-wider text-white">
-                  Volet {activeVolet.label}
+                  {t("Volet")} {activeVolet.label}
                 </span>
               </div>
               <ul className="space-y-2">
@@ -275,7 +278,7 @@ function Register() {
                 transition: "fill 0.3s ease",
               }}
             >
-              Freelance
+              {t("Freelance")}
             </text>
             <text
               x="210"
@@ -288,7 +291,7 @@ function Register() {
                 transition: "fill 0.3s ease",
               }}
             >
-              Business
+              {t("Business")}
             </text>
           </svg>
         </div>
@@ -298,26 +301,26 @@ function Register() {
       <div className="flex items-center justify-center px-6 py-10 md:px-16">
         <div className="w-full max-w-sm">
           <div className="field flex items-center gap-2 md:hidden">
-            <img src={teachLogo} alt="Teach Logo" className="h-8 w-auto object-contain" />
+            <img src={teachLogo} alt={t("Teach Logo")} className="h-8 w-auto object-contain" />
           </div>
 
           <h2
             className="field mt-6 text-2xl font-semibold text-foreground"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
-            Créer un compte
+            {t("Créer un compte")}
           </h2>
           <p className="field mt-1 text-sm text-muted-foreground">
-            Renseigne tes informations pour démarrer.
+            {t("Renseigne tes informations pour démarrer.")}
           </p>
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
             <div className="field grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="prenom">Prénom</Label>
+                <Label htmlFor="prenom">{t("Prénom")}</Label>
                 <Input
                   id="prenom"
-                  placeholder="Ton prénom"
+                  placeholder={t("Ton prénom")}
                   value={prenom}
                   onChange={(e) => setPrenom(e.target.value)}
                   style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -325,10 +328,10 @@ function Register() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="nom">Nom</Label>
+                <Label htmlFor="nom">{t("Nom")}</Label>
                 <Input
                   id="nom"
-                  placeholder="Ton nom"
+                  placeholder={t("Ton nom")}
                   value={nom}
                   onChange={(e) => setNom(e.target.value)}
                   style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -338,11 +341,11 @@ function Register() {
             </div>
 
             <div className="field space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="toi@example.com"
+                placeholder={t("toi@example.com")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -351,7 +354,7 @@ function Register() {
             </div>
 
             <div className="field space-y-1.5">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t("Mot de passe")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -364,11 +367,11 @@ function Register() {
 
             <div className="field grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="telephone">Téléphone</Label>
+                <Label htmlFor="telephone">{t("Téléphone")}</Label>
                 <Input
                   id="telephone"
                   type="tel"
-                  placeholder="034 00 000 00"
+                  placeholder={t("034 00 000 00")}
                   value={telephone}
                   onChange={(e) => setTelephone(e.target.value)}
                   style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -376,10 +379,10 @@ function Register() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="adresse">Adresse</Label>
+                <Label htmlFor="adresse">{t("Adresse")}</Label>
                 <Input
                   id="adresse"
-                  placeholder="Ton adresse"
+                  placeholder={t("Ton adresse")}
                   value={adresse}
                   onChange={(e) => setAdresse(e.target.value)}
                   style={{ "--ring": "var(--accent-volet)" } as React.CSSProperties}
@@ -389,7 +392,7 @@ function Register() {
             </div>
 
             <div className="field space-y-1.5">
-              <Label>Volet de formation</Label>
+              <Label>{t("Volet de formation")}</Label>
               <div className="flex gap-2 rounded-md border border-border p-1 bg-muted/30">
                 {VOLETS.map((v) => {
                   const isSelected = volet === v.value;
@@ -422,22 +425,22 @@ function Register() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Création en cours...
+                  {t("Création en cours...")}
                 </>
               ) : (
-                "Créer mon compte"
+                t("Créer mon compte")
               )}
             </Button>
           </form>
 
           <p className="field mt-4 text-center text-sm text-muted-foreground">
-            Déjà inscrit ?{" "}
+            {t("Déjà inscrit ?")}{" "}
             <Link
               to="/login"
               className="font-medium hover:underline"
               style={{ color: "var(--accent-volet)" }}
             >
-              Se connecter
+              {t("Se connecter")}
             </Link>
           </p>
         </div>
