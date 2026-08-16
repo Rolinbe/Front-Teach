@@ -317,7 +317,7 @@ function Mentorat() {
                             {c.interlocuteur.prenom} {c.interlocuteur.nom}
                           </div>
                           <div className="truncate text-xs text-muted-foreground">
-                            {c.dernierMessage ?? t("Nouvelle conversation")}
+                            {c.dernierMessage ? t(c.dernierMessage) : t("Nouvelle conversation")}
                           </div>
                         </div>
                         {c.nonLus > 0 && <Badge>{c.nonLus}</Badge>}
@@ -345,7 +345,7 @@ function Mentorat() {
                             </div>
                             {m.formations.length > 0 && (
                               <div className="truncate text-xs text-muted-foreground">
-                                {m.formations.join(" · ")}
+                                {m.formations.map((f) => t(f)).join(" · ")}
                               </div>
                             )}
                           </div>
@@ -473,7 +473,7 @@ function Mentorat() {
                               mine ? "ml-auto bg-primary text-primary-foreground" : "bg-muted/40"
                             }`}
                           >
-                            <p>{m.contenu}</p>
+                            <p>{t(m.contenu)}</p>
                             <p
                               className={`mt-1 text-xs ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                             >
@@ -536,7 +536,7 @@ function Mentorat() {
                           </div>
                           <div className="mt-0.5 text-sm text-muted-foreground">
                             {interlocuteur ? `Avec ${interlocuteur}` : ""}
-                            {r.motif ? ` · ${r.motif}` : ""}
+                            {r.motif ? ` · ${t(r.motif)}` : ""}
                           </div>
                         </div>
                         {r.lienVisio && peutAnnuler && (

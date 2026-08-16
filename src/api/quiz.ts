@@ -1,7 +1,7 @@
 // src/api/quiz.ts
 
 import { apiFetch } from "./fetch-client";
-import { translate, tr } from "@/lib/i18n";
+import { translate, tr, mg } from "@/lib/i18n";
 import type { ModuleEtat } from "./cours";
 
 // ─────────────────────────────────────────────
@@ -27,6 +27,7 @@ export type QuizType = "QCM" | "VRAI_FAUX" | "TEXTE_LIBRE";
 export interface QuizQuestion {
   id: string;
   question: string;
+  questionMg?: string | null;
   type: QuizType;
   options: string[];
   points: number;
@@ -38,6 +39,7 @@ export interface Quiz {
   id: string;
   moduleId: string;
   titre: string;
+  titreMg?: string | null;
   type: QuizType;
   dureeMinute: number;
   seuilReussite: number;
@@ -50,6 +52,7 @@ export interface Quiz {
 export interface QuizCorrection {
   questionId: string;
   question: string;
+  questionMg?: string | null;
   reponseUtilisateur: string | null;
   correct: boolean;
 }
@@ -84,6 +87,7 @@ export interface QuizAttemptSummary {
 
 export interface CreateQuizQuestionInput {
   question: string;
+  questionMg?: string;
   type?: QuizType;
   options?: string[];
   reponseCorrecte: string;
@@ -94,6 +98,7 @@ export interface CreateQuizQuestionInput {
 export interface CreateQuizPayload {
   moduleId: string;
   titre: string;
+  titreMg?: string;
   type?: QuizType;
   dureeMinute?: number;
   seuilReussite?: number;
@@ -131,7 +136,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     );
   }
 
-  return data as T;
+  return mg(data) as T;
 }
 
 // ─────────────────────────────────────────────

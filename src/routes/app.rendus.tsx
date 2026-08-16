@@ -228,7 +228,7 @@ function Rendus() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{r.titre}</span>
+                          <span className="font-medium">{t(r.titre)}</span>
                           <Badge
                             variant="outline"
                             className={
@@ -248,10 +248,10 @@ function Rendus() {
                         <div className="mt-1 text-sm text-muted-foreground">
                           {isMentor && r.apprenantNom ? `${r.apprenantNom} · ` : ""}
                           {t("Soumis le")} {formatDateTime(r.dateSoumission)}
-                          {r.consigneTitre ? ` · Consigne : ${r.consigneTitre}` : ""}
+                          {r.consigneTitre ? ` · Consigne : ${t(r.consigneTitre)}` : ""}
                         </div>
                         {r.description ? (
-                          <p className="mt-1 text-sm">{r.description}</p>
+                          <p className="mt-1 text-sm">{t(r.description)}</p>
                         ) : null}
                         {r.lien ? (
                           <a
@@ -269,7 +269,7 @@ function Rendus() {
                               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> {t("Retour du mentor")}
                               {r.dateCorrection ? ` · ${formatDateTime(r.dateCorrection)}` : ""}
                             </div>
-                            {r.feedback}
+                            {t(r.feedback)}
                           </div>
                         ) : null}
                       </div>
@@ -316,7 +316,7 @@ function Rendus() {
                   <option value="">{t("Aucune consigne")}</option>
                   {consignes.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.titre}
+                      {t(c.titre)}
                     </option>
                   ))}
                 </select>
@@ -359,7 +359,7 @@ function Rendus() {
       <Dialog open={correction !== null} onOpenChange={(o) => !o && setCorrection(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{t("Corriger")} — {correction?.titre}</DialogTitle>
+            <DialogTitle>{t("Corriger")} — {t(correction?.titre ?? "")}</DialogTitle>
             <DialogDescription>
               {correction?.apprenantNom} · {t("soumis le")}{" "}
               {correction ? formatDateTime(correction.dateSoumission) : ""}

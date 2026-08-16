@@ -122,12 +122,12 @@ function Gamification() {
                         className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-center ${
                           b.obtenu ? "border-primary/30 bg-primary/5" : "opacity-45 grayscale"
                         }`}
-                        title={b.obtenu ? `Obtenu le ${formatDate(b.dateObtention!)}` : b.description}
+                        title={b.obtenu ? `Obtenu le ${formatDate(b.dateObtention!)}` : t(b.description)}
                       >
                         {b.iconeUrl ? (
                           <img
                             src={b.iconeUrl}
-                            alt={b.nom}
+                            alt={t(b.nom)}
                             className="h-10 w-10 object-contain"
                           />
                         ) : (
@@ -135,7 +135,7 @@ function Gamification() {
                             className={`h-10 w-10 ${b.obtenu ? "text-primary" : "text-muted-foreground"}`}
                           />
                         )}
-                        <div className="text-xs font-medium leading-tight">{b.nom}</div>
+                        <div className="text-xs font-medium leading-tight">{t(b.nom)}</div>
                         <div className="text-[11px] text-muted-foreground">{b.xpRequis} XP</div>
                       </div>
                     ))}

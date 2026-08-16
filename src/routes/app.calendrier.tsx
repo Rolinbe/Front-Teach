@@ -269,11 +269,11 @@ function CalendrierApprenant() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{e.titre}</div>
+                      <div className="truncate font-medium">{t(e.titre)}</div>
                       <div className="text-xs text-muted-foreground">
                         {formatDateTime(e.date)}
                         {e.mentorNom ? ` · ${e.mentorNom}` : ""}
-                        {e.formationTitre ? ` · ${e.formationTitre}` : ""}
+                        {e.formationTitre ? ` · ${t(e.formationTitre)}` : ""}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
@@ -318,12 +318,12 @@ function CalendrierApprenant() {
               {annonces.map((a) => (
                 <li key={a.id} className="p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{a.titre}</span>
+                    <span className="font-medium">{t(a.titre)}</span>
                     <Badge variant="secondary" className="capitalize">
                       {a.type === "RESSOURCE" ? t("Ressource") : t("Annonce")}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{a.contenu}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(a.contenu)}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                     <span>
                       {a.mentorNom} · {formatDate(a.createdAt)}
@@ -395,7 +395,9 @@ function CalendrierMentor() {
   }, [apprenantQ, apprenantSel]);
 
   const [titre, setTitre] = useState("");
+  const [titreMg, setTitreMg] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionMg, setDescriptionMg] = useState("");
   const [date, setDate] = useState(toLocalInputValue(new Date(Date.now() + 86400000)));
   const [type, setType] = useState<ConsigneType>("CONSIGNE");
   const [saving, setSaving] = useState(false);
@@ -417,14 +419,18 @@ function CalendrierMentor() {
     try {
       await createConsigne({
         titre: titre.trim(),
+        titreMg: titreMg.trim() || undefined,
         description: description.trim() || null,
+        descriptionMg: descriptionMg.trim() || undefined,
         date: dateObj.toISOString(),
         type,
         apprenantId: apprenantSel?.id ?? null,
       });
       toast.success(t("Consigne publiée. Les apprenants ont été notifiés."));
       setTitre("");
+      setTitreMg("");
       setDescription("");
+      setDescriptionMg("");
       setDate(toLocalInputValue(new Date(Date.now() + 86400000)));
       setType("CONSIGNE");
       setApprenantSel(null);
@@ -702,10 +708,10 @@ function CalendrierMentor() {
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate font-medium">{e.titre}</div>
+                        <div className="truncate font-medium">{t(e.titre)}</div>
                         <div className="text-xs text-muted-foreground">
                           {formatDateTime(e.date)}
-                          {e.description ? ` · ${e.description}` : ""}
+                          {e.description ? ` · ${t(e.description)}` : ""}
                           {e.apprenantNom ? ` · pour ${e.apprenantNom}` : ""}
                         </div>
                       </div>
@@ -771,7 +777,7 @@ function CalendrierMentor() {
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {r.dureeMinute} min
-                      {r.motif ? ` · ${r.motif}` : ""}
+                      {r.motif ? ` · ${t(r.motif)}` : ""}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-1.5">

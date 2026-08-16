@@ -343,7 +343,7 @@ function AdminUsers() {
       toast.error(t("Tu ne peux pas supprimer ton propre compte."));
       return;
     }
-    if (!window.confirm(`Supprimer définitivement le compte de ${u.prenom} ${u.nom} ?`)) return;
+    if (!window.confirm(`${t("Supprimer définitivement le compte de")} ${u.prenom} ${u.nom} ?`)) return;
     try {
       await deleteUser(u.id);
       toast.success(t("Utilisateur supprimé."));
@@ -464,7 +464,7 @@ function AdminUsers() {
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
               <AlertCircle className="h-6 w-6" />
-              <p className="text-sm">{error}</p>
+              <p className="text-sm">{t(error)}</p>
               <Button variant="outline" size="sm" onClick={load}>
                 {t("Réessayer")}
               </Button>

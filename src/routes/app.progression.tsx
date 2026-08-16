@@ -118,7 +118,7 @@ function ObjectifRow({ o }: { o: ProgressionObjectif }) {
           >
             <Target className="h-3.5 w-3.5" />
           </span>
-          <span className="truncate">{o.libelle}</span>
+          <span className="truncate">{t(o.libelle)}</span>
         </span>
         {o.atteint ? (
           <Badge className="shrink-0 bg-emerald-600 text-white">
@@ -136,6 +136,7 @@ function ObjectifRow({ o }: { o: ProgressionObjectif }) {
 }
 
 function HistoriqueItem({ e }: { e: ProgressionEvenement }) {
+  const { t } = useI18n();
   const cfg = HISTORIQUE_ICON[e.type] ?? HISTORIQUE_ICON.COURS_LU;
   const Icon = cfg.icon;
   return (
@@ -144,10 +145,10 @@ function HistoriqueItem({ e }: { e: ProgressionEvenement }) {
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-medium">{e.titre}</div>
-        {e.detail ? <div className="text-xs text-muted-foreground">{e.detail}</div> : null}
+        <div className="text-sm font-medium">{t(e.titre)}</div>
+        {e.detail ? <div className="text-xs text-muted-foreground">{t(e.detail)}</div> : null}
         {e.formationTitre ? (
-          <div className="mt-0.5 text-xs text-muted-foreground/80">{e.formationTitre}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground/80">{t(e.formationTitre)}</div>
         ) : null}
       </div>
       <div className="shrink-0 text-xs text-muted-foreground">{formatDateTime(e.date)}</div>
@@ -522,7 +523,7 @@ function ProgressionPage() {
               enCours.map((f) => (
                 <div key={f.formationId} className="space-y-2 rounded-lg border p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium">{f.titre}</span>
+                    <span className="truncate text-sm font-medium">{t(f.titre)}</span>
                     <span className="text-xs text-muted-foreground">{f.pourcentage}%</span>
                   </div>
                   <Progress value={f.pourcentage} />
@@ -561,7 +562,7 @@ function ProgressionPage() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span className="truncate text-sm font-medium">{f.titre}</span>
+                      <span className="truncate text-sm font-medium">{t(f.titre)}</span>
                     </div>
                     <Badge variant="secondary" className="mt-1.5">
                       Terminée à 100% · {f.modulesCompletes}/{f.totalModules} modules

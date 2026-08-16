@@ -250,7 +250,7 @@ function AdminPaiements() {
           ) : error ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-destructive">
               <AlertCircle className="h-6 w-6" />
-              <p className="text-sm">{error}</p>
+              <p className="text-sm">{t(error)}</p>
               <Button variant="outline" size="sm" onClick={load}>
                 {t("Réessayer")}
               </Button>
@@ -276,7 +276,7 @@ function AdminPaiements() {
               <TableBody>
                 {payments.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.formationTitre}</TableCell>
+                    <TableCell className="font-medium">{t(p.formationTitre)}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       {p.userId.slice(0, 8)}…
                     </TableCell>
@@ -321,7 +321,7 @@ function AdminPaiements() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-52">
                             <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
-                              {p.formationTitre}
+                              {t(p.formationTitre)}
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
@@ -393,7 +393,7 @@ function AdminPaiements() {
             <DialogDescription>
               {target && (
                 <>
-                  {target.formationTitre} — {formatFCFA(target.amountPaid ?? 0)} —{" "}
+                  {t(target.formationTitre)} — {formatFCFA(target.amountPaid ?? 0)} —{" "}
                   {t("inscription du")} {formatDate(target.enrolledAt)}.
                 </>
               )}

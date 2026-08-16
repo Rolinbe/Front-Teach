@@ -113,10 +113,10 @@ function Notifs() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate font-medium">{n.title}</span>
+                        <span className="truncate font-medium">{t(n.title)}</span>
                         {!lu && <Badge>{t("Nouveau")}</Badge>}
                       </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">{n.message}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">{t(n.message)}</p>
                       {n.scheduledFor ? (
                         <p className="mt-1 text-xs text-muted-foreground">
                           {t("Pour le")} {formatDateTime(n.scheduledFor)}

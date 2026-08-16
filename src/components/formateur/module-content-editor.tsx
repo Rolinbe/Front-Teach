@@ -136,8 +136,11 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
   const { t } = useI18n();
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     resume: "",
+    resumeMg: "",
     ordre: "",
     dureeMinutes: "",
     typeCours: "THEORIQUE",
@@ -150,8 +153,11 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
     if (open && initial) {
       setForm({
         titre: initial.titre,
+        titreMg: initial.titreMg ?? "",
         description: initial.description ?? "",
+        descriptionMg: initial.descriptionMg ?? "",
         resume: initial.resume ?? "",
+        resumeMg: initial.resumeMg ?? "",
         ordre: String(initial.ordre),
         dureeMinutes: String(initial.dureeMinutes),
         typeCours: initial.typeCours,
@@ -180,8 +186,11 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
 
     const payload = {
       titre: form.titre.trim(),
+      titreMg: form.titreMg.trim() || undefined,
       description: form.description.trim() || null,
+      descriptionMg: form.descriptionMg.trim() || undefined,
       resume: form.resume.trim() || null,
+      resumeMg: form.resumeMg.trim() || undefined,
       ordre: Number(form.ordre),
       dureeMinutes: Number(form.dureeMinutes),
       typeCours: form.typeCours,
@@ -356,11 +365,17 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
   const { t } = useI18n();
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [form, setForm] = useState({ titre: "", type: "PDF", description: "" });
+  const [form, setForm] = useState({
+    titre: "",
+    titreMg: "",
+    type: "PDF",
+    description: "",
+    descriptionMg: "",
+  });
 
   const reset = () => {
     setFile(null);
-    setForm({ titre: "", type: "PDF", description: "" });
+    setForm({ titre: "", titreMg: "", type: "PDF", description: "", descriptionMg: "" });
   };
 
   const handleFileChange = (f: File | null) => {
@@ -393,7 +408,9 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
       await createSupport({
         coursId,
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         type: form.type,
         urlFichier: uploaded.url,
         ordre: nextOrdre,
@@ -573,7 +590,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
   const nextOrdre = supports ? Math.max(0, ...supports.map((s) => s.ordre)) + 1 : 1;
 
   const handleDelete = async (support: Support) => {
-    if (!window.confirm(`Supprimer le support « ${support.titre} » ?`)) return;
+    if (!window.confirm(`${t("Supprimer le support «")} ${t(support.titre)} » ?`)) return;
     setDeleting(support.id);
     try {
       await deleteSupport(support.id);
@@ -597,7 +614,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("Supports du cours")}</DialogTitle>
-          <DialogDescription className="truncate">{cours.titre}</DialogDescription>
+          <DialogDescription className="truncate">{t(cours.titre)}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
@@ -640,7 +657,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
                         {s.ordre}
                       </TableCell>
                       <TableCell className="font-medium max-w-[180px]">
-                        <span className="line-clamp-1">{s.titre}</span>
+                        <span className="line-clamp-1">{t(s.titre)}</span>
                       </TableCell>
                       <TableCell>
                         <TypeSupportBadge type={s.type} />
@@ -717,7 +734,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
   }, [open, load]);
 
   const handleDelete = async (c: Cours) => {
-    if (!window.confirm(`Supprimer le cours « ${c.titre} » et tous ses supports ?`)) return;
+    if (!window.confirm(`${t("Supprimer le cours «")} ${t(c.titre)} ${t("» et tous ses supports ?")}`)) return;
     setDeleting(c.id);
     try {
       await deleteCours(c.id);
@@ -741,7 +758,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("Contenu du module")}</DialogTitle>
-          <DialogDescription className="truncate">{module.titre}</DialogDescription>
+          <DialogDescription className="truncate">{t(module.titre)}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
@@ -789,7 +806,7 @@ function ModuleContentDialog({ module, onChanged }: ModuleContentDialogProps) {
                         {c.ordre}
                       </TableCell>
                       <TableCell className="font-medium">
-                        <span className="line-clamp-2 leading-snug">{c.titre}</span>
+                        <span className="line-clamp-2 leading-snug">{t(c.titre)}</span>
                       </TableCell>
                       <TableCell>
                         <TypeCoursBadge type={c.typeCours} />
@@ -899,7 +916,7 @@ export function FormationContentDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("Contenu de la formation")}</DialogTitle>
-          <DialogDescription className="truncate">{formationTitre}</DialogDescription>
+          <DialogDescription className="truncate">{t(formationTitre)}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
@@ -942,7 +959,7 @@ export function FormationContentDialog({
                         {m.ordre}
                       </TableCell>
                       <TableCell className="font-medium">
-                        <span className="line-clamp-2 leading-snug">{m.titre}</span>
+                        <span className="line-clamp-2 leading-snug">{t(m.titre)}</span>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
                         {formatDuree(m.duree)}

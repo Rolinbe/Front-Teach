@@ -133,7 +133,7 @@ function ForumDetail() {
       ) : post ? (
         <>
           <PageHeader
-            titre={post.titre}
+            titre={t(post.titre)}
             description={
               post.auteur
                 ? `Publié par ${post.auteur.prenom} ${post.auteur.nom} le ${formatDate(post.createdAt)}`
@@ -166,7 +166,7 @@ function ForumDetail() {
                 ))}
               </div>
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                {post.contenu}
+                {t(post.contenu)}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -243,7 +243,7 @@ function ForumDetail() {
                       </div>
                     </div>
                     <p className="whitespace-pre-wrap text-sm text-muted-foreground">
-                      {reply.contenu}
+                      {t(reply.contenu)}
                     </p>
                   </CardContent>
                 </Card>

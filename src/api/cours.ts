@@ -1,7 +1,7 @@
 // src/api/cours.ts
 
 import { apiFetch } from "./fetch-client";
-import { translate, tr } from "@/lib/i18n";
+import { translate, tr, mg } from "@/lib/i18n";
 
 // ─────────────────────────────────────────────
 // ERREUR
@@ -24,6 +24,7 @@ export class CoursError extends Error {
 export interface FormationSummary {
   id: string;
   titre: string;
+  titreMg?: string | null;
   volet: string;
   niveau: string;
   statut: string;
@@ -33,17 +34,21 @@ export interface FormationSummary {
 export interface Module {
   id: string;
   titre: string;
+  titreMg?: string | null;
   ordre: number;
   duree: number;
   nombreCours: number;
   estGratuit: boolean;
   description?: string | null;
+  descriptionMg?: string | null;
 }
 
 export interface Support {
   id: string;
   titre: string;
+  titreMg?: string | null;
   description: string | null;
+  descriptionMg?: string | null;
   type: string;
   urlFichier: string;
   mimeType: string | null;
@@ -61,9 +66,9 @@ export interface Support {
 }
 
 export interface SupportContexte {
-  cours: { id: string; titre: string } | null;
-  module: { id: string; titre: string; formationId: string } | null;
-  formation: { id: string; titre: string } | null;
+  cours: { id: string; titre: string; titreMg?: string | null } | null;
+  module: { id: string; titre: string; titreMg?: string | null; formationId: string } | null;
+  formation: { id: string; titre: string; titreMg?: string | null } | null;
 }
 
 export interface SupportWithContexte extends Support {
@@ -84,11 +89,14 @@ export interface Cours {
   id: string;
   moduleId: string;
   titre: string;
+  titreMg?: string | null;
   description: string | null;
+  descriptionMg?: string | null;
   ordre: number;
   dureeMinutes: number;
   typeCours: string;
   resume: string | null;
+  resumeMg?: string | null;
   estGratuit: boolean;
   estDebloque: boolean;
   vueCount: number;
@@ -101,11 +109,14 @@ export interface CoursDetail {
   id: string;
   moduleId: string;
   titre: string;
+  titreMg?: string | null;
   description: string | null;
+  descriptionMg?: string | null;
   ordre: number;
   dureeMinutes: number;
   typeCours: string;
   resume: string | null;
+  resumeMg?: string | null;
   estGratuit: boolean;
   estDebloque: boolean;
   vueCount: number;
@@ -116,11 +127,13 @@ export interface CoursDetail {
   module: {
     id: string;
     titre: string;
+    titreMg?: string | null;
     ordre: number;
     formationId: string;
     formation: {
       id: string;
       titre: string;
+      titreMg?: string | null;
       volet: string;
       niveau: string;
     } | null;
@@ -130,8 +143,11 @@ export interface CoursDetail {
 export interface CreateCoursPayload {
   moduleId: string;
   titre: string;
+  titreMg?: string;
   description?: string | null;
+  descriptionMg?: string;
   resume?: string | null;
+  resumeMg?: string;
   ordre: number;
   dureeMinutes: number;
   typeCours: string;
@@ -141,7 +157,9 @@ export interface CreateCoursPayload {
 export interface CreateSupportPayload {
   coursId: string;
   titre: string;
+  titreMg?: string;
   description?: string | null;
+  descriptionMg?: string;
   type: string;
   urlFichier: string;
   ordre: number;
@@ -182,7 +200,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     );
   }
 
-  return data as T;
+  return mg(data) as T;
 }
 
 // ─────────────────────────────────────────────

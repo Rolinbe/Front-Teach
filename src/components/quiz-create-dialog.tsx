@@ -27,6 +27,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 
 interface QuestionDraft {
   question: string;
+  questionMg: string;
   type: QuizType;
   options: string;
   reponseCorrecte: string;
@@ -34,7 +35,7 @@ interface QuestionDraft {
 }
 
 function emptyQuestion(): QuestionDraft {
-  return { question: "", type: "QCM", options: "", reponseCorrecte: "", points: 1 };
+  return { question: "", questionMg: "", type: "QCM", options: "", reponseCorrecte: "", points: 1 };
 }
 
 export function CreateQuizDialog({
@@ -47,6 +48,7 @@ export function CreateQuizDialog({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [titre, setTitre] = useState("");
+  const [titreMg, setTitreMg] = useState("");
   const [dureeMinute, setDureeMinute] = useState(10);
   const [seuilReussite, setSeuilReussite] = useState(70);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
@@ -84,6 +86,7 @@ export function CreateQuizDialog({
               .filter(Boolean) as string[]);
       return {
         question: q.question.trim(),
+        questionMg: q.questionMg.trim() || undefined,
         type,
         options,
         reponseCorrecte: q.reponseCorrecte.trim(),
@@ -97,6 +100,7 @@ export function CreateQuizDialog({
       await createQuiz({
         moduleId,
         titre: titre.trim(),
+        titreMg: titreMg.trim() || undefined,
         type: clean[0].type,
         dureeMinute: dureeMinute > 0 ? dureeMinute : 10,
         seuilReussite,
@@ -105,6 +109,7 @@ export function CreateQuizDialog({
       toast.success(t("Quiz créé avec succès !"));
       setOpen(false);
       setTitre("");
+      setTitreMg("");
       setQuestions([emptyQuestion()]);
       onCreated();
     } catch (err: any) {

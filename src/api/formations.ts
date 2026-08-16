@@ -1,7 +1,7 @@
 // src/api/formations.ts
 
 import { apiFetch } from "./fetch-client";
-import { translate, tr } from "@/lib/i18n";
+import { translate, tr, mg } from "@/lib/i18n";
 
 export class FormationError extends Error {
   constructor(
@@ -31,7 +31,9 @@ export type Niveau = "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
 export interface Formation {
   id: string;
   titre: string;
+  titreMg?: string | null;
   description: string;
+  descriptionMg?: string | null;
   objectifs: string[];
   volet: Volet;
   niveau: Niveau;
@@ -67,7 +69,9 @@ export interface FormationListParams {
 
 export interface CreateFormationPayload {
   titre: string;
+  titreMg?: string;
   description: string;
+  descriptionMg?: string;
   objectifs: string[];
   volet: Volet;
   niveau: Niveau;
@@ -110,7 +114,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     );
   }
 
-  return data as T;
+  return mg(data) as T;
 }
 
 // ─────────────────────────────────────────────

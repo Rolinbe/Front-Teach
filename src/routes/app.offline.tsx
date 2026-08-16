@@ -161,14 +161,14 @@ function AccesHorsLigne() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{s.titre}</p>
+                  <p className="truncate text-sm font-medium">{t(s.titre)}</p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <Badge variant="outline" className="text-xs">
                       {t(typeLabel(s.type))}
                     </Badge>
                     <span>{formatTaille(s.tailleOctets)}</span>
-                    {s.formationTitre && <span>• {s.formationTitre}</span>}
-                    {s.coursTitre && <span>• {s.coursTitre}</span>}
+                    {s.formationTitre && <span>• {t(s.formationTitre)}</span>}
+                    {s.coursTitre && <span>• {t(s.coursTitre)}</span>}
                     <span>{t("• ajouté le")} {formatDate(s.savedAt)}</span>
                   </div>
                 </div>

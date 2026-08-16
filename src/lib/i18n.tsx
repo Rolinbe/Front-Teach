@@ -14,6 +14,39 @@ interface I18nCtx {
 const Ctx = createContext<I18nCtx | null>(null);
 
 let currentTraductions: Record<string, string> = {};
+let currentLocale: Locale = "FR";
+
+export function isLocaleMg(): boolean {
+  return currentLocale === "MG";
+}
+
+// Promeut récursivement les champs de traduction malgache (ex. `titreMg`)
+// vers leur champ de base (`titre`) quand la locale active est MG.
+// Les objets sans champ `*Mg` (ou en locale FR) sont renvoyés inchangés.
+export function mg<T>(input: T): T {
+  if (!isLocaleMg()) return input;
+  if (Array.isArray(input)) {
+    return input.map((item) => mg(item)) as T;
+  }
+  if (input !== null && typeof input === "object") {
+    const record = input as Record<string, unknown>;
+    const result: Record<string, unknown> = {};
+    for (const key of Object.keys(record)) {
+      result[key] = mg(record[key]);
+    }
+    for (const key of Object.keys(result)) {
+      if (key.endsWith("Mg") && key.length > 2) {
+        const base = key.slice(0, -2);
+        const valeur = result[key];
+        if (typeof valeur === "string" && valeur.trim().length > 0 && base in result) {
+          result[base] = valeur;
+        }
+      }
+    }
+    return result as T;
+  }
+  return input;
+}
 
 function lookup(cle: string, source: Record<string, string>): string {
   const hit = source[cle];
@@ -48,6 +81,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [traductions, setTraductions] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    currentLocale = locale;
     if (locale === "FR") {
       setTraductions({});
       currentTraductions = {};

@@ -230,15 +230,15 @@ function ContenusMentor() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate font-medium">{a.titre}</span>
+                          <span className="truncate font-medium">{t(a.titre)}</span>
                           <Badge variant="secondary" className="capitalize">
                             {t(ANNONCE_TYPE_LABEL[a.type])}
                           </Badge>
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">{a.contenu}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{t(a.contenu)}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                           <span>{formatDate(a.createdAt)}</span>
-                          {a.formationTitre ? <span>· {a.formationTitre}</span> : null}
+                          {a.formationTitre ? <span>· {t(a.formationTitre)}</span> : null}
                           {a.lien ? (
                             <a
                               href={a.lien}

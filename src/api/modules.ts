@@ -1,7 +1,7 @@
 // src/api/modules.ts
 
 import { apiFetch } from "./fetch-client";
-import { translate, tr } from "@/lib/i18n";
+import { translate, tr, mg } from "@/lib/i18n";
 
 export class ModuleError extends Error {
   constructor(
@@ -17,7 +17,9 @@ export interface ModuleDTO {
   id: string;
   formationId: string;
   titre: string;
+  titreMg?: string | null;
   description: string | null;
+  descriptionMg?: string | null;
   ordre: number;
   duree: number;
   image: string;
@@ -30,7 +32,9 @@ export interface ModuleDTO {
 export interface CreateModulePayload {
   formationId: string;
   titre: string;
+  titreMg?: string;
   description?: string | null;
+  descriptionMg?: string;
   ordre: number;
   duree: number;
   image: string;
@@ -66,7 +70,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     );
   }
 
-  return data as T;
+  return mg(data) as T;
 }
 
 export async function createModule(payload: CreateModulePayload): Promise<ModuleDTO> {

@@ -127,7 +127,7 @@ function Stats() {
         <PageHeader titre={t("Statistiques")} description={t("Performance globale de la plateforme.")} />
         <div className="flex flex-col items-center justify-center gap-3 py-24 text-destructive">
           <AlertCircle className="h-6 w-6" />
-          <p className="text-sm">{error}</p>
+          <p className="text-sm">{t(error ?? "")}</p>
           <Button variant="outline" size="sm" onClick={load}>
             {t("Réessayer")}
           </Button>

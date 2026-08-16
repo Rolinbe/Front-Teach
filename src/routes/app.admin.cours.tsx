@@ -180,8 +180,11 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     resume: "",
+    resumeMg: "",
     ordre: "",
     dureeMinutes: "",
     typeCours: "THEORIQUE",
@@ -191,8 +194,11 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
   const reset = () =>
     setForm({
       titre: "",
+      titreMg: "",
       description: "",
+      descriptionMg: "",
       resume: "",
+      resumeMg: "",
       ordre: "",
       dureeMinutes: "",
       typeCours: "THEORIQUE",
@@ -218,8 +224,11 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
       await createCours({
         moduleId,
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         resume: form.resume.trim() || null,
+        resumeMg: form.resumeMg.trim() || undefined,
         ordre: Number(form.ordre),
         dureeMinutes: Number(form.dureeMinutes),
         typeCours: form.typeCours,
@@ -248,7 +257,7 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
           <DialogTitle>{t("Nouveau cours")}</DialogTitle>
           <DialogDescription>
             {t("Dans le module : ")}
-            <span className="font-medium text-foreground">{moduleTitre}</span>
+            <span className="font-medium text-foreground">{t(moduleTitre)}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -377,7 +386,9 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
   const [file, setFile] = useState<File | null>(null);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     type: "VIDEO",
     ordre: "",
     accessLevel: "FREE",
@@ -389,7 +400,9 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
     setFile(null);
     setForm({
       titre: "",
+      titreMg: "",
       description: "",
+      descriptionMg: "",
       type: "VIDEO",
       ordre: "",
       accessLevel: "FREE",
@@ -419,7 +432,9 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
       await createSupport({
         coursId,
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         type: form.type,
         urlFichier: uploaded.url,
         ordre: Number(form.ordre),
@@ -459,7 +474,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           <DialogTitle>{t("Nouveau support")}</DialogTitle>
           <DialogDescription>
             {t("Pour le cours : ")}
-            <span className="font-medium text-foreground">{coursTitre}</span>
+            <span className="font-medium text-foreground">{t(coursTitre)}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -642,8 +657,11 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     resume: "",
+    resumeMg: "",
     ordre: "",
     dureeMinutes: "",
     typeCours: "THEORIQUE",
@@ -654,8 +672,11 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
     if (open) {
       setForm({
         titre: cours.titre,
+        titreMg: cours.titreMg ?? "",
         description: cours.description ?? "",
+        descriptionMg: cours.descriptionMg ?? "",
         resume: cours.resume ?? "",
+        resumeMg: cours.resumeMg ?? "",
         ordre: String(cours.ordre),
         dureeMinutes: String(cours.dureeMinutes),
         typeCours: cours.typeCours,
@@ -682,8 +703,11 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
     try {
       await updateCours(cours.id, {
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         resume: form.resume.trim() || null,
+        resumeMg: form.resumeMg.trim() || undefined,
         ordre: Number(form.ordre),
         dureeMinutes: Number(form.dureeMinutes),
         typeCours: form.typeCours,
@@ -711,7 +735,7 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
           <DialogTitle>{t("Modifier le cours")}</DialogTitle>
           <DialogDescription>
             {t("Dans le module : ")}
-            <span className="font-medium text-foreground">{cours.titre}</span>
+            <span className="font-medium text-foreground">{t(cours.titre)}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -837,7 +861,7 @@ function DeleteCoursButton({ cours, onDeleted }: DeleteCoursButtonProps) {
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
-    if (!window.confirm(`Supprimer le cours « ${cours.titre} » ? Ses supports seront aussi supprimés.`)) {
+    if (!window.confirm(`${t("Supprimer le cours «")} ${t(cours.titre)} ${t("» ? Ses supports seront aussi supprimés.")}`)) {
       return;
     }
     setDeleting(true);
@@ -885,7 +909,9 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     ordre: "",
     accessLevel: "FREE",
   });
@@ -894,7 +920,9 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
     if (open) {
       setForm({
         titre: support.titre,
+        titreMg: support.titreMg ?? "",
         description: support.description ?? "",
+        descriptionMg: support.descriptionMg ?? "",
         ordre: String(support.ordre),
         accessLevel: support.accessLevel,
       });
@@ -915,7 +943,9 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
     try {
       await updateSupport(support.id, {
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         ordre: Number(form.ordre),
         accessLevel: form.accessLevel,
       });
@@ -940,7 +970,7 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
         <DialogHeader>
           <DialogTitle>{t("Modifier le support")}</DialogTitle>
           <DialogDescription>
-            {support.titre} — {t(TYPE_SUPPORT_CONFIG[support.type]?.label ?? support.type)}
+            {t(support.titre)} — {t(TYPE_SUPPORT_CONFIG[support.type]?.label ?? support.type)}
           </DialogDescription>
         </DialogHeader>
 
@@ -996,6 +1026,7 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
           </div>
+
         </div>
 
         <DialogFooter>
@@ -1027,7 +1058,7 @@ function DeleteSupportButton({ support, onDeleted }: DeleteSupportButtonProps) {
   const published = support.status === "PUBLIE";
 
   const handleDelete = async () => {
-    if (!window.confirm(`Supprimer le support « ${support.titre} » ?`)) {
+    if (!window.confirm(`${t("Supprimer le support «")} ${t(support.titre)} » ?`)) {
       return;
     }
     setDeleting(true);
@@ -1098,7 +1129,7 @@ function SupportCard({
       <div className="flex items-center gap-3 rounded-md border bg-muted/20 px-3 py-2">
         <span className={`shrink-0 ${cfg.color}`}>{cfg.icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{support.titre}</p>
+          <p className="text-sm font-medium truncate">{t(support.titre)}</p>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-xs text-muted-foreground">{t(cfg.label)}</span>
             {support.dureeSecondes && (
@@ -1250,7 +1281,7 @@ function ModuleCours({ module }: ModuleCoursProps) {
   if (error)
     return (
       <div className="flex items-center gap-2 py-3 text-sm text-destructive">
-        <AlertCircle className="h-4 w-4" /> {error}
+        <AlertCircle className="h-4 w-4" /> {t(error)}
       </div>
     );
 
@@ -1291,10 +1322,10 @@ function ModuleCours({ module }: ModuleCoursProps) {
                         {c.ordre}.
                       </span>
                       <span className="flex-1 min-w-0">
-                        <span className="text-sm font-medium truncate block">{c.titre}</span>
+                        <span className="text-sm font-medium truncate block">{t(c.titre)}</span>
                         {c.resume && (
                           <span className="text-xs text-muted-foreground truncate block">
-                            {c.resume}
+                            {t(c.resume)}
                           </span>
                         )}
                       </span>
@@ -1457,7 +1488,7 @@ function AdminCours() {
                 <SelectItem key={f.id} value={f.id}>
                   <span className="flex items-center gap-2">
                     <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="truncate">{f.titre}</span>
+                    <span className="truncate">{t(f.titre)}</span>
                     <Badge variant="secondary" className="text-xs shrink-0">
                       {f.volet === "FREELANCE" ? t("Freelance") : t("Business")}
                     </Badge>
@@ -1501,7 +1532,7 @@ function AdminCours() {
       {selectedFormationId && !loadingModules && errorModules && (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-destructive">
           <AlertCircle className="h-6 w-6" />
-          <p className="text-sm">{errorModules}</p>
+          <p className="text-sm">{t(errorModules)}</p>
         </div>
       )}
 
@@ -1532,7 +1563,7 @@ function AdminCours() {
                   <span className="text-xs tabular-nums text-muted-foreground w-6 text-right shrink-0">
                     {module.ordre}.
                   </span>
-                  <span className="font-medium text-left flex-1 truncate">{module.titre}</span>
+                  <span className="font-medium text-left flex-1 truncate">{t(module.titre)}</span>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <BookOpen className="h-3.5 w-3.5" />

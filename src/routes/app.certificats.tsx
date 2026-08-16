@@ -115,7 +115,7 @@ function Certificats() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
                   >
                     <div className="min-w-0">
-                      <div className="font-medium">{e.formationTitre}</div>
+                      <div className="font-medium">{t(e.formationTitre)}</div>
                       <div className="text-sm text-muted-foreground">
                         {t("Progression 100% — certificat disponible")}
                       </div>

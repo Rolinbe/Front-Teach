@@ -139,11 +139,11 @@ function Forum() {
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-semibold">{post.titre}</h3>
+                        <h3 className="truncate font-semibold">{t(post.titre)}</h3>
                         {post.modere && <Badge variant="secondary">{t("Modéré")}</Badge>}
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                        {post.contenu}
+                        {t(post.contenu)}
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                         <span className="font-medium text-foreground">

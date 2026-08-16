@@ -1,6 +1,6 @@
 // src/api/consignes.ts
 import { apiFetch } from "./fetch-client";
-import { translate, tr } from "@/lib/i18n";
+import { translate, tr, mg } from "@/lib/i18n";
 
 export class ConsignesApiError extends Error {
   constructor(
@@ -17,7 +17,9 @@ export type ConsigneType = "CONSIGNE" | "SESSION" | "RDV";
 export interface Consigne {
   id: string;
   titre: string;
+  titreMg?: string | null;
   description: string | null;
+  descriptionMg?: string | null;
   date: string;
   type: ConsigneType;
   mentorId: string;
@@ -56,12 +58,14 @@ export async function listConsignes(): Promise<Consigne[]> {
     );
   }
 
-  return (data?.data ?? data ?? []) as Consigne[];
+  return mg(data?.data ?? data ?? []) as Consigne[];
 }
 
 export interface CreateConsignePayload {
   titre: string;
+  titreMg?: string;
   description?: string | null;
+  descriptionMg?: string;
   date: string;
   type?: ConsigneType;
   apprenantId?: string | null;
@@ -95,7 +99,7 @@ export async function createConsigne(payload: CreateConsignePayload): Promise<Co
     );
   }
 
-  return (data?.data ?? data) as Consigne;
+  return mg(data?.data ?? data) as Consigne;
 }
 
 export async function deleteConsigne(id: string): Promise<void> {

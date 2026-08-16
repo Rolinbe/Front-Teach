@@ -51,8 +51,8 @@ export function DocumentPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{doc.titre}</DialogTitle>
-          {doc.description && <DialogDescription>{doc.description}</DialogDescription>}
+          <DialogTitle>{t(doc.titre)}</DialogTitle>
+          {doc.description && <DialogDescription>{t(doc.description)}</DialogDescription>}
         </DialogHeader>
 
         <div className="max-h-[70vh] overflow-auto">
@@ -60,9 +60,9 @@ export function DocumentPreviewDialog({
             <video src={doc.urlFichier} controls autoPlay className="w-full rounded-md bg-black" />
           )}
           {isAudio && <audio src={doc.urlFichier} controls className="w-full" />}
-          {isPdf && <PdfPreview supportId={doc.id} url={doc.urlFichier} titre={doc.titre} />}
+          {isPdf && <PdfPreview supportId={doc.id} url={doc.urlFichier} titre={t(doc.titre)} />}
           {isImage && (
-            <img src={doc.urlFichier} alt={doc.titre} className="w-full rounded-md border" />
+            <img src={doc.urlFichier} alt={t(doc.titre)} className="w-full rounded-md border" />
           )}
           {!previewable && (
             <div className="flex flex-col items-center gap-3 py-10 text-center">

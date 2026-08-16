@@ -427,12 +427,12 @@ function DashApprenant({ userName }: { userName: string }) {
                       <div className="truncate text-sm font-semibold">{f.coachNom}</div>
                       {f.formationTitre ? (
                         <div className="truncate text-xs text-muted-foreground">
-                          {f.formationTitre}
+                          {t(f.formationTitre)}
                         </div>
                       ) : null}
                     </div>
                   </div>
-                  <p className="mt-2 text-sm text-muted-foreground">{f.contenu}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{t(f.contenu)}</p>
                   <div className="mt-1 text-xs text-muted-foreground/70">
                     {formatDateTime(f.createdAt)}
                   </div>
@@ -460,9 +460,9 @@ function DashApprenant({ userName }: { userName: string }) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
-                      <Badge variant={voletBadge[c.volet] ?? "secondary"}>{c.volet}</Badge>
+                      <Badge variant={voletBadge[c.volet] ?? "secondary"}>{t(c.volet)}</Badge>
                       {c.nouveau ? <Badge variant="teal">{t("Nouveau")}</Badge> : null}
-                      <span className="truncate font-semibold">{c.titre}</span>
+                      <span className="truncate font-semibold">{t(c.titre)}</span>
                     </div>
                     <Button asChild size="sm" variant="outline">
                       <Link to="/app/formations/$id" params={{ id: c.id }}>
@@ -475,7 +475,7 @@ function DashApprenant({ userName }: { userName: string }) {
                     <span className="text-xs font-bold text-muted-foreground">{c.progress}%</span>
                   </div>
                   {c.mentor ? (
-                    <div className="mt-1.5 text-xs text-muted-foreground">Mentor : {c.mentor}</div>
+                    <div className="mt-1.5 text-xs text-muted-foreground">{t("Mentor")} : {c.mentor}</div>
                   ) : null}
                 </div>
               ))}
@@ -504,13 +504,13 @@ function DashApprenant({ userName }: { userName: string }) {
                 </div>
               ) : consignesLoaded && nextConsigne ? (
                 <>
-                  <div className="font-semibold">{nextConsigne.titre}</div>
+                  <div className="font-semibold">{t(nextConsigne.titre)}</div>
                   <div className="mt-0.5 text-sm text-muted-foreground">
                     {formatDateTime(nextConsigne.date)}
                   </div>
                   {nextConsigne.mentorNom ? (
                     <div className="mt-1 text-xs text-muted-foreground">
-                      Par {nextConsigne.mentorNom}
+                      {t("Par")} {nextConsigne.mentorNom}
                     </div>
                   ) : null}
                 </>
@@ -518,12 +518,12 @@ function DashApprenant({ userName }: { userName: string }) {
                 <div className="text-sm text-muted-foreground">{t("Aucun événement à venir.")}</div>
               ) : (
                 <>
-                  <div className="font-semibold">{prochain.titre}</div>
+                  <div className="font-semibold">{t(prochain.titre)}</div>
                   <div className="mt-0.5 text-sm text-muted-foreground">
                     {formatDateTime(prochain.date)}
                   </div>
                   {prochain.mentor ? (
-                    <div className="mt-1 text-xs text-muted-foreground">Par {prochain.mentor}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">{t("Par")} {prochain.mentor}</div>
                   ) : null}
                 </>
               )}
@@ -550,9 +550,9 @@ function DashApprenant({ userName }: { userName: string }) {
                       key={n.id}
                       className="rounded-lg px-2 py-2 transition-colors hover:bg-muted/50"
                     >
-                      <div className="truncate text-sm font-medium">{n.titre}</div>
+                      <div className="truncate text-sm font-medium">{t(n.titre)}</div>
                       <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                        {n.message}
+                        {t(n.message)}
                       </div>
                     </div>
                   ))}
@@ -725,7 +725,7 @@ function DashMentor() {
                           {a.prenom} {a.nom}
                         </div>
                         <div className="truncate text-xs text-muted-foreground">
-                          {a.volet ?? "—"} · niveau {a.niveauGlobal}
+                          {a.volet ?? "—"} · {t("niveau")} {a.niveauGlobal}
                         </div>
                       </div>
                     </div>
@@ -783,11 +783,11 @@ function DashMentor() {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={voletBadge[f.volet] ?? "secondary"}>{f.volet}</Badge>
-                    <Badge variant="secondary">{f.niveau}</Badge>
+                    <Badge variant={voletBadge[f.volet] ?? "secondary"}>{t(f.volet)}</Badge>
+                    <Badge variant="secondary">{t(f.niveau)}</Badge>
                   </div>
-                  <div className="mt-1 truncate font-semibold">{f.titre}</div>
-                  <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
+                  <div className="mt-1 truncate font-semibold">{t(f.titre)}</div>
+                  <div className="text-xs text-muted-foreground">{f.totalInscrits} {t("inscrit(s)")}</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formations/$id" params={{ id: f.id }}>
@@ -900,7 +900,7 @@ function DashFormateur() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="mois" tickLine={false} axisLine={false} />
+                <XAxis dataKey="mois" tickLine={false} axisLine={false} tickFormatter={(v: string) => translate(v)} />
                 <YAxis tickLine={false} axisLine={false} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Area
@@ -925,7 +925,7 @@ function DashFormateur() {
                 <span className="text-sm font-semibold text-muted-foreground">{t("Meilleure note")}</span>
               </div>
               <div className="mt-3 line-clamp-2 text-lg font-extrabold tracking-tight">
-                {top.titre}
+                {t(top.titre)}
               </div>
               <div className="mt-1 flex items-baseline gap-1">
                 <span className="text-3xl font-extrabold">
@@ -946,7 +946,7 @@ function DashFormateur() {
                   {t("Palier")}
                 </div>
                 <Badge variant="teal" className="mt-1.5">
-                  {top.niveau}
+                  {t(top.niveau)}
                 </Badge>
               </div>
             </>
@@ -958,7 +958,7 @@ function DashFormateur() {
         </FxChartCard>
       </div>
 
-      <FxChartCard title={t("Mes formations")} subtitle={`${myFormations?.length ?? "…"} formation(s)`}>
+      <FxChartCard title={t("Mes formations")} subtitle={`${myFormations?.length ?? "…"} ${t("formation(s)")}`}>
         {myFormations === null ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement…")}
@@ -973,17 +973,17 @@ function DashFormateur() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={voletBadge[voletLabel(f.volet)] ?? "secondary"}>
-                      {voletLabel(f.volet)}
+                      {t(voletLabel(f.volet))}
                     </Badge>
-                    <Badge variant="secondary">{f.niveau}</Badge>
+                    <Badge variant="secondary">{t(f.niveau)}</Badge>
                     {f.noteMoyenne != null ? (
                       <Badge variant="amber">
                         <Star className="h-3 w-3" /> {f.noteMoyenne.toFixed(1)}
                       </Badge>
                     ) : null}
                   </div>
-                  <div className="mt-1 truncate font-semibold">{f.titre}</div>
-                  <div className="text-xs text-muted-foreground">{f.totalInscrits} inscrit(s)</div>
+                  <div className="mt-1 truncate font-semibold">{t(f.titre)}</div>
+                  <div className="text-xs text-muted-foreground">{f.totalInscrits} {t("inscrit(s)")}</div>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/app/formateur/formations">{t("Gérer")}</Link>
@@ -1103,7 +1103,7 @@ function DashAdmin() {
           icon={Users}
           tone="blue"
           trend={stats ? undefined : 12}
-          hint={stats ? `+${stats.newThisMonth} nouveaux ce mois` : t("vs le mois dernier")}
+          hint={stats ? `+${stats.newThisMonth} ${t("nouveaux ce mois")}` : t("vs le mois dernier")}
         />
         <KpiCard
           label={t("Formations")}
@@ -1123,7 +1123,7 @@ function DashAdmin() {
           value={pending ? String(pending.total) : String(enAttente)}
           icon={CreditCard}
           tone="amber"
-          hint={pending ? `${formatFCFA(pending.totalAmount)} à confirmer` : undefined}
+          hint={pending ? `${formatFCFA(pending.totalAmount)} ${t("à confirmer")}` : undefined}
         />
       </div>
 
@@ -1166,7 +1166,7 @@ function DashAdmin() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="mois" tickLine={false} axisLine={false} />
+                <XAxis dataKey="mois" tickLine={false} axisLine={false} tickFormatter={(v: string) => translate(v)} />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
@@ -1277,7 +1277,7 @@ function DashAdmin() {
                           <span className="text-muted-foreground">{t("En attente")}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-medium">{row.formation}</td>
+                      <td className="px-4 py-3 font-medium">{t(row.formation)}</td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">
                         {formatFCFA(row.montant)}
                       </td>
@@ -1308,9 +1308,9 @@ function DashAdmin() {
                     <Bell className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">{n.titre}</div>
+                    <div className="truncate text-sm font-medium">{t(n.titre)}</div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                      {n.message}
+                      {t(n.message)}
                     </div>
                   </div>
                 </div>

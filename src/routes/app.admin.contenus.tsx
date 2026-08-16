@@ -215,7 +215,7 @@ function DocumentsAdmin() {
                 <SelectContent>
                   {formations.map((f) => (
                     <SelectItem key={f.id} value={f.id}>
-                      {f.titre}
+                      {t(f.titre)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -241,7 +241,7 @@ function DocumentsAdmin() {
         </div>
       ) : error ? (
         <div className="flex items-center gap-2 py-8 text-destructive">
-          <AlertCircle className="h-5 w-5" /> {error}
+          <AlertCircle className="h-5 w-5" /> {t(error)}
         </div>
       ) : documents.length === 0 ? (
         <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
@@ -269,11 +269,11 @@ function DocumentsAdmin() {
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{doc.titre}</p>
+                      <p className="truncate text-sm font-medium">{t(doc.titre)}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {doc.contexte?.formation?.titre ?? t("Formation inconnue")}
-                        {doc.contexte?.module?.titre ? ` · ${doc.contexte.module.titre}` : ""}
-                        {doc.contexte?.cours?.titre ? ` · ${doc.contexte.cours.titre}` : ""}
+                        {t(doc.contexte?.formation?.titre ?? t("Formation inconnue"))}
+                        {doc.contexte?.module?.titre ? ` · ${t(doc.contexte.module.titre)}` : ""}
+                        {doc.contexte?.cours?.titre ? ` · ${t(doc.contexte.cours.titre)}` : ""}
                       </p>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{t(typeLabel(doc.type))}</span>

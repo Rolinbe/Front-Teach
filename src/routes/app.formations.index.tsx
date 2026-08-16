@@ -136,12 +136,12 @@ function FormationsList() {
             <CardContent className="flex flex-1 flex-col space-y-3 p-5">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{String(f.volet)}</Badge>
-                <Badge variant="outline">{String(f.niveau)}</Badge>
+                <Badge variant="outline">{t(String(f.niveau))}</Badge>
               </div>
               <Link to="/app/formations/$id" params={{ id: f.id }} className="block">
-                <h3 className="font-semibold leading-snug">{f.titre}</h3>
+                <h3 className="font-semibold leading-snug">{t(f.titre)}</h3>
               </Link>
-              <p className="line-clamp-2 text-sm text-muted-foreground">{f.description}</p>
+              <p className="line-clamp-2 text-sm text-muted-foreground">{t(f.description)}</p>
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {f.nombreModules ?? "—"} modules</span>
                 <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {f.dureeEstimee ?? "—"} min</span>

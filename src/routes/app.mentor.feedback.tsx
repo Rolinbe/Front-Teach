@@ -71,9 +71,9 @@ function FeedbackPage() {
                       >
                         {f.apprenantNom}
                       </Link>
-                      {f.formationTitre && <Badge variant="secondary">{f.formationTitre}</Badge>}
+                      {f.formationTitre && <Badge variant="secondary">{t(f.formationTitre)}</Badge>}
                     </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{f.contenu}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{t(f.contenu)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {formatDateTime(f.createdAt)}
                     </p>

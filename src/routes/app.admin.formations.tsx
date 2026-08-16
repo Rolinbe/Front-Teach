@@ -93,7 +93,9 @@ type Niveau = "DEBUTANT" | "INTERMEDIAIRE" | "AVANCE";
 interface Formation {
   id: string;
   titre: string;
+  titreMg?: string | null;
   description: string;
+  descriptionMg?: string | null;
   objectifs: string[];
   volet: Volet;
   niveau: Niveau;
@@ -387,7 +389,9 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     ordre: "",
     duree: "",
     estGratuit: false,
@@ -396,7 +400,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
 
   const reset = () => {
     setImage(null);
-    setForm({ titre: "", description: "", ordre: "", duree: "", estGratuit: false, validationHumaine: false });
+    setForm({ titre: "", titreMg: "", description: "", descriptionMg: "", ordre: "", duree: "", estGratuit: false, validationHumaine: false });
   };
 
   const handleSubmit = async () => {
@@ -414,7 +418,9 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
       await createModule({
         formationId,
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim() || null,
+        descriptionMg: form.descriptionMg.trim() || undefined,
         ordre: Number(form.ordre),
         duree: Number(form.duree),
         image: uploaded.url,
@@ -450,7 +456,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
           <DialogTitle>{t("Nouveau module")}</DialogTitle>
           <DialogDescription>
             {t("Dans la formation : ")}
-            <span className="font-medium text-foreground">{formationTitre}</span>
+            <span className="font-medium text-foreground">{t(formationTitre)}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -458,7 +464,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
           <div className="space-y-1.5">
             <Label>{t("Titre")} <span className="text-destructive">*</span></Label>
             <Input
-              placeholder={t("Ex. : Les bases du freelancing")}
+              placeholder={t("Ex. : Créer son activité freelance")}
               value={form.titre}
               onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
             />
@@ -572,7 +578,9 @@ function EditFormationDialog({ formation, open, onOpenChange, onSaved }: EditFor
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     titre: "",
+    titreMg: "",
     description: "",
+    descriptionMg: "",
     objectifs: "",
     volet: "FREELANCE" as Volet,
     niveau: "DEBUTANT" as Niveau,
@@ -583,7 +591,9 @@ function EditFormationDialog({ formation, open, onOpenChange, onSaved }: EditFor
     if (open) {
       setForm({
         titre: formation.titre,
+        titreMg: formation.titreMg ?? "",
         description: formation.description,
+        descriptionMg: formation.descriptionMg ?? "",
         objectifs: (formation.objectifs ?? []).join("\n"),
         volet: formation.volet,
         niveau: formation.niveau,
@@ -615,7 +625,9 @@ function EditFormationDialog({ formation, open, onOpenChange, onSaved }: EditFor
     try {
       await updateFormation(formation.id, {
         titre: form.titre.trim(),
+        titreMg: form.titreMg.trim() || undefined,
         description: form.description.trim(),
+        descriptionMg: form.descriptionMg.trim() || undefined,
         objectifs,
         volet: form.volet,
         niveau: form.niveau,
@@ -825,7 +837,7 @@ function WorkflowDropdown({ formation, onAction }: WorkflowDropdownProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuLabel className="text-xs text-muted-foreground font-normal truncate">
-          {formation.titre}
+          {t(formation.titre)}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
@@ -1018,7 +1030,7 @@ function AdminFormations() {
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3 text-destructive">
               <AlertCircle className="h-6 w-6" />
-              <p className="text-sm">{error}</p>
+              <p className="text-sm">{t(error)}</p>
               <Button variant="outline" size="sm" onClick={refetch}>
                 {t("Réessayer")}
               </Button>
@@ -1047,7 +1059,7 @@ function AdminFormations() {
                 {formations.map((f) => (
                   <TableRow key={f.id}>
                     <TableCell className="font-medium">
-                      <span className="line-clamp-2 leading-snug">{f.titre}</span>
+                      <span className="line-clamp-2 leading-snug">{t(f.titre)}</span>
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="text-xs">

@@ -76,7 +76,7 @@ export function PdfPreview({
           <img
             key={page}
             src={pdfPageUrl(url, page)}
-            alt={`${titre} — ${t("page")} ${page}`}
+            alt={`${t(titre)} — ${t("page")} ${page}`}
             onError={() => {
               if (page <= 1) {
                 setBroken(true);

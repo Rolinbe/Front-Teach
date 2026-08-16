@@ -143,7 +143,7 @@ function ApprenantDetail() {
             {apprenant.progressions.map((p) => (
               <div key={p.formationId} className="space-y-2 rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{p.formationTitre}</span>
+                  <span className="text-sm font-medium">{t(p.formationTitre)}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant="outline">{t(NIVEAUX[p.niveau] ?? p.niveau)}</Badge>
                     {p.validationMentor ? (
@@ -223,11 +223,11 @@ function ApprenantDetail() {
             {apprenant.consignes.map((c) => (
               <div key={c.id} className="rounded-md border p-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium">{c.titre}</span>
+                  <span className="font-medium">{t(c.titre)}</span>
                   <span className="text-xs text-muted-foreground">{formatDate(c.date)}</span>
                 </div>
                 {c.description && (
-                  <p className="mt-1 text-xs text-muted-foreground">{c.description}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t(c.description)}</p>
                 )}
               </div>
             ))}
@@ -248,10 +248,10 @@ function ApprenantDetail() {
               <div key={f.id} className="rounded-md border p-3 text-sm">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">
-                    {f.formationTitre ?? t("Retour global")} · {formatDate(f.createdAt)}
+                    {f.formationTitre ? t(f.formationTitre) : t("Retour global")} · {formatDate(f.createdAt)}
                   </span>
                 </div>
-                <p>{f.contenu}</p>
+                <p>{t(f.contenu)}</p>
               </div>
             ))}
             <div className="space-y-2">
@@ -269,7 +269,7 @@ function ApprenantDetail() {
                   <SelectContent>
                     {apprenant.progressions.map((p) => (
                       <SelectItem key={p.formationId} value={p.formationId}>
-                        {p.formationTitre}
+                        {t(p.formationTitre)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -297,9 +297,9 @@ function ApprenantDetail() {
               {apprenant.quizs.map((q) => (
                 <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">{q.quizTitre}</div>
+                    <div className="truncate text-sm font-medium">{t(q.quizTitre)}</div>
                     <div className="text-xs text-muted-foreground">
-                      {q.formationTitre ?? "—"} · {formatDate(q.date)} · Tentative{" "}
+                      {q.formationTitre ? t(q.formationTitre) : "—"} · {formatDate(q.date)} · Tentative{" "}
                       {q.nbTentative}
                     </div>
                   </div>

@@ -146,7 +146,7 @@ function Portfolio() {
   }
 
   async function handleDelete(p: PortfolioProject) {
-    if (!window.confirm(`Supprimer le projet « ${p.titre} » ?`)) return;
+    if (!window.confirm(`${t("Supprimer le projet «")} ${t(p.titre)} » ?`)) return;
     try {
       await deleteProject(p.id);
       toast.success(t("Projet supprimé."));
@@ -201,7 +201,7 @@ function Portfolio() {
                     <Card key={p.id} className="flex flex-col">
                       <CardContent className="flex flex-1 flex-col gap-2 p-5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-semibold leading-snug">{p.titre}</h3>
+                          <h3 className="font-semibold leading-snug">{t(p.titre)}</h3>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -218,7 +218,7 @@ function Portfolio() {
                         </div>
                         {p.description ? (
                           <p className="line-clamp-3 text-sm text-muted-foreground">
-                            {p.description}
+                            {t(p.description)}
                           </p>
                         ) : null}
                         {p.tags?.length ? (
@@ -283,10 +283,10 @@ function Portfolio() {
                   {publicProjects.map((p) => (
                     <Card key={p.id} className="bg-muted/30">
                       <CardContent className="flex flex-col gap-2 p-5">
-                        <h3 className="font-semibold leading-snug">{p.titre}</h3>
+                        <h3 className="font-semibold leading-snug">{t(p.titre)}</h3>
                         {p.description ? (
                           <p className="line-clamp-3 text-sm text-muted-foreground">
-                            {p.description}
+                            {t(p.description)}
                           </p>
                         ) : null}
                         <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">

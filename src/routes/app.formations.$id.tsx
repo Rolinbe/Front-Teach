@@ -162,12 +162,13 @@ function VideoPreviewDialog({
   onOpenChange: (open: boolean) => void;
   support: Support;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{support.titre}</DialogTitle>
-          {support.description && <DialogDescription>{support.description}</DialogDescription>}
+          <DialogTitle>{t(support.titre)}</DialogTitle>
+          {support.description && <DialogDescription>{t(support.description)}</DialogDescription>}
         </DialogHeader>
         <video src={support.urlFichier} controls autoPlay className="w-full rounded-md bg-black" />
       </DialogContent>
@@ -335,7 +336,7 @@ function SupportRow({
       <div className="flex items-center gap-3 rounded-md border bg-muted/20 px-3 py-2">
         <span className={`shrink-0 ${cfg.color}`}>{cfg.icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{support.titre}</p>
+          <p className="text-sm font-medium truncate">{t(support.titre)}</p>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-xs text-muted-foreground">{cfg.label}</span>
             {support.dureeSecondes && (
@@ -420,8 +421,8 @@ function CoursRow({
           <PlayCircle className="h-4 w-4 text-primary shrink-0" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{cours.titre}</p>
-          {cours.resume && <p className="text-xs text-muted-foreground truncate">{cours.resume}</p>}
+          <p className="text-sm font-medium truncate">{t(cours.titre)}</p>
+          {cours.resume && <p className="text-xs text-muted-foreground truncate">{t(cours.resume)}</p>}
         </div>
         <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
           <Clock className="h-3 w-3" />
@@ -653,7 +654,7 @@ function FormationDetail() {
                     <AccordionTrigger className="px-3">
                       <div className="flex flex-1 items-center justify-between gap-3 pr-3">
                         <span className="font-medium">
-                          Module {i + 1} — {module.titre}
+                          Module {i + 1} — {t(module.titre)}
                         </span>
                         <span className="text-xs text-muted-foreground">{cours.length} cours</span>
                       </div>

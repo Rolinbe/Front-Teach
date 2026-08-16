@@ -290,7 +290,7 @@ function SupportReader({
         key={support.id}
         supportId={support.id}
         url={support.urlFichier}
-        titre={support.titre}
+        titre={t(support.titre)}
       />
     );
   }
@@ -335,7 +335,7 @@ function SupportReader({
   }
 
   if (type === "IMAGE") {
-    return <img src={url} alt={support.titre} className="w-full rounded-lg border" />;
+    return <img src={url} alt={t(support.titre)} className="w-full rounded-lg border" />;
   }
 
   // SLIDES, PPT, PPTX, EXERCICE_PRATIQUE, autre → pas d'affichage inline possible
@@ -578,7 +578,7 @@ function ModulePage() {
                           <div className="flex items-center justify-between gap-2">
                             <p className="flex items-center gap-2 text-sm font-medium">
                               {iconForSupportType(support.type)}
-                              {support.titre}
+                              {t(support.titre)}
                             </p>
                             <OfflineDownloadButton
                               support={support}
@@ -601,12 +601,12 @@ function ModulePage() {
                   <div className="border-t pt-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-lg font-semibold">{active.titre}</h2>
+                        <h2 className="text-lg font-semibold">{t(active.titre)}</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {t("Durée :")} {active.dureeMinutes} min
                         </p>
                         {active.description && (
-                          <p className="mt-2 text-sm text-muted-foreground">{active.description}</p>
+                          <p className="mt-2 text-sm text-muted-foreground">{t(active.description)}</p>
                         )}
                       </div>
                       {active.lu && (
@@ -642,7 +642,7 @@ function ModulePage() {
                           ) : (
                             iconForSupportType(support?.type)
                           )}
-                          <span className="flex-1 truncate">{c.titre}</span>
+                          <span className="flex-1 truncate">{t(c.titre)}</span>
                           {c.lu ? (
                             <Badge variant="secondary" className="gap-1">
                               <Check className="h-3 w-3" /> {t("Lu")}
@@ -678,7 +678,7 @@ function ModulePage() {
                   to="/app/formations/$id/modules/$moduleId"
                   params={{ id, moduleId: nextModule.id }}
                 >
-                  {t("Module suivant :")} {nextModule.titre}
+                  {t("Module suivant :")} {t(nextModule.titre)}
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>

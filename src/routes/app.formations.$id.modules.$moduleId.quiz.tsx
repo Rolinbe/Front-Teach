@@ -131,7 +131,7 @@ function QuizRunner({
     <Card>
       <CardContent className="space-y-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{quiz.titre}</h2>
+            <h2 className="text-lg font-semibold">{t(quiz.titre)}</h2>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <HelpCircle className="h-3.5 w-3.5" /> {answeredCount}/{quiz.questions.length}{" "}
@@ -150,7 +150,7 @@ function QuizRunner({
             <div className="flex items-start justify-between gap-3">
               <p className="font-medium">
                 <span className="mr-1 text-muted-foreground">{index + 1}.</span>
-                {q.question}
+                {t(q.question)}
               </p>
               <Badge variant="outline" className="shrink-0">
                 {q.points} pt{q.points > 1 ? "s" : ""}
@@ -201,7 +201,7 @@ function QuizResult({
       <CardContent className="space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">{quiz.titre}</h2>
+          <h2 className="text-lg font-semibold">{t(quiz.titre)}</h2>
             <p className="text-sm text-muted-foreground">
               Tentative n°{result.nbTentative} · Seuil de réussite : {result.seuilReussite}%
             </p>
@@ -264,7 +264,7 @@ function QuizResult({
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
                     <span className="mr-1 text-muted-foreground">{index + 1}.</span>
-                    {c.question}
+                    {t(c.question)}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {t("Ta réponse :")}{" "}
@@ -458,7 +458,7 @@ function QuizPage() {
                   <CardContent className="space-y-3 p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="font-semibold">{q.titre}</h2>
+                        <h2 className="font-semibold">{t(q.titre)}</h2>
                         <p className="mt-0.5 text-sm text-muted-foreground">
                           {q.questions.length} question{q.questions.length > 1 ? "s" : ""} ·{" "}
                           {q.dureeMinute} min · Réussite ≥ {q.seuilReussite}%
