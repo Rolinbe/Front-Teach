@@ -106,7 +106,7 @@ function AdminAudit() {
               placeholder={t("Ex : LOGIN, QUIZ_PASS, PORTFOLIO_CREATE")}
               value={action}
               onChange={(e) => setAction(e.target.value)}
-              className="w-64"
+              className="w-full sm:w-64"
             />
           </div>
           <div className="space-y-1.5">
@@ -115,7 +115,7 @@ function AdminAudit() {
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="w-40"
+              className="w-full sm:w-40"
             />
           </div>
           <div className="space-y-1.5">
@@ -124,7 +124,7 @@ function AdminAudit() {
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="w-40"
+              className="w-full sm:w-40"
             />
           </div>
           <Button variant="outline" onClick={load} className="gap-1.5">

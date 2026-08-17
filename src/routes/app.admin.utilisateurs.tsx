@@ -406,7 +406,7 @@ function AdminUsers() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -425,7 +425,7 @@ function AdminUsers() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -443,7 +443,7 @@ function AdminUsers() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -475,7 +475,8 @@ function AdminUsers() {
               <p className="text-sm">{t("Aucun utilisateur trouvé.")}</p>
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">
+              <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("Utilisateur")}</TableHead>
@@ -596,6 +597,7 @@ function AdminUsers() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
 
           {!loading && !error && totalPages > 1 && (

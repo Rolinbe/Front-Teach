@@ -252,7 +252,7 @@ function CoursDialog({ moduleId, initial, onDone }: CoursDialogProps) {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label>
                 {t("Ordre")} <span className="text-destructive">*</span>
@@ -453,7 +453,7 @@ function SupportDialog({ coursId, nextOrdre, onDone }: SupportDialogProps) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>
                 {t("Titre")} <span className="text-destructive">*</span>
@@ -636,7 +636,7 @@ function SupportsDialog({ cours, onChanged }: SupportsDialogProps) {
             <p className="text-xs">{t("Ajoutez une vidéo, un PDF ou un texte à ce cours.")}</p>
           </div>
         ) : supports ? (
-          <div className="max-h-72 overflow-y-auto rounded-lg border">
+          <div className="max-h-72 overflow-x-auto overflow-y-auto rounded-lg border">
             <Table>
               <TableHeader>
                 <TableRow>

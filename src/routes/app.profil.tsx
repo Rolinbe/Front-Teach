@@ -327,7 +327,7 @@ function Profil() {
               </div>
 
               {/* Tuiles de stats */}
-              <div className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="relative mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
                 <HeroStat
                   icon={Calendar}
                   label={t("Inscrit le")}

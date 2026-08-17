@@ -161,7 +161,7 @@ function DocumentsAdmin() {
               applyFilters();
             }}
           >
-            <div className="space-y-1.5 min-w-[220px] flex-1">
+            <div className="space-y-1.5 w-full min-w-0 flex-1 sm:min-w-[220px]">
               <Label>{t("Rechercher")}</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -177,7 +177,7 @@ function DocumentsAdmin() {
             <div className="space-y-1.5">
               <Label>{t("Type")}</Label>
               <Select value={type} onValueChange={(v) => setType(v || "")}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder={t("Tous les types")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,7 +193,7 @@ function DocumentsAdmin() {
             <div className="space-y-1.5">
               <Label>{t("Statut")}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v || "")}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger className="w-full sm:w-36">
                   <SelectValue placeholder={t("Tous")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -209,7 +209,7 @@ function DocumentsAdmin() {
             <div className="space-y-1.5">
               <Label>{t("Formation")}</Label>
               <Select value={formationId} onValueChange={(v) => setFormationId(v || "")}>
-                <SelectTrigger className="w-56">
+                <SelectTrigger className="w-full sm:w-56">
                   <SelectValue placeholder={t("Toutes les formations")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -263,7 +263,7 @@ function DocumentsAdmin() {
                   doc.type === "PDF" ||
                   doc.type === "IMAGE";
                 return (
-                  <li key={doc.id} className="flex items-center gap-4 p-4">
+                  <li key={doc.id} className="flex flex-wrap items-center gap-4 p-4">
                     <span className={`shrink-0 ${TYPE_COLORS[doc.type] ?? "text-slate-600"}`}>
                       {typeIcon(doc.type, "h-5 w-5")}
                     </span>

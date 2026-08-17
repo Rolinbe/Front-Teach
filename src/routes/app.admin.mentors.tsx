@@ -159,7 +159,7 @@ function AdminMentors() {
                 />
               </div>
               <Select value={mentorFilter} onValueChange={setMentorFilter}>
-                <SelectTrigger className="w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,7 +183,8 @@ function AdminMentors() {
                   <p className="text-sm">{t("Aucun apprenant trouvé.")}</p>
                 </div>
               ) : (
-                <Table>
+                <div className="overflow-x-auto">
+                  <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t("Apprenant")}</TableHead>
@@ -232,7 +233,7 @@ function AdminMentors() {
                               onValueChange={(v) => void handleAssign(a.id, v)}
                               disabled={isSelf || saving === a.id}
                             >
-                              <SelectTrigger className="ml-auto w-[190px]">
+                              <SelectTrigger className="ml-auto w-full sm:w-[190px]">
                                 <SelectValue placeholder={t("Choisir…")} />
                               </SelectTrigger>
                               <SelectContent>
@@ -250,6 +251,7 @@ function AdminMentors() {
                     })}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>

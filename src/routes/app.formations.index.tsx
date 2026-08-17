@@ -108,7 +108,7 @@ function FormationsList() {
             className="max-w-xs"
           />
           <Select value={volet} onValueChange={setVolet}>
-            <SelectTrigger className="w-[160px]"><SelectValue placeholder={t("Volet")} /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder={t("Volet")} /></SelectTrigger>
             <SelectContent>
               <SelectItem value="tous">{t("Tous les volets")}</SelectItem>
               <SelectItem value="FREELANCE">{t("Freelance")}</SelectItem>
@@ -116,7 +116,7 @@ function FormationsList() {
             </SelectContent>
           </Select>
           <Select value={niveau} onValueChange={setNiveau}>
-            <SelectTrigger className="w-[160px]"><SelectValue placeholder={t("Niveau")} /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder={t("Niveau")} /></SelectTrigger>
             <SelectContent>
               <SelectItem value="tous">{t("Tous niveaux")}</SelectItem>
               <SelectItem value="DEBUTANT">{t("Débutant")}</SelectItem>

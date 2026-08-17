@@ -262,7 +262,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
           ))}
           {cells.map((day, i) => {
             if (day === null) {
-              return <div key={`blank-${i}`} className="min-h-16 rounded-md" />;
+              return <div key={`blank-${i}`} className="min-h-12 rounded-md sm:min-h-16" />;
             }
             const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
             const events = eventsByDay[key] ?? [];
@@ -273,7 +273,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
                 key={key}
                 type="button"
                 onClick={() => setSelected(key)}
-                className={`flex min-h-16 flex-col items-center gap-1 rounded-md border p-1 text-sm transition-colors ${
+                className={`flex min-h-12 flex-col items-center gap-1 rounded-md border p-1 text-sm transition-colors sm:min-h-16 ${
                   isSelected
                     ? "border-primary bg-primary/10"
                     : isToday

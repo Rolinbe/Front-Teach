@@ -144,7 +144,7 @@ export function CreateQuizDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="quiz-duree">{t("Durée (minutes)")}</Label>
               <Input
@@ -204,7 +204,7 @@ export function CreateQuizDialog({
                   placeholder={t("Intitulé de la question")}
                 />
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label className="text-xs">{t("Type")}</Label>
                     <Select

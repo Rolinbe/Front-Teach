@@ -263,7 +263,7 @@ function ApprenantDetail() {
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Select value={formationId} onValueChange={setFormationId}>
-                  <SelectTrigger className="w-[220px]">
+                  <SelectTrigger className="w-full sm:w-[220px]">
                     <SelectValue placeholder={t("Formation (optionnel)")} />
                   </SelectTrigger>
                   <SelectContent>

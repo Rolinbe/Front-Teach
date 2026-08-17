@@ -251,7 +251,7 @@ function FormationDialog({ initial, onDone, open, onOpenChange }: FormationFormP
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>{t("Volet")}</Label>
               <Select
@@ -486,7 +486,7 @@ function CreateModuleDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>
                 {t("Ordre")} <span className="text-destructive">*</span>

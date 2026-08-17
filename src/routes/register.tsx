@@ -315,7 +315,7 @@ function Register() {
           </p>
 
           <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
-            <div className="field grid grid-cols-2 gap-3">
+            <div className="field grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="prenom">{t("Prénom")}</Label>
                 <Input
@@ -365,7 +365,7 @@ function Register() {
               />
             </div>
 
-            <div className="field grid grid-cols-2 gap-3">
+            <div className="field grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="telephone">{t("Téléphone")}</Label>
                 <Input

@@ -261,7 +261,8 @@ function AdminPaiements() {
               <p className="text-sm">{t("Aucun paiement en attente.")}</p>
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">
+              <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("Formation")}</TableHead>
@@ -350,6 +351,7 @@ function AdminPaiements() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
 
           {!loading && !error && totalPages > 1 && (

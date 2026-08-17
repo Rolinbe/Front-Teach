@@ -305,7 +305,7 @@ function CreateFormationDialog({ onCreated }: CreateFormationDialogProps) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>{t("Volet")}</Label>
               <Select value={form.volet} onValueChange={(v) => setForm((f) => ({ ...f, volet: v as Volet }))}>
@@ -470,7 +470,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>{t("Ordre")} <span className="text-destructive">*</span></Label>
               <Input type="number" min={1} placeholder="1" value={form.ordre}
@@ -665,7 +665,7 @@ function EditFormationDialog({ formation, open, onOpenChange, onSaved }: EditFor
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>{t("Volet")}</Label>
               <Select value={form.volet} onValueChange={(v) => setForm((f) => ({ ...f, volet: v as Volet }))}>
@@ -942,7 +942,7 @@ function AdminFormations() {
       {/* ── Filtres ── */}
       <div className="mb-4 flex flex-wrap gap-3 items-center">
         {/* Search */}
-        <div className="relative flex-1 min-w-50 max-w-xs">
+        <div className="relative flex-1 min-w-0 w-full sm:min-w-50 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-8 h-9"
@@ -954,7 +954,7 @@ function AdminFormations() {
 
         {/* Volet */}
         <Select value={filters.volet} onValueChange={(v) => setFilter("volet", v)}>
-          <SelectTrigger className="h-9 w-36">
+          <SelectTrigger className="h-9 w-full sm:w-36">
             <SelectValue placeholder={t("Volet")} />
           </SelectTrigger>
           <SelectContent>
@@ -966,7 +966,7 @@ function AdminFormations() {
 
         {/* Niveau */}
         <Select value={filters.niveau} onValueChange={(v) => setFilter("niveau", v)}>
-          <SelectTrigger className="h-9 w-40">
+          <SelectTrigger className="h-9 w-full sm:w-40">
             <SelectValue placeholder={t("Niveau")} />
           </SelectTrigger>
           <SelectContent>
@@ -979,7 +979,7 @@ function AdminFormations() {
 
         {/* Statut */}
         <Select value={filters.statut} onValueChange={(v) => setFilter("statut", v)}>
-          <SelectTrigger className="h-9 w-40">
+          <SelectTrigger className="h-9 w-full sm:w-40">
             <SelectValue placeholder={t("Statut")} />
           </SelectTrigger>
           <SelectContent>
@@ -995,7 +995,7 @@ function AdminFormations() {
 
         {/* Tri */}
         <Select value={filters.sortBy} onValueChange={(v) => setFilter("sortBy", v)}>
-          <SelectTrigger className="h-9 w-44">
+          <SelectTrigger className="h-9 w-full sm:w-44">
             <SelectValue placeholder={t("Trier par")} />
           </SelectTrigger>
           <SelectContent>
@@ -1009,7 +1009,7 @@ function AdminFormations() {
 
         {/* Ordre */}
         <Select value={filters.sortOrder} onValueChange={(v) => setFilter("sortOrder", v as "asc" | "desc")}>
-          <SelectTrigger className="h-9 w-28">
+          <SelectTrigger className="h-9 w-full sm:w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -1041,7 +1041,8 @@ function AdminFormations() {
               <p className="text-xs">{t("Modifiez vos filtres ou créez une nouvelle formation.")}</p>
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">
+              <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[35%]">{t("Titre")}</TableHead>
@@ -1112,13 +1113,14 @@ function AdminFormations() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>
 
       {/* ── Pagination ── */}
       {!loading && !error && formations.length > 0 && (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
           <span>
             Page {filters.page} sur {totalPages} — {data?.total} résultat{(data?.total ?? 0) > 1 ? "s" : ""}
           </span>

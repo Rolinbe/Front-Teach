@@ -273,7 +273,7 @@ function CreateCoursDialog({ moduleId, moduleTitre, onCreated }: CreateCoursDial
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label>
                 {t("Ordre")} <span className="text-destructive">*</span>
@@ -490,7 +490,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label>
                 {t("Type")} <span className="text-destructive">*</span>
@@ -751,7 +751,7 @@ function EditCoursDialog({ cours, onSaved }: EditCoursDialogProps) {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label>
                 {t("Ordre")} <span className="text-destructive">*</span>
@@ -986,7 +986,7 @@ function EditSupportDialog({ support, onSaved }: EditSupportDialogProps) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>
                 {t("Ordre")} <span className="text-destructive">*</span>
