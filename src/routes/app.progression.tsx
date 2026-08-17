@@ -6,7 +6,8 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from "recharts";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Loader2,
   Award,
@@ -111,14 +112,14 @@ function ObjectifRow({ o }: { o: ProgressionObjectif }) {
   const { t } = useI18n();
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <span className="flex min-w-0 items-center gap-2 text-sm">
           <span
             className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${OBJECTIF_TONE[o.type] ?? "bg-muted text-muted-foreground"}`}
           >
             <Target className="h-3.5 w-3.5" />
           </span>
-          <span className="truncate">{t(o.libelle)}</span>
+          <span className="min-w-0 truncate">{t(o.libelle)}</span>
         </span>
         {o.atteint ? (
           <Badge className="shrink-0 bg-emerald-600 text-white">
@@ -221,7 +222,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
   };
 
   return (
-    <Card>
+    <Card className="min-w-0 overflow-hidden">
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
           <CalendarDays className="h-4 w-4" /> {t("Calendrier d'activité")}
@@ -236,7 +237,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="w-40 font-medium" onClick={goToday}>
+          <Button variant="ghost" size="sm" className="w-full font-medium sm:w-40" onClick={goToday}>
             {monthLabel}
           </Button>
           <Button
@@ -355,6 +356,7 @@ function ProgressionCalendar({ evenements }: { evenements: ProgressionEvenement[
 
 function ProgressionPage() {
   const { t } = useI18n();
+  const isMobile = useIsMobile();
   const [data, setData] = useState<ProgressionSynthese | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -456,36 +458,45 @@ function ProgressionPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 overflow-hidden lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">{t("Progression par formation")}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={chartConfig} className="h-[260px] w-full">
-              <ResponsiveContainer>
-                <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="titre"
-                    tickLine={false}
-                    axisLine={false}
-                    interval={0}
-                    tick={{ fontSize: 11 }}
-                  />
-                  <YAxis tickLine={false} axisLine={false} domain={[0, 100]} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="pourcentage" radius={[6, 6, 0, 0]}>
-                    {chartData.map((entry, index) => (
-                      <Cell
-                        key={index}
-                        fill={
-                          entry.pourcentage >= 100 ? "var(--chart-2)" : "var(--color-pourcentage)"
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+          <CardContent className="overflow-hidden">
+            <ChartContainer config={chartConfig} className={`w-full ${isMobile ? "h-[200px]" : "h-[260px]"}`}>
+              <BarChart
+                data={chartData}
+                margin={{
+                  top: 8,
+                  right: 8,
+                  left: isMobile ? 0 : -16,
+                  bottom: isMobile ? 0 : 8,
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="titre"
+                  tickLine={false}
+                  axisLine={false}
+                  interval={isMobile && chartData.length > 4 ? Math.ceil(chartData.length / 2) : 0}
+                  tick={{ fontSize: isMobile ? 9 : 11 }}
+                  angle={isMobile ? -45 : 0}
+                  textAnchor={isMobile ? "end" : "middle"}
+                  height={isMobile ? 60 : undefined}
+                />
+                <YAxis tickLine={false} axisLine={false} domain={[0, 100]} tick={{ fontSize: isMobile ? 10 : 12 }} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="pourcentage" radius={[6, 6, 0, 0]}>
+                  {chartData.map((entry, index) => (
+                    <Cell
+                      key={index}
+                      fill={
+                        entry.pourcentage >= 100 ? "var(--chart-2)" : "var(--color-pourcentage)"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
             </ChartContainer>
             {!graphique.parFormation.length && (
               <p className="mt-2 text-center text-xs text-muted-foreground">
@@ -495,7 +506,7 @@ function ProgressionPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Target className="h-4 w-4" /> {t("Objectifs atteints")}
@@ -514,7 +525,7 @@ function ProgressionPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{t("Formations en cours")}</CardTitle>
           </CardHeader>
@@ -548,7 +559,7 @@ function ProgressionPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-base">{t("Formations terminées")}</CardTitle>
           </CardHeader>
@@ -592,7 +603,7 @@ function ProgressionPage() {
 
       <ProgressionCalendar evenements={historique} />
 
-      <Card>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <History className="h-4 w-4" /> {t("Historique d'apprentissage")}

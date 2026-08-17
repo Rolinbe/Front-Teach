@@ -203,7 +203,6 @@ function useFormations(filters: Filters) {
     setError(null);
     try {
       const result = await listFormations(filters);
-      console.log("RAW RESULT:", result);
       setData(result);
     } catch (err) {
       const message =

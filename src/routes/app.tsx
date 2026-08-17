@@ -31,7 +31,7 @@ function AppLayout() {
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="relative flex-1 overflow-hidden bg-background p-4 sm:p-6">
+          <main className="relative flex-1 overflow-x-hidden bg-background p-4 sm:p-6">
             <div className="relative mx-auto max-w-6xl space-y-6">
               <Outlet />
             </div>
