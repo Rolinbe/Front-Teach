@@ -272,7 +272,7 @@ function Mentorat() {
           <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement de tes conversations…")}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 overflow-hidden">
           {!hasActiveChat ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
@@ -290,10 +290,10 @@ function Mentorat() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-3">
-              <div className="space-y-4">
-                <Card className="lg:col-span-1">
-                  <CardHeader>
+            <div className="grid min-w-0 gap-4 overflow-hidden lg:grid-cols-3">
+              <div className="space-y-4 min-w-0 overflow-hidden">
+          <Card className="min-w-0 overflow-hidden">
+            <CardHeader>
                     <CardTitle className="text-base">{t("Conversations")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 p-4">
@@ -327,7 +327,7 @@ function Mentorat() {
                 </Card>
 
                 {mentorsDisponibles.length > 0 && (
-                  <Card>
+          <Card className="min-w-0">
                     <CardHeader>
                       <CardTitle className="text-base">{t("Tes mentors")}</CardTitle>
                     </CardHeader>
@@ -349,7 +349,7 @@ function Mentorat() {
                               </div>
                             )}
                           </div>
-                          <Button size="sm" variant="outline" onClick={() => setActiveId(m.id)}>
+                          <Button size="sm" variant="outline" onClick={() => setActiveId(m.id)} className="w-full sm:w-auto">
                             <UserPlus className="mr-1 h-3.5 w-3.5" /> {t("Discuter")}
                           </Button>
                         </div>
@@ -359,8 +359,8 @@ function Mentorat() {
                 )}
               </div>
 
-              <Card className="lg:col-span-2">
-                <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <Card className="min-w-0 overflow-hidden lg:col-span-2">
+                <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
                       <AvatarFallback className="bg-primary/10 text-primary">
@@ -369,15 +369,15 @@ function Mentorat() {
                           : "?"}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <CardTitle className="text-base">{activeNom}</CardTitle>
+                    <div className="min-w-0">
+                      <CardTitle className="truncate text-base">{activeNom}</CardTitle>
                       <p className="text-xs text-muted-foreground">
                         {isApprenant ? t("Mentor") : t("Apprenant")}
                       </p>
                     </div>
                   </div>
                   {isApprenant && activeId && (
-                    <Button size="sm" variant="outline" onClick={() => setShowRdv((v) => !v)}>
+                    <Button size="sm" variant="outline" onClick={() => setShowRdv((v) => !v)} className="w-full sm:w-auto">
                       <CalendarClock className="mr-1 h-4 w-4" /> {t("Demander un RDV")}
                     </Button>
                   )}
@@ -386,7 +386,7 @@ function Mentorat() {
                 {showRdv && (
                   <div className="mx-4 space-y-3 rounded-lg border bg-muted/40 p-3">
                     <div className="space-y-1.5">
-                      <Label>{t("Céneaux libres de")} {activeNom}</Label>
+                      <Label>{t("Créneaux libres de")} {activeNom}</Label>
                       {slotsLoading ? (
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des créneaux…")}
@@ -444,7 +444,7 @@ function Mentorat() {
                       />
                     </div>
                     <div className="flex justify-end">
-                      <Button size="sm" onClick={handleRequestRdv} disabled={rdvSaving}>
+                      <Button size="sm" onClick={handleRequestRdv} disabled={rdvSaving} className="w-full sm:w-auto">
                         {rdvSaving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                         {t("Envoyer la demande")}
                       </Button>
@@ -452,7 +452,7 @@ function Mentorat() {
                   </div>
                 )}
 
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-3 min-w-0">
                   {messagesLoading ? (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin" /> {t("Chargement des messages…")}
@@ -486,7 +486,7 @@ function Mentorat() {
                     </ul>
                   )}
 
-                  <div className="flex items-end gap-2 pt-2">
+                  <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-end">
                     <Textarea
                       rows={2}
                       placeholder={t("Écris ton message…")}
@@ -498,8 +498,9 @@ function Mentorat() {
                           handleSend();
                         }
                       }}
+                      className="min-w-0"
                     />
-                    <Button onClick={handleSend} disabled={sending || contenu.trim().length === 0}>
+                    <Button onClick={handleSend} disabled={sending || contenu.trim().length === 0} className="w-full sm:w-auto">
                       <Send className="h-4 w-4" />
                     </Button>
                   </div>
@@ -526,7 +527,7 @@ function Mentorat() {
                     const peutAnnuler = r.statut === "EN_ATTENTE" || r.statut === "CONFIRME";
                     const interlocuteur = isApprenant ? r.mentorNom : r.abonneNom;
                     return (
-                      <li key={r.id} className="flex flex-wrap items-center gap-3 p-4">
+                      <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium">{formatDateTime(r.dateRdv)}</span>
@@ -539,6 +540,7 @@ function Mentorat() {
                             {r.motif ? ` · ${t(r.motif)}` : ""}
                           </div>
                         </div>
+                        <div className="flex flex-wrap gap-2">
                         {r.lienVisio && peutAnnuler && (
                           <Button size="sm" variant="outline" asChild>
                             <a href={r.lienVisio} target="_blank" rel="noreferrer">
@@ -561,6 +563,7 @@ function Mentorat() {
                             {t("Annuler")}
                           </Button>
                         )}
+                        </div>
                       </li>
                     );
                   })}

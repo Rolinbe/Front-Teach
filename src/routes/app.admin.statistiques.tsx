@@ -63,7 +63,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <Card>
+    <Card className="min-w-0 overflow-hidden">
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{label}</span>
@@ -173,7 +173,7 @@ function Stats() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid min-w-0 gap-4 overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={t("Utilisateurs (total)")}
           value={String(stats.total)}
@@ -204,70 +204,66 @@ function Stats() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid min-w-0 gap-4 overflow-hidden lg:grid-cols-2">
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle className="text-base">{t("Répartition par rôle")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-w-0">
             {roleData.length === 0 ? (
               <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
               <ChartContainer
                 config={{ valeur: { label: t("Utilisateurs"), color: "var(--chart-1)" } }}
-                className="h-[260px] w-full"
+                className="h-[260px] w-full min-w-0"
               >
-                <ResponsiveContainer>
-                  <BarChart data={roleData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                    <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="value" fill="var(--color-valeur)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <BarChart data={roleData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" tickLine={false} axisLine={false} />
+                  <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="value" fill="var(--color-valeur)" radius={[4, 4, 0, 0]} />
+                </BarChart>
               </ChartContainer>
             )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle className="text-base">{t("Répartition par statut")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-w-0">
             {statusData.length === 0 ? (
               <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
               <ChartContainer
                 config={{ valeur: { label: t("Comptes"), color: "var(--chart-2)" } }}
-                className="h-[260px] w-full"
+                className="h-[260px] w-full min-w-0"
               >
-                <ResponsiveContainer>
-                  <BarChart data={statusData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                    <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="value" fill="var(--color-valeur)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <BarChart data={statusData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" tickLine={false} axisLine={false} />
+                  <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="value" fill="var(--color-valeur)" radius={[4, 4, 0, 0]} />
+                </BarChart>
               </ChartContainer>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid min-w-0 gap-4 overflow-hidden lg:grid-cols-2">
+        <Card className="min-w-0 overflow-hidden">
           <CardHeader>
             <CardTitle className="text-base">{t("Répartition par volet")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-w-0">
             {voletData.length === 0 ? (
               <p className="py-16 text-center text-sm text-muted-foreground">{t("Aucune donnée")}</p>
             ) : (
-              <div className="flex h-[240px] w-full items-center gap-4">
+              <div className="flex h-[240px] w-full min-w-0 items-center gap-4">
                 <ResponsiveContainer width="55%" height="100%">
                   <PieChart>
                     <Pie

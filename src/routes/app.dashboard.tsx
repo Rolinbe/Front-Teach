@@ -162,15 +162,15 @@ function FxChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className={cn("hover:translate-y-0 hover:shadow-md", className)}>
+    <Card className={cn("min-w-0 overflow-hidden hover:translate-y-0 hover:shadow-md", className)}>
       <CardHeader className="flex-row items-start justify-between gap-2 space-y-0 pb-2">
-        <div>
+        <div className="min-w-0">
           <CardTitle className="text-base font-bold tracking-tight">{title}</CardTitle>
           {subtitle ? <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </CardHeader>
-      <CardContent className="pb-5">{children}</CardContent>
+      <CardContent className="min-w-0 pb-5">{children}</CardContent>
     </Card>
   );
 }
