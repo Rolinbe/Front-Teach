@@ -113,7 +113,7 @@ function AccesHorsLigne() {
                   ? t("Chargement...")
                   : supports.length === 0
                     ? t("Aucun contenu téléchargé pour le moment.")
-                    : `${supports.length} contenu${supports.length > 1 ? "s" : ""} disponible${supports.length > 1 ? "s" : ""} • ${formatTaille(totalTaille)}`}
+                    : `${supports.length} ${t("contenu(s) disponible(s)")} • ${formatTaille(totalTaille)}`}
               </p>
             </div>
           </div>

@@ -135,7 +135,7 @@ function QuizRunner({
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <HelpCircle className="h-3.5 w-3.5" /> {answeredCount}/{quiz.questions.length}{" "}
-              répondues
+              {t("répondues")}
             </span>
             {quiz.dureeMinute > 0 && (
               <span className="flex items-center gap-1">
@@ -203,7 +203,7 @@ function QuizResult({
           <div>
           <h2 className="text-lg font-semibold">{t(quiz.titre)}</h2>
             <p className="text-sm text-muted-foreground">
-              Tentative n°{result.nbTentative} · Seuil de réussite : {result.seuilReussite}%
+              {t("Tentative n°")} {result.nbTentative} · {t("Seuil de réussite :")} {result.seuilReussite}%
             </p>
           </div>
           <Badge className={result.reussi ? "gap-1" : "gap-1 bg-destructive"}>
@@ -243,8 +243,8 @@ function QuizResult({
 
         {result.moduleEtat === "BLOQUE" && !result.reussi && (
           <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
-            <AlertCircle className="h-4 w-4" /> Module bloqué — atteins le seuil de{" "}
-            {result.seuilReussite}% pour le valider.
+            <AlertCircle className="h-4 w-4" /> {t("Module bloqué — atteins le seuil de")}{" "}
+            {result.seuilReussite}% {t("pour le valider.")}
           </div>
         )}
 
@@ -316,7 +316,7 @@ function QuizHistory({ attempts }: { attempts: QuizAttemptSummary[] }) {
         <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="flex items-center gap-2">
             <History className="h-3.5 w-3.5 text-muted-foreground" />
-            Tentative n°{a.nbTentative}
+            {t("Tentative n°")} {a.nbTentative}
             <span className="text-xs text-muted-foreground">
               · {new Date(a.date).toLocaleDateString("fr-FR")}
             </span>
@@ -460,8 +460,8 @@ function QuizPage() {
                       <div className="min-w-0">
                         <h2 className="font-semibold">{t(q.titre)}</h2>
                         <p className="mt-0.5 text-sm text-muted-foreground">
-                          {q.questions.length} question{q.questions.length > 1 ? "s" : ""} ·{" "}
-                          {q.dureeMinute} min · Réussite ≥ {q.seuilReussite}%
+                          {q.questions.length} {t("question(s)")}{q.questions.length > 1 ? "" : ""} ·{" "}
+                          {q.dureeMinute} min · {t("Réussite")} ≥ {q.seuilReussite}%
                         </p>
                       </div>
                       <Badge variant="secondary">

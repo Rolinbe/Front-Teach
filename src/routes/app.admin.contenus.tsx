@@ -230,7 +230,7 @@ function DocumentsAdmin() {
       {/* ── Compteur ── */}
       {!loading && !error && (
         <p className="mt-4 text-xs text-muted-foreground">
-          {total} document{total !== 1 ? "s" : ""} trouvé{total !== 1 ? "s" : ""}
+          {total} {t("document(s)")} {t("trouvé(s)")}
         </p>
       )}
 

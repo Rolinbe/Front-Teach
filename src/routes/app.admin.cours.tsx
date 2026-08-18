@@ -633,7 +633,7 @@ function CreateSupportDialog({ coursId, coursTitre, onCreated }: CreateSupportDi
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
             {uploadProgress !== null && uploadProgress < 100
-              ? `Upload... ${uploadProgress}%`
+              ? `${t("Upload...")} ${uploadProgress}%`
               : t("Ajouter")}
           </Button>
         </DialogFooter>

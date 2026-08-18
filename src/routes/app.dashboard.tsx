@@ -333,7 +333,7 @@ function DashApprenant({ userName }: { userName: string }) {
     <>
       <FxHeader
         eyebrow={t("Espace apprenant")}
-        titre={`Bonjour, ${userName.split(" ")[0]}`}
+        titre={`${t("Bonjour")}, ${userName.split(" ")[0]}`}
         description={t("Voici un aperçu de ton parcours d'apprentissage.")}
         actions={
           <Button asChild>

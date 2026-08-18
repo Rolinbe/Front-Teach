@@ -553,7 +553,7 @@ function CreateModuleDialog({ formationId, formationTitre, onCreated }: CreateMo
           <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>{t("Annuler")}</Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            {uploadProgress !== null && uploadProgress < 100 ? `Upload... ${uploadProgress}%` : t("Créer le module")}
+            {uploadProgress !== null && uploadProgress < 100 ? `${t("Upload...")} ${uploadProgress}%` : t("Créer le module")}
           </Button>
         </DialogFooter>
       </DialogContent>

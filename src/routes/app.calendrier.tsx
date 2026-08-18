@@ -712,7 +712,7 @@ function CalendrierMentor() {
                         <div className="text-xs text-muted-foreground">
                           {formatDateTime(e.date)}
                           {e.description ? ` · ${t(e.description)}` : ""}
-                          {e.apprenantNom ? ` · pour ${e.apprenantNom}` : ""}
+                          {e.apprenantNom ? ` · ${t("pour")} ${e.apprenantNom}` : ""}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">

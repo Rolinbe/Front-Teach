@@ -136,7 +136,7 @@ function ForumDetail() {
             titre={t(post.titre)}
             description={
               post.auteur
-                ? `Publié par ${post.auteur.prenom} ${post.auteur.nom} le ${formatDate(post.createdAt)}`
+                ? `${t("Publié par")} ${post.auteur.prenom} ${post.auteur.nom} ${t("le")} ${formatDate(post.createdAt)}`
                 : undefined
             }
           />

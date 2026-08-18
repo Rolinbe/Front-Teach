@@ -654,9 +654,9 @@ function FormationDetail() {
                     <AccordionTrigger className="px-3">
                       <div className="flex flex-1 items-center justify-between gap-3 pr-3">
                         <span className="font-medium">
-                          Module {i + 1} — {t(module.titre)}
+                          {t("Module")} {i + 1} — {t(module.titre)}
                         </span>
-                        <span className="text-xs text-muted-foreground">{cours.length} cours</span>
+                        <span className="text-xs text-muted-foreground">{cours.length} {t("cours")}</span>
                       </div>
                     </AccordionTrigger>
                     <AccordionContent className="px-3">

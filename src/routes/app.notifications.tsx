@@ -70,7 +70,7 @@ function Notifs() {
         titre={t("Notifications")}
         description={
           unread > 0
-            ? `Tu as ${unread} notification${unread > 1 ? "s" : ""} non lue${unread > 1 ? "s" : ""}.`
+            ? `${t("Tu as")} ${unread} ${t("notification(s) non lue(s).")}`
             : t("Tes alertes, messages et rappels.")
         }
       />

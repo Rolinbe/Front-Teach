@@ -536,7 +536,7 @@ function Mentorat() {
                             </Badge>
                           </div>
                           <div className="mt-0.5 text-sm text-muted-foreground">
-                            {interlocuteur ? `Avec ${interlocuteur}` : ""}
+                            {interlocuteur ? `${t("Avec")} ${interlocuteur}` : ""}
                             {r.motif ? ` · ${t(r.motif)}` : ""}
                           </div>
                         </div>

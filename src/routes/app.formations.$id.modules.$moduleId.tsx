@@ -524,7 +524,7 @@ function ModulePage() {
           <AlertCircle className="h-4 w-4" />
           <span>
             {t("Module bloqué — réussis le quiz du module pour le valider")}
-            {moduleEtat.nbEchecs > 0 ? ` · ${moduleEtat.nbEchecs} échec(s)` : ""}.
+            {moduleEtat.nbEchecs > 0 ? ` · ${moduleEtat.nbEchecs} ${t("échec(s)")}` : ""}.
           </span>
           <Button asChild size="sm" variant="outline" className="gap-1.5">
             <Link to="/app/formations/$id/modules/$moduleId/quiz" params={{ id, moduleId }}>

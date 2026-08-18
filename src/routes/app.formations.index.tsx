@@ -143,9 +143,9 @@ function FormationsList() {
               </Link>
               <p className="line-clamp-2 text-sm text-muted-foreground">{t(f.description)}</p>
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {f.nombreModules ?? "—"} modules</span>
+                <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {f.nombreModules ?? "—"} {t("modules")}</span>
                 <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {f.dureeEstimee ?? "—"} min</span>
-                <span className="flex items-center gap-1"><User className="h-3 w-3" /> {f.totalInscrits ?? 0} inscrits</span>
+                <span className="flex items-center gap-1"><User className="h-3 w-3" /> {f.totalInscrits ?? 0} {t("inscrits")}</span>
               </div>
               <div className="mt-auto pt-2">
                 <Button
@@ -174,7 +174,7 @@ function FormationsList() {
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 py-6">
           <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="btn">{t("Préc.")}</button>
-          <span>Page {page} / {totalPages}</span>
+          <span>{t("Page")} {page} / {totalPages}</span>
           <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="btn">{t("Suiv.")}</button>
         </div>
       )}

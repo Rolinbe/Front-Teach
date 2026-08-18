@@ -122,7 +122,7 @@ function Gamification() {
                         className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-center ${
                           b.obtenu ? "border-primary/30 bg-primary/5" : "opacity-45 grayscale"
                         }`}
-                        title={b.obtenu ? `Obtenu le ${formatDate(b.dateObtention!)}` : t(b.description)}
+                        title={b.obtenu ? `${t("Obtenu le")} ${formatDate(b.dateObtention!)}` : t(b.description)}
                       >
                         {b.iconeUrl ? (
                           <img

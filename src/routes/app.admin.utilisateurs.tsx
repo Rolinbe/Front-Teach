@@ -310,8 +310,8 @@ function AdminUsers() {
       await updateUser(u.id, { statut: next });
       toast.success(
         next === "SUSPENDU"
-          ? `${u.prenom} ${u.nom} suspendu.`
-          : `Compte ${u.prenom} ${u.nom} réactivé.`,
+          ? `${u.prenom} ${u.nom} ${t("suspendu.")}`
+          : `${t("Compte")} ${u.prenom} ${u.nom} ${t("réactivé.")}`,
       );
       load();
     } catch (err) {
@@ -323,7 +323,7 @@ function AdminUsers() {
 
   const handleResetPassword = async (u: AppUser) => {
     const newPassword = window.prompt(
-      `Nouveau mot de passe pour ${u.prenom} ${u.nom} (min. 6 caractères) :`,
+      `${t("Nouveau mot de passe pour")} ${u.prenom} ${u.nom} (min. 6 ${t("caractères")}):`,
     );
     if (newPassword === null) return;
     if (newPassword.length < 6)
@@ -503,7 +503,7 @@ function AdminUsers() {
                           </div>
                           <div className="text-xs text-muted-foreground">
                             {u.derniereConnexion
-                              ? `Connecté le ${formatDate(u.derniereConnexion)}`
+                              ? `${t("Connecté le")} ${formatDate(u.derniereConnexion)}`
                               : t("Jamais connecté")}
                           </div>
                         </div>
@@ -635,7 +635,7 @@ function AdminUsers() {
             <DialogTitle>
               {formMode === "create"
                 ? t("Nouvel utilisateur")
-                : `Modifier — ${editing?.prenom} ${editing?.nom}`}
+                : `${t("Modifier")} — ${editing?.prenom} ${editing?.nom}`}
             </DialogTitle>
             <DialogDescription>
               {formMode === "create"

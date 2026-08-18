@@ -207,7 +207,7 @@ function AdminPaiements() {
         <Stat
           label={t("Paiements en attente")}
           value={String(total)}
-          hint={`${totalPages} page${totalPages > 1 ? "s" : ""} au total`}
+          hint={`${totalPages} ${t("page(s)")} ${t("au total")}`}
           icon={<Clock className="h-4 w-4 text-amber-500" />}
         />
         <Stat
@@ -357,7 +357,7 @@ function AdminPaiements() {
           {!loading && !error && totalPages > 1 && (
             <div className="flex items-center justify-between border-t px-4 py-3">
               <span className="text-sm text-muted-foreground">
-                {total} transaction{total > 1 ? "s" : ""} — page {page}/{totalPages}
+                {total} {t("transaction(s)")} — {t("page")} {page}/{totalPages}
               </span>
               <div className="flex gap-2">
                 <Button
