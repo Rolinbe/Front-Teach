@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { login } from "@/api/auth";
 import { useRole } from "@/lib/role-context";
 import { translate, useI18n } from "@/lib/i18n";
+import { ThemeToggle } from "@/components/theme-toggle";
 import teachLogo from "@/assets/img/teach.png";
 
 export const Route = createFileRoute("/login")({
@@ -84,9 +85,10 @@ function Login() {
 
   return (
     <div
-      className="grid min-h-screen md:grid-cols-[1fr_1.15fr] bg-background text-foreground"
+      className="relative grid min-h-screen md:grid-cols-[1fr_1.15fr] bg-background text-foreground"
       style={{ "--accent-volet": ACCENT } as React.CSSProperties}
     >
+      <ThemeToggle className="absolute right-4 top-4 z-20" />
       <style>{`
         @keyframes drawPath { to { stroke-dashoffset: 0; } }
         @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

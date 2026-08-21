@@ -13,6 +13,10 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { RoleProvider } from "@/lib/role-context";
 import { I18nProvider, translate, useI18n } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme-context";
+
+// Applique le thème avant le premier rendu pour éviter tout flash (FOUC).
+const themeInitScript = `(function(){try{var t=localStorage.getItem("teach_theme");if(t!=="light"&&t!=="dark")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var d=t==="dark";document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=t;}catch(e){}})();`;
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -109,6 +113,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body suppressHydrationWarning>
         {children}
@@ -151,11 +156,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RoleProvider>
-        <I18nProvider>
-          <Outlet />
-        </I18nProvider>
-      </RoleProvider>
+      <ThemeProvider>
+        <RoleProvider>
+          <I18nProvider>
+            <Outlet />
+          </I18nProvider>
+        </RoleProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

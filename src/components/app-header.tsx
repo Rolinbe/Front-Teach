@@ -17,6 +17,7 @@ import { logout } from "@/api/auth";
 import { getUnreadCount } from "@/api/notifications";
 import { getOptimizedImageUrl } from "@/api/cloudinary";
 import { FlagFR, FlagMG } from "@/components/flags";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function AppHeader() {
   const { user, userName, clearUser } = useRole();
@@ -79,6 +80,7 @@ export function AppHeader() {
           {locale === "FR" ? <FlagFR className="h-4 w-6" /> : <FlagMG className="h-4 w-6" />}
           {locale === "FR" ? "FR" : "MG"}
         </Button>
+        <ThemeToggle />
         <Button asChild variant="ghost" size="icon" className="relative">
           <Link to="/app/notifications">
             <Bell className="h-4 w-4" />
